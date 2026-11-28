@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-11-28 (Luckfox build log #5: What a Filter Really Blocks)
+- New post `content/blog/comp-science/what-a-filter-really-blocks.md`: the Luckfox Pico Ultra as a lens-filter light logger (AS7341 that arrived instead of an AS7343, sensor auto-detection, dashboard, snapshots, robustness, calibration with a halogen bulb and lux meter, error table). Links the now-public repo github.com/1697-20747/luckfox_tcs34725_histogram.
+- New: `static/images/comp-science/luckfox-light-logger-dashboard.png` (cover; dashboard against the logger's simulator).
+
 ## 2026-11-28 (Other: Tokugawa Ieyasu series)
 - New dataset `static/data/other/ieyasu/`: `events.csv` (37 events: Japanese + Western dates, calendar, precision, age, places, name at the time, certainty, debate note, source ids), `places.csv` (44 sites; 36 geocoded to OSM objects via Nominatim with name + 5 km checks, 8 flagged approximate), `movements.csv`, `names.csv` (11 name/title changes), `family.csv` (32 people), `sources.csv` (S01–S17); combined `ieyasu_dataset.json` and `ieyasu_events.geojson`.
 - Scripts: `geocode_places.py` (Nominatim, 1 req/s), `build_ieyasu.py` (validates all cross-references; builds map + tree), `generate_posts.py` (writes posts from `post_bodies.md` + CSVs). Rebuild: `python3 build_ieyasu.py && python3 generate_posts.py`.
