@@ -1,0 +1,21 @@
+movement_id,year,event_id,label,route_place_ids,certainty,note
+m1547,1547,oda_hostage,"Okazaki to Atsuta (hostage of the Oda)",okazaki_castle;atsuta,medium,"Traditional account; see debate note on event"
+m1549,1549,imagawa_hostage,"Atsuta to Sunpu (hostage exchange)",atsuta;sunpu_castle,high,
+m1558,1558,first_battle,"Sunpu to Terabe (first campaign)",sunpu_castle;terabe_castle,medium,Straight line - actual road not recorded
+m1560,1560,okehazama,"Sunpu - Ōtaka - Marune - Daiju-ji - Okazaki",sunpu_castle;otaka_castle;marune_fort;daijuji;okazaki_castle,high,
+m1569,1569,totomi,"Okazaki to Kakegawa (Tōtōmi invasion)",okazaki_castle;kakegawa_castle,high,
+m1570a,1570,hamamatsu,"Seat moved Okazaki to Hamamatsu",okazaki_castle;hamamatsu_castle,high,
+m1570b,1570,anegawa,"Hamamatsu to Anegawa",hamamatsu_castle;anegawa,high,Straight line
+m1573,1573,mikatagahara,"Hamamatsu out to Mikatagahara and back",hamamatsu_castle;mikatagahara;hamamatsu_castle,high,
+m1575,1575,nagashino,"Okazaki to Shitaragahara (relief of Nagashino)",okazaki_castle;shitaragahara;nagashino_castle,high,
+m1582a,1582,honnoji_iga,"Iga crossing: Sakai to Okazaki",sakai;uji_tawara;shigaraki;iga_tsuge;shiroko;okazaki_castle,low,"Indicative route only; several variants proposed"
+m1582b,1582,tensho_jingo,"Hamamatsu to Shinpu (Kai)",hamamatsu_castle;shinpu_castle,high,Straight line
+m1584,1584,komaki_nagakute,"Komaki to Nagakute",komaki_castle;nagakute,high,
+m1586,1586,submission,"Hamamatsu to Osaka (submission), seat to Sunpu",hamamatsu_castle;osaka_castle;sunpu_castle,high,
+m1590,1590,odawara_edo,"Sunpu - Odawara - Edo",sunpu_castle;odawara_castle;edo_castle,high,
+m1592,1592,korea,"Edo to Hizen Nagoya",edo_castle;hizen_nagoya,high,Straight line
+m1600a,1600,aizu_oyama,"Osaka - Edo - Oyama - Edo",osaka_castle;edo_castle;oyama;edo_castle,high,
+m1600b,1600,sekigahara,"Edo - Gifu - Okayama - Sekigahara",edo_castle;gifu_castle;akasaka_okayama;momokubari;sekigahara_final,high,"Edo departure 9/1; Gifu 9/13; Okayama 9/14"
+m1614,1614,osaka_winter,"Sunpu - Nijō - Chausuyama",sunpu_castle;nijo_castle;chausuyama,high,
+m1616,1616,death,"Sunpu to Kunōzan",sunpu_castle;kunozan,high,
+m1617,1617,deification,"Kunōzan to Nikkō",kunozan;nikko,high,

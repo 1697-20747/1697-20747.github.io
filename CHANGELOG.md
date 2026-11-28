@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-11-28 (Other: Tokugawa Ieyasu series)
+- New dataset `static/data/other/ieyasu/`: `events.csv` (37 events: Japanese + Western dates, calendar, precision, age, places, name at the time, certainty, debate note, source ids), `places.csv` (44 sites; 36 geocoded to OSM objects via Nominatim with name + 5 km checks, 8 flagged approximate), `movements.csv`, `names.csv` (11 name/title changes), `family.csv` (32 people), `sources.csv` (S01–S17); combined `ieyasu_dataset.json` and `ieyasu_events.geojson`.
+- Scripts: `geocode_places.py` (Nominatim, 1 req/s), `build_ieyasu.py` (validates all cross-references; builds map + tree), `generate_posts.py` (writes posts from `post_bodies.md` + CSVs). Rebuild: `python3 build_ieyasu.py && python3 generate_posts.py`.
+- New: `static/html/ieyasu-map.html` (Leaflet + OpenStreetMap/OpenTopoMap, timeline slider, `?event=<id>` focus), `static/html/ieyasu-family-tree.html`.
+- New posts `content/blog/other/ieyasu-00-overview.md` … `ieyasu-21-death-deification.md` (overview + 21 event posts), each with fact box, focused map, disputed points, sources and series nav.
+- `.claude/launch.json`: added `blog-hugo` dev server config.
+
 ## 2026-11-02 (Securitisation 101: update, Parts 5 and 6)
 - Updated Parts 1-4, `content/docs/rmbs/*` to the current RMBS build (issue-date pricing, sourced market data, swap sized to the hedged exposure, amortising reserve, Class Z index flat, market-terms check, pool modes, currency integrity; sample deal Class A 9.7%).
 - New: `securitisation-101-part-5.md` (credit enhancement mechanism and design), `securitisation-101-part-6.md` (BoE loan-level data tape and testing regime); diagrams `static/images/comp-science/ce_engine_process.svg`, `boe_tape_process.svg` (dark).

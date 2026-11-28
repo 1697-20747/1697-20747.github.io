@@ -1,0 +1,45 @@
+place_id,name_en,name_ja,province,note,lat,lon,coord_source,osm_ref,osm_name,offset_km
+okazaki_castle,Okazaki Castle,岡崎城,Mikawa,Matsudaira seat; birthplace,34.95632,137.15881,OpenStreetMap/Nominatim,way/231295714,岡崎城,0.05
+atsuta,Atsuta (Owari),熱田神宮,Owari,Held by the Oda c.1547-49; exact residence traditional only - point marks Atsuta Shrine,35.12543,136.90925,OpenStreetMap/Nominatim,relation/8453890,熱田神宮,0.32
+sunpu_castle,Sunpu Castle,駿府城,Suruga,Imagawa capital; later Ieyasu's retirement seat,34.97928,138.38298,OpenStreetMap/Nominatim,way/137926884,駿府城公園,0.15
+rinzaiji,Rinzai-ji (Sunpu),臨済寺,Suruga,Temple associated by tradition with Taigen Sessai's tutoring,34.99301,138.37584,OpenStreetMap/Nominatim,node/4413209599,臨済寺,0.45
+terabe_castle,Terabe Castle,寺部城,Mikawa,First campaign 1558,35.115,137.136,"approximate (manual, from site maps)",,,
+otaka_castle,Otaka Castle,大高城,Owari,Provisioned by Motoyasu 1560,35.065,136.944,"approximate (manual, from site maps)",,,
+marune_fort,Marune fort,丸根砦,Owari,Oda fort taken by Motoyasu 1560,35.066,136.956,"approximate (manual, from site maps)",,,
+okehazama,Okehazama battlefield (Toyoake site),桶狭間古戦場伝説地,Owari,One of two claimed sites; point is Nagoya Midori-ku park (rival Toyoake site c.3 km east),35.0553,136.97132,OpenStreetMap/Nominatim,way/496302179,桶狭間古戦場公園,3.07
+daijuji,Daiju-ji,大樹寺,Mikawa,Matsudaira family temple,34.98432,137.16529,OpenStreetMap/Nominatim,node/2491168173,大樹寺,1.05
+kiyosu_castle,Kiyosu Castle,清洲城,Owari,Oda seat; Kiyosu alliance 1562 (meeting itself debated),35.21675,136.84338,OpenStreetMap/Nominatim,way/973878870,清洲城,0.18
+honshoji,Honsho-ji,本證寺,Mikawa,Ikko-ikki stronghold 1563-64,34.9002,137.08526,OpenStreetMap/Nominatim,way/1480026075,本證寺,2.86
+kakegawa_castle,Kakegawa Castle,掛川城,Totomi,Imagawa Ujizane besieged 1569,34.77519,138.01394,OpenStreetMap/Nominatim,node/4144262378,掛川城天守閣,1.57
+hamamatsu_castle,Hamamatsu Castle,浜松城,Totomi,Ieyasu's seat 1570-1586,34.71177,137.72489,OpenStreetMap/Nominatim,way/194238855,浜松城,0.05
+anegawa,Anegawa battlefield,姉川古戦場,Omi,Battle of Anegawa 1570,35.414,136.317,"approximate (manual, from site maps)",,,
+mikatagahara,Mikatagahara battlefield,三方ヶ原古戦場,Totomi,Battle of Mikatagahara 1573; exact field disputed - point is indicative (plateau north of Hamamatsu),34.76,137.71,"approximate (manual, from site maps)",,,
+futamata_castle,Futamata Castle,二俣城,Totomi,Fell to Takeda 1572; Nobuyasu's death 1579,34.8622,137.80917,OpenStreetMap/Nominatim,node/2501542375,二俣城,0.45
+nagashino_castle,Nagashino Castle,長篠城,Mikawa,Besieged by Takeda 1575,34.92612,137.56518,OpenStreetMap/Nominatim,node/650020145,長篠城,0.54
+shitaragahara,Shitaragahara battlefield,設楽原古戦場,Mikawa,Main fighting of Nagashino 1575,34.91879,137.52823,OpenStreetMap/Nominatim,node/1423986846,新城市設楽原歴史資料館,1.59
+takatenjin_castle,Takatenjin Castle,高天神城,Totomi,Taken by Takeda 1574; retaken 1581,34.69864,138.03515,OpenStreetMap/Nominatim,node/2501534782,高天神城跡,3.75
+sakai,Sakai,堺,Izumi,Ieyasu here when Nobunaga died 1582,34.57369,135.48287,OpenStreetMap/Nominatim,node/1422987759,堺市役所,0.05
+uji_tawara,Uji-Tawara,宇治田原町,Yamashiro,Iga-goe route (route debated),34.855,135.956,"approximate (manual, from site maps)",,,
+shigaraki,Shigaraki,信楽,Omi,Iga-goe route (route debated),34.87701,136.06092,OpenStreetMap/Nominatim,node/3111037120,信楽駅,0.67
+iga_tsuge,Tsuge (Iga),柘植,Iga,Iga-goe route (route debated),34.8469,136.25577,OpenStreetMap/Nominatim,way/429346723,柘植駅,1.44
+shiroko,Shiroko (Ise),白子,Ise,Port where Ieyasu took ship; route debated,34.83405,136.58965,OpenStreetMap/Nominatim,node/13373911466,白子,0.8
+shinpu_castle,Shinpu Castle,新府城,Kai,Ieyasu's HQ vs Hojo 1582,35.7356,138.42531,OpenStreetMap/Nominatim,node/2484962810,新府城跡,3.8
+komaki_castle,Komakiyama Castle,小牧山城,Owari,Ieyasu's HQ 1584,35.29242,136.91205,OpenStreetMap/Nominatim,node/2153038855,小牧山,0.04
+nagakute,Nagakute battlefield,長久手古戦場,Owari,Battle of Nagakute 1584,35.17324,137.04807,OpenStreetMap/Nominatim,node/1319912032,長久手古戦場,0.5
+osaka_castle,Osaka Castle,大坂城,Settsu,Toyotomi seat,34.68737,135.52586,OpenStreetMap/Nominatim,way/34619038,大阪城,0.03
+odawara_castle,Odawara Castle,小田原城,Sagami,Hojo seat; besieged 1590,35.25105,139.15342,OpenStreetMap/Nominatim,way/167050294,小田原城天守閣,0.03
+edo_castle,Edo Castle,江戸城,Musashi,Ieyasu's seat from 1590,35.68837,139.75441,OpenStreetMap/Nominatim,node/5409598583,江戸城,0.38
+hizen_nagoya,Hizen Nagoya Castle,名護屋城,Hizen,Base for the Korean invasions,33.52893,129.86986,OpenStreetMap/Nominatim,node/5862523811,名護屋城跡,0.1
+fushimi_castle,Fushimi Castle,伏見城,Yamashiro,Point marks the modern replica; original site nearby,34.93934,135.77693,OpenStreetMap/Nominatim,way/1305378536,伏見城,0.69
+oyama,Oyama,小山,Shimotsuke,Council of war 1600 (historicity debated),36.3147,139.8003,"approximate (manual, from site maps)",,,
+gifu_castle,Gifu Castle,岐阜城,Mino,Taken by the Eastern army 1600,35.43392,136.78205,OpenStreetMap/Nominatim,way/363719558,岐阜城,0.03
+akasaka_okayama,Okayama (Akasaka),岡山本陣,Mino,Ieyasu's HQ the night before Sekigahara,35.38473,136.57969,OpenStreetMap/Nominatim,node/7843745660,勝山,3.15
+momokubari,Momokubariyama (first HQ),桃配山,Mino,Ieyasu's first HQ at Sekigahara,35.36,136.49,"approximate (manual, from site maps)",,,
+sekigahara_final,Sekigahara final HQ,徳川家康最後陣地,Mino,Ieyasu's last HQ at Sekigahara,35.36541,136.46576,OpenStreetMap/Nominatim,node/7652800816,徳川家康最後陣地,0.31
+fushimi_court,Kyoto (Fushimi) - shogun appointment,伏見城,Yamashiro,Appointment received at Fushimi,34.93934,135.77693,OpenStreetMap/Nominatim,way/1305378536,伏見城,0.69
+nijo_castle,Nijo Castle,二条城,Yamashiro,Meeting with Hideyori 1611,35.01401,135.74854,OpenStreetMap/Nominatim,way/57111281,二条城,0.05
+hokoji,Hoko-ji,方広寺,Yamashiro,Bell inscription incident 1614,34.99207,135.77186,OpenStreetMap/Nominatim,way/31844410,方廣寺,0.16
+chausuyama,Chausuyama,茶臼山,Settsu,Ieyasu's HQ Osaka campaigns,34.652,135.51202,OpenStreetMap/Nominatim,node/5039144755,茶臼山,0.36
+sanadamaru,Sanada-maru (approx.),真田丸,Settsu,Sanada earthwork 1614; site approximate,34.67305,135.52939,OpenStreetMap/Nominatim,way/500644476,三光神社,0.36
+kunozan,Kunozan Tosho-gu,久能山東照宮,Suruga,First burial 1616,34.96479,138.4676,OpenStreetMap/Nominatim,node/2080804375,久能山東照宮,0.13
+nikko,Nikko Tosho-gu,日光東照宮,Shimotsuke,Reinterment 1617,36.75764,139.59911,OpenStreetMap/Nominatim,way/388017091,日光東照宮,0.06

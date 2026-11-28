@@ -1,0 +1,45 @@
+place_id,name_en,name_ja,province,osm_query,approx_lat,approx_lon,note
+okazaki_castle,Okazaki Castle,岡崎城,Mikawa,岡崎城,34.9562,137.1593,Matsudaira seat; birthplace
+atsuta,Atsuta (Owari),熱田神宮,Owari,熱田神宮,35.1283,136.9087,Held by the Oda c.1547-49; exact residence traditional only - point marks Atsuta Shrine
+sunpu_castle,Sunpu Castle,駿府城,Suruga,駿府城公園,34.9806,138.3831,Imagawa capital; later Ieyasu's retirement seat
+rinzaiji,Rinzai-ji (Sunpu),臨済寺,Suruga,臨済寺 静岡市,34.9905,138.3720,Temple associated by tradition with Taigen Sessai's tutoring
+terabe_castle,Terabe Castle,寺部城,Mikawa,寺部城址|寺部城跡|寺部城,35.1150,137.1360,First campaign 1558
+otaka_castle,Otaka Castle,大高城,Owari,大高城址|大高城跡公園|大高城,35.0650,136.9440,Provisioned by Motoyasu 1560
+marune_fort,Marune fort,丸根砦,Owari,丸根砦跡|丸根砦,35.0660,136.9560,Oda fort taken by Motoyasu 1560
+okehazama,Okehazama battlefield (Toyoake site),桶狭間古戦場伝説地,Owari,桶狭間古戦場伝説地|桶狭間古戦場公園|桶狭間古戦場,35.0544,137.0050,One of two claimed sites; point is Nagoya Midori-ku park (rival Toyoake site c.3 km east)
+daijuji,Daiju-ji,大樹寺,Mikawa,大樹寺,34.9800,137.1550,Matsudaira family temple
+kiyosu_castle,Kiyosu Castle,清洲城,Owari,清洲城,35.2153,136.8426,Oda seat; Kiyosu alliance 1562 (meeting itself debated)
+honshoji,Honsho-ji,本證寺,Mikawa,本證寺,34.9058,137.0547,Ikko-ikki stronghold 1563-64
+kakegawa_castle,Kakegawa Castle,掛川城,Totomi,掛川城天守閣|掛川城,34.7752,137.9967,Imagawa Ujizane besieged 1569
+hamamatsu_castle,Hamamatsu Castle,浜松城,Totomi,浜松城,34.7114,137.7246,Ieyasu's seat 1570-1586
+anegawa,Anegawa battlefield,姉川古戦場,Omi,姉川古戦場跡|姉川古戦場|姉川戦死者之碑,35.4140,136.3170,Battle of Anegawa 1570
+mikatagahara,Mikatagahara battlefield,三方ヶ原古戦場,Totomi,三方原古戦場|三方ヶ原古戦場,34.7600,137.7100,Battle of Mikatagahara 1573; exact field disputed - point is indicative (plateau north of Hamamatsu)
+futamata_castle,Futamata Castle,二俣城,Totomi,二俣城,34.8606,137.8137,Fell to Takeda 1572; Nobuyasu's death 1579
+nagashino_castle,Nagashino Castle,長篠城,Mikawa,長篠城,34.9234,137.5603,Besieged by Takeda 1575
+shitaragahara,Shitaragahara battlefield,設楽原古戦場,Mikawa,設楽原決戦場|設楽原歴史資料館|設楽原,34.9150,137.5450,Main fighting of Nagashino 1575
+takatenjin_castle,Takatenjin Castle,高天神城,Totomi,高天神城,34.7300,138.0200,Taken by Takeda 1574; retaken 1581
+sakai,Sakai,堺,Izumi,堺市役所,34.5733,135.4830,Ieyasu here when Nobunaga died 1582
+uji_tawara,Uji-Tawara,宇治田原町,Yamashiro,宇治田原町役場|宇治田原町,34.8550,135.9560,Iga-goe route (route debated)
+shigaraki,Shigaraki,信楽,Omi,信楽駅,34.8820,136.0650,Iga-goe route (route debated)
+iga_tsuge,Tsuge (Iga),柘植,Iga,柘植駅,34.8460,136.2400,Iga-goe route (route debated)
+shiroko,Shiroko (Ise),白子,Ise,白子駅,34.8280,136.5850,Port where Ieyasu took ship; route debated
+shinpu_castle,Shinpu Castle,新府城,Kai,新府城跡,35.7057,138.4457,Ieyasu's HQ vs Hojo 1582
+komaki_castle,Komakiyama Castle,小牧山城,Owari,小牧山城|小牧山,35.2928,136.9122,Ieyasu's HQ 1584
+nagakute,Nagakute battlefield,長久手古戦場,Owari,長久手古戦場,35.1776,137.0496,Battle of Nagakute 1584
+osaka_castle,Osaka Castle,大坂城,Settsu,大阪城天守閣,34.6873,135.5262,Toyotomi seat
+odawara_castle,Odawara Castle,小田原城,Sagami,小田原城,35.2510,139.1537,Hojo seat; besieged 1590
+edo_castle,Edo Castle,江戸城,Musashi,江戸城,35.6852,139.7528,Ieyasu's seat from 1590
+hizen_nagoya,Hizen Nagoya Castle,名護屋城,Hizen,名護屋城跡,33.5297,129.8693,Base for the Korean invasions
+fushimi_castle,Fushimi Castle,伏見城,Yamashiro,伏見桃山城,34.9395,135.7845,Point marks the modern replica; original site nearby
+oyama,Oyama,小山,Shimotsuke,小山評定跡|小山御殿広場|小山評定,36.3147,139.8003,Council of war 1600 (historicity debated)
+gifu_castle,Gifu Castle,岐阜城,Mino,岐阜城,35.4337,136.7818,Taken by the Eastern army 1600
+akasaka_okayama,Okayama (Akasaka),岡山本陣,Mino,勝山 大垣市,35.3700,136.5500,Ieyasu's HQ the night before Sekigahara
+momokubari,Momokubariyama (first HQ),桃配山,Mino,桃配山|徳川家康最初陣地,35.3600,136.4900,Ieyasu's first HQ at Sekigahara
+sekigahara_final,Sekigahara final HQ,徳川家康最後陣地,Mino,徳川家康最後陣地|家康最後陣跡|陣場野公園,35.3639,136.4687,Ieyasu's last HQ at Sekigahara
+fushimi_court,Kyoto (Fushimi) - shogun appointment,伏見城,Yamashiro,伏見桃山城,34.9395,135.7845,Appointment received at Fushimi
+nijo_castle,Nijo Castle,二条城,Yamashiro,二条城|元離宮二条城,35.0142,135.7481,Meeting with Hideyori 1611
+hokoji,Hoko-ji,方広寺,Yamashiro,方広寺|方廣寺,34.9910,135.7730,Bell inscription incident 1614
+chausuyama,Chausuyama,茶臼山,Settsu,茶臼山 天王寺,34.6491,135.5137,Ieyasu's HQ Osaka campaigns
+sanadamaru,Sanada-maru (approx.),真田丸,Settsu,三光神社,34.6700,135.5280,Sanada earthwork 1614; site approximate
+kunozan,Kunozan Tosho-gu,久能山東照宮,Suruga,久能山東照宮,34.9658,138.4683,First burial 1616
+nikko,Nikko Tosho-gu,日光東照宮,Shimotsuke,日光東照宮,36.7581,139.5988,Reinterment 1617

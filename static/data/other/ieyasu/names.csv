@@ -1,0 +1,12 @@
+seq,from_year,from_date_japanese,name_romaji,name_japanese,kind,occasion,source_ids
+1,1543,"Tenbun 11/12/26 (birth)",Takechiyo,竹千代,childhood name,"Birth name, traditional for Matsudaira heirs",S01;S08;S12
+2,1555,"Kōji 1, 3rd month",Matsudaira Jirōsaburō Motonobu,松平次郎三郎元信,adult name,"Genpuku at Sunpu; 'Moto' granted by Imagawa Yoshimoto",S01;S08;S12
+3,1558,"c. Eiroku 1 (date not documented)",Matsudaira Kurando-no-suke Motoyasu,松平蔵人佐元康,adult name,"'Yasu' taken from grandfather Matsudaira Kiyoyasu",S01;S08;S12
+4,1563,"Eiroku 6/7/6",Matsudaira Ieyasu,松平家康,adult name,"Dropped Imagawa 'Moto' after breaking with the Imagawa",S01;S12;S13
+5,1567,"Eiroku 9/12/29 (early 1567 Western)",Tokugawa Ieyasu,徳川家康,surname change,"Imperial sanction for surname Tokugawa; Junior 5th Rank Lower, Mikawa no kami",S01;S12;S13
+6,1587,"Tenshō 15",Edo/Suruga Dainagon (Tokugawa Ieyasu),大納言,court title (form of address),"Gon-dainagon under Hideyoshi; addressed by title thereafter",S01;S05
+7,1596,"Keichō 1",Naifu (Tokugawa Ieyasu),内府,court title (form of address),"Minister of the Centre (Naidaijin); contemporaries call him 'Naifu'",S01;S14
+8,1603,"Keichō 8/2/12",Shōgun / Udaijin,征夷大将軍・右大臣,office,"Appointed Sei-i Taishōgun and Minister of the Right",S01;S03
+9,1605,"Keichō 10/4/16",Ōgosho,大御所,title of retired shogun,"Passed shogunate to Hidetada",S01;S03
+10,1616,"Genna 2/3/21",Daijō-daijin,太政大臣,court office,"Chancellor of the Realm, a month before death",S01;S12
+11,1617,"Genna 3/2/21",Tōshō Daigongen (Gongen-sama),東照大権現,posthumous divine title,"Imperially conferred deification; enshrined at Nikkō",S01;S04;S12
