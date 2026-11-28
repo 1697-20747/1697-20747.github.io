@@ -7,24 +7,52 @@ summary: "All six data pipelines, bank coverage, and the bank industry data qual
 
 ## Coverage Summary
 
-~5,000+ data records from 150+ source documents across US, UK, EU, Australia
-and Canada. The data feeds two distinct workflows:
+*Updated 20 November 2026, when the last of the 60 banks cleared verification.*
 
-1. **Training data preparation** (legacy) — JSONL pairs for QLoRA fine-tuning
-2. **Inference-time grounding** (current) — benchmark index + peer roster
-   injected into prompts
+The pipeline now has two layers of data:
 
-The fine-tuning attempt didn't ship — see the
-[Fine-Tuning Retrospective](../fine-tuning-retrospective/). The grounding
-infrastructure is what actually runs in production.
+1. **The verified metrics database** (current). It covers 60 banks, 804 filings
+   (annual reports, 10-Ks and Pillar 3 reports) and fiscal years 2014–2025.
+   Every bank has been through a full agent-driven re-verification pass. Each
+   value was re-read on its own-year source page and checked against a
+   ~50-metric dictionary. Each surviving gap is classified as either a
+   structural gap (the metric does not exist under that bank's rulebook) or a
+   confirmed missing value (it could exist, but the bank did not disclose it).
+2. **Inference-time grounding** (benchmark index and peer roster). These are
+   built from the layer above and injected into prompts. `test_analysis.py`
+   reads verified values first and falls back to live regex extraction only
+   where the database has nothing.
 
-| Region | Currency | Banks | Years |
-|--------|----------|-------|-------|
-| UK | GBP | Lloyds, Barclays, HSBC, NatWest, Standard Chartered | 8–10yr |
-| EU | EUR | Deutsche Bank, Santander, UniCredit, BNP Paribas, ABN AMRO, Intesa | 4–10yr |
-| AU | AUD | ANZ, Westpac, NAB, CBA | 3–5yr |
-| CA | CAD | RBC, TD Bank, Scotiabank, BMO, CIBC | 2–10yr |
-| US | USD | JPMorgan, BofA, Goldman, Citi, Wells Fargo + FDIC top 100 | 5–10yr |
+The original training-data track (JSONL pairs for QLoRA) is legacy. See the
+[Fine-Tuning Retrospective](../fine-tuning-retrospective/).
+
+| | |
+|---|---|
+| Banks | 60 |
+| Filings | 804 (335 10-K, 271 annual report, 198 Pillar 3) |
+| Fiscal years | 2014–2025 (most banks 2016–2025) |
+| Metric keys | 50 (CAMELS core and supplementary) |
+| Values found | 22,306 current values, 21,163 of them at the highest verification level |
+| Documented gaps | 11,887 (9,319 structural, 2,568 confirmed missing) |
+| Superseded history | 38,409 older rows kept. Nothing is overwritten: each correction inserts a new row and points the old one at it |
+
+| Region | Currency | Banks |
+|--------|----------|-------|
+| US | USD | 34: JPMorgan Chase, Bank of America, Citigroup, Wells Fargo, Goldman Sachs, Morgan Stanley, U.S. Bancorp, PNC, Capital One, Charles Schwab, BNY Mellon, State Street, Northern Trust, American Express, Discover, Synchrony, Ally, Citizens, Fifth Third, KeyCorp, Regions, M&T, Huntington, Comerica, Zions, Popular, First Citizens, Webster, Wintrust, Pinnacle, Cullen/Frost, Hancock Whitney, Atlantic Union, Independent Bank Group |
+| EU | EUR | 10: BNP Paribas, Société Générale, Deutsche Bank, Commerzbank, ING, ABN AMRO, de Volksbank, Santander, UniCredit, Intesa Sanpaolo |
+| UK | GBP / USD | 4: Lloyds, Barclays, NatWest, HSBC (reports in USD) |
+| CA | CAD | 5: RBC, TD, Scotiabank, BMO, CIBC |
+| AU | AUD | 4: CBA, Westpac, NAB, ANZ |
+| JP | JPY | 2: MUFG, SMFG |
+| CH | USD | 1: UBS |
+
+The same metric is defined under different rulebooks: US GAAP (CECL and
+incurred loss), IFRS 9 / AASB 9, Basel III as implemented by the Fed, PRA,
+ECB, APRA, OSFI and JFSA. The database records which regime applies to each
+bank-year, so a gap caused by the rulebook is never confused with a missing
+disclosure. The posts [One Metric, Three Rulebooks](/blog/comp-science/one-metric-three-rulebooks/)
+and [No Two Banks Say It the Same Way](/blog/comp-science/no-two-banks-say-it-the-same-way/)
+explain why this matters.
 
 ---
 

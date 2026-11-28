@@ -32,6 +32,14 @@ were attempted before this approach won out — see the
 
 ### 1. Metric Extraction with Page Tagging
 
+**Update, November 2026:** the regex extractor below is now the fallback,
+not the primary source. Metrics come first from the verified metrics database
+(`processed/verified_metrics.sqlite`): 60 banks, FY2014–2025, every value
+re-read on its own-year source page by an agent and cited to the PDF page. The
+regex path runs only when the database has no verified value for that bank,
+year and metric. The prompt format is unchanged. See
+[Data Sources](../data-sources/) for coverage.
+
 A regex-based extractor (`test_analysis.py`) opens the source PDF via PyMuPDF
 and runs metric patterns over every page:
 

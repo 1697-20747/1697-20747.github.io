@@ -1,1 +1,271 @@
-<?xml version="1.0" encoding="utf-8" standalone="yes"?><rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:content="http://purl.org/rss/1.0/modules/content/"><channel><title>History on [1697, 20747]</title><link>https://1697-20747.github.io/tags/history/</link><description>Recent content in History on [1697, 20747]</description><generator>Hugo -- 0.156.0</generator><language>en-gb</language><lastBuildDate>Sun, 21 Jun 2026 00:00:00 +0000</lastBuildDate><atom:link href="https://1697-20747.github.io/tags/history/index.xml" rel="self" type="application/rss+xml"/><item><title>The 48 Laws of Power</title><link>https://1697-20747.github.io/blog/books/48-laws-of-power-greene/</link><pubDate>Sun, 21 Jun 2026 00:00:00 +0000</pubDate><guid>https://1697-20747.github.io/blog/books/48-laws-of-power-greene/</guid><description>Greene distills centuries of court intrigue and military history into 48 rules for accumulating and keeping power. Compelling stories, shaky scholarship.</description></item><item><title>It's Time for a Change</title><link>https://1697-20747.github.io/blog/economics/its-time-for-a-change/</link><pubDate>Sat, 09 May 2026 00:00:00 +0000</pubDate><guid>https://1697-20747.github.io/blog/economics/its-time-for-a-change/</guid><description>The rate of change across human history is not linear. It is accelerating. Two tables tell the story better than most essays.</description></item><item><title>SPQR</title><link>https://1697-20747.github.io/blog/books/spqr-beard/</link><pubDate>Thu, 01 Feb 2024 00:00:00 +0000</pubDate><guid>https://1697-20747.github.io/blog/books/spqr-beard/</guid><description>A history of Rome that focuses on how Rome worked as a society rather than just the emperors and battles.</description></item><item><title>Life Is Simple</title><link>https://1697-20747.github.io/blog/books/life-is-simple-mcfadden/</link><pubDate>Mon, 29 Jan 2024 00:00:00 +0000</pubDate><guid>https://1697-20747.github.io/blog/books/life-is-simple-mcfadden/</guid><description>The story of Occam&amp;#39;s Razor and how the principle of simplicity drove scientific revolutions from Copernicus to Einstein to quantum mechanics.</description></item><item><title>Money: The Unauthorised Biography</title><link>https://1697-20747.github.io/blog/books/money-ferguson/</link><pubDate>Wed, 24 Jan 2024 00:00:00 +0000</pubDate><guid>https://1697-20747.github.io/blog/books/money-ferguson/</guid><description>A sweeping history of money from ancient clay tablets to modern finance.</description></item><item><title>Debt: The First 5,000 Years</title><link>https://1697-20747.github.io/blog/books/debt-graeber/</link><pubDate>Mon, 22 Jan 2024 00:00:00 +0000</pubDate><guid>https://1697-20747.github.io/blog/books/debt-graeber/</guid><description>An anthropologist upends everything you thought you knew about money, barter, and debt.</description></item><item><title>Crashed: How a Decade of Financial Crises Changed the World</title><link>https://1697-20747.github.io/blog/books/crashed-tooze/</link><pubDate>Thu, 18 Jan 2024 00:00:00 +0000</pubDate><guid>https://1697-20747.github.io/blog/books/crashed-tooze/</guid><description>A sweeping global history of the 2008 crash and its long political aftershocks — from austerity in Europe to the rise of populism.</description></item><item><title>Challenger: A True Story of Heroism and Disaster on the Edge of Space</title><link>https://1697-20747.github.io/blog/books/challenger-higginbotham/</link><pubDate>Tue, 16 Jan 2024 00:00:00 +0000</pubDate><guid>https://1697-20747.github.io/blog/books/challenger-higginbotham/</guid><description>A gripping account of the 1986 Space Shuttle Challenger disaster, revealing the human failures and institutional pressure behind one of history&amp;#39;s most watched tragedies.</description></item><item><title>The Royal Charter of the Bank of England (1694)</title><link>https://1697-20747.github.io/blog/books/royal-charter-bank-of-england/</link><pubDate>Sun, 14 Jan 2024 00:00:00 +0000</pubDate><guid>https://1697-20747.github.io/blog/books/royal-charter-bank-of-england/</guid><description>The founding document of modern public finance and central banking, establishing the world&amp;#39;s first funded national debt.</description></item><item><title>Lombard Street</title><link>https://1697-20747.github.io/blog/books/lombard-street-bagehot/</link><pubDate>Sat, 13 Jan 2024 00:00:00 +0000</pubDate><guid>https://1697-20747.github.io/blog/books/lombard-street-bagehot/</guid><description>The foundational text on central banking. Written in 1873, Bagehot explains how the Bank of England should act as lender of last resort.</description></item><item><title>The Price of Time</title><link>https://1697-20747.github.io/blog/books/price-of-time-chancellor/</link><pubDate>Thu, 11 Jan 2024 00:00:00 +0000</pubDate><guid>https://1697-20747.github.io/blog/books/price-of-time-chancellor/</guid><description>A history of interest rates from ancient Mesopotamia to the post-2008 era of near-zero rates.</description></item><item><title>A Concise History of Warfare</title><link>https://1697-20747.github.io/blog/books/concise-history-of-warfare/</link><pubDate>Tue, 02 Jan 2024 00:00:00 +0000</pubDate><guid>https://1697-20747.github.io/blog/books/concise-history-of-warfare/</guid><description>Montgomery&amp;#39;s own account of warfare from ancient times to the mid-twentieth century, written with the authority of a man who commanded armies across North Africa and Northwest Europe.</description></item></channel></rss>
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:content="http://purl.org/rss/1.0/modules/content/">
+  <channel>
+    <title>History on [1697, 20747]</title>
+    <link>http://localhost:1313/tags/history/</link>
+    <description>Recent content in History on [1697, 20747]</description>
+    <generator>Hugo -- 0.156.0</generator>
+    <language>en-gb</language>
+    <lastBuildDate>Sat, 28 Nov 2026 12:21:00 +0000</lastBuildDate>
+    <atom:link href="http://localhost:1313/tags/history/index.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>Tokugawa Ieyasu 21: Death and Deification (1616–1617)</title>
+      <link>http://localhost:1313/blog/other/ieyasu-21-death-deification/</link>
+      <pubDate>Sat, 28 Nov 2026 12:21:00 +0000</pubDate>
+      <guid>http://localhost:1313/blog/other/ieyasu-21-death-deification/</guid>
+      <description>Ieyasu died at Sunpu less than a year after Osaka fell and became a god the following spring.</description>
+    </item>
+    <item>
+      <title>Tokugawa Ieyasu 20: The Summer Campaign and the End of the Toyotomi (1615)</title>
+      <link>http://localhost:1313/blog/other/ieyasu-20-osaka-summer/</link>
+      <pubDate>Sat, 28 Nov 2026 12:20:00 +0000</pubDate>
+      <guid>http://localhost:1313/blog/other/ieyasu-20-osaka-summer/</guid>
+      <description>With its moats gone, Osaka had to fight in the open. In two days the Toyotomi house was finished.</description>
+    </item>
+    <item>
+      <title>Tokugawa Ieyasu 19: The Bell and the Winter Campaign (1611–1614)</title>
+      <link>http://localhost:1313/blog/other/ieyasu-19-osaka-winter/</link>
+      <pubDate>Sat, 28 Nov 2026 12:19:00 +0000</pubDate>
+      <guid>http://localhost:1313/blog/other/ieyasu-19-osaka-winter/</guid>
+      <description>A meeting at Nijō, an inscription on a bell and a siege that did not go to plan.</description>
+    </item>
+    <item>
+      <title>Tokugawa Ieyasu 18: Shogun and Ōgosho (1603–1607)</title>
+      <link>http://localhost:1313/blog/other/ieyasu-18-shogun/</link>
+      <pubDate>Sat, 28 Nov 2026 12:18:00 +0000</pubDate>
+      <guid>http://localhost:1313/blog/other/ieyasu-18-shogun/</guid>
+      <description>Ieyasu took the title of shogun, gave it to his son two years later, and kept ruling anyway.</description>
+    </item>
+    <item>
+      <title>Tokugawa Ieyasu 17: The Battle of Sekigahara (1600)</title>
+      <link>http://localhost:1313/blog/other/ieyasu-17-sekigahara/</link>
+      <pubDate>Sat, 28 Nov 2026 12:17:00 +0000</pubDate>
+      <guid>http://localhost:1313/blog/other/ieyasu-17-sekigahara/</guid>
+      <description>The battle that decided who would rule Japan for 268 years was fought in a valley in Mino, in fog, in a single day.</description>
+    </item>
+    <item>
+      <title>Tokugawa Ieyasu 16: The Road to Sekigahara (1592–1600)</title>
+      <link>http://localhost:1313/blog/other/ieyasu-16-road-to-sekigahara/</link>
+      <pubDate>Sat, 28 Nov 2026 12:16:00 +0000</pubDate>
+      <guid>http://localhost:1313/blog/other/ieyasu-16-road-to-sekigahara/</guid>
+      <description>Ieyasu sat out the Korean war, outlived Hideyoshi and then used the regency to divide his rivals.</description>
+    </item>
+    <item>
+      <title>Tokugawa Ieyasu 15: Odawara and the Move to Edo (1590)</title>
+      <link>http://localhost:1313/blog/other/ieyasu-15-odawara-edo/</link>
+      <pubDate>Sat, 28 Nov 2026 12:15:00 +0000</pubDate>
+      <guid>http://localhost:1313/blog/other/ieyasu-15-odawara-edo/</guid>
+      <description>Hideyoshi destroyed the Hōjō and gave Ieyasu their lands, moving him off the five provinces he had spent a lifetime winning.</description>
+    </item>
+    <item>
+      <title>Tokugawa Ieyasu 14: Submission to Hideyoshi (1585–1586)</title>
+      <link>http://localhost:1313/blog/other/ieyasu-14-submission/</link>
+      <pubDate>Sat, 28 Nov 2026 12:14:00 +0000</pubDate>
+      <guid>http://localhost:1313/blog/other/ieyasu-14-submission/</guid>
+      <description>Defections, defeats and a marriage brought Ieyasu to Osaka. He knelt to Hideyoshi and became his most powerful vassal.</description>
+    </item>
+    <item>
+      <title>Tokugawa Ieyasu 13: Komaki and Nagakute (1584)</title>
+      <link>http://localhost:1313/blog/other/ieyasu-13-komaki-nagakute/</link>
+      <pubDate>Sat, 28 Nov 2026 12:13:00 +0000</pubDate>
+      <guid>http://localhost:1313/blog/other/ieyasu-13-komaki-nagakute/</guid>
+      <description>The only time Ieyasu fought Hideyoshi in the field. He won the battle and still had to make terms.</description>
+    </item>
+    <item>
+      <title>Tokugawa Ieyasu 12: The Tenshō-Jingo War (1582)</title>
+      <link>http://localhost:1313/blog/other/ieyasu-12-tensho-jingo/</link>
+      <pubDate>Sat, 28 Nov 2026 12:12:00 +0000</pubDate>
+      <guid>http://localhost:1313/blog/other/ieyasu-12-tensho-jingo/</guid>
+      <description>With Nobunaga dead, Ieyasu and the Hōjō raced for the former Takeda provinces. Ieyasu came out with five provinces.</description>
+    </item>
+    <item>
+      <title>Tokugawa Ieyasu 11: The Fall of the Takeda, Honnō-ji and the Iga Crossing (1581–1582)</title>
+      <link>http://localhost:1313/blog/other/ieyasu-11-honnoji-iga/</link>
+      <pubDate>Sat, 28 Nov 2026 12:11:00 +0000</pubDate>
+      <guid>http://localhost:1313/blog/other/ieyasu-11-honnoji-iga/</guid>
+      <description>In four months of 1582 Ieyasu gained a province, lost his ally and very nearly his life.</description>
+    </item>
+    <item>
+      <title>Tokugawa Ieyasu 10: The Deaths of Lady Tsukiyama and Nobuyasu (1579)</title>
+      <link>http://localhost:1313/blog/other/ieyasu-10-nobuyasu/</link>
+      <pubDate>Sat, 28 Nov 2026 12:10:00 +0000</pubDate>
+      <guid>http://localhost:1313/blog/other/ieyasu-10-nobuyasu/</guid>
+      <description>Ieyasu had his wife killed and his heir forced to suicide. Why is still argued.</description>
+    </item>
+    <item>
+      <title>Tokugawa Ieyasu 9: Nagashino (1574–1575)</title>
+      <link>http://localhost:1313/blog/other/ieyasu-09-nagashino/</link>
+      <pubDate>Sat, 28 Nov 2026 12:09:00 +0000</pubDate>
+      <guid>http://localhost:1313/blog/other/ieyasu-09-nagashino/</guid>
+      <description>Katsuyori took the fight to Tōtōmi and Mikawa; at Nagashino the Oda–Tokugawa army broke the Takeda.</description>
+    </item>
+    <item>
+      <title>Tokugawa Ieyasu 8: The Battle of Mikatagahara (1573)</title>
+      <link>http://localhost:1313/blog/other/ieyasu-08-mikatagahara/</link>
+      <pubDate>Sat, 28 Nov 2026 12:08:00 +0000</pubDate>
+      <guid>http://localhost:1313/blog/other/ieyasu-08-mikatagahara/</guid>
+      <description>The worst defeat of Ieyasu&amp;#39;s life, and a lesson he appears to have learned.</description>
+    </item>
+    <item>
+      <title>Tokugawa Ieyasu 7: The Battle of Anegawa (1570)</title>
+      <link>http://localhost:1313/blog/other/ieyasu-07-anegawa/</link>
+      <pubDate>Sat, 28 Nov 2026 12:07:00 +0000</pubDate>
+      <guid>http://localhost:1313/blog/other/ieyasu-07-anegawa/</guid>
+      <description>Ieyasu marched far west to fight for Nobunaga, in a battle remembered more for Tokugawa tradition than for its results.</description>
+    </item>
+    <item>
+      <title>Tokugawa Ieyasu 6: Taking Tōtōmi and Moving to Hamamatsu (1568–1570)</title>
+      <link>http://localhost:1313/blog/other/ieyasu-06-totomi-hamamatsu/</link>
+      <pubDate>Sat, 28 Nov 2026 12:06:00 +0000</pubDate>
+      <guid>http://localhost:1313/blog/other/ieyasu-06-totomi-hamamatsu/</guid>
+      <description>A partnership with Takeda Shingen against the Imagawa won Ieyasu a second province and made Shingen his most dangerous neighbour.</description>
+    </item>
+    <item>
+      <title>Tokugawa Ieyasu 5: Becoming Tokugawa (1566–1567)</title>
+      <link>http://localhost:1313/blog/other/ieyasu-05-becoming-tokugawa/</link>
+      <pubDate>Sat, 28 Nov 2026 12:05:00 +0000</pubDate>
+      <guid>http://localhost:1313/blog/other/ieyasu-05-becoming-tokugawa/</guid>
+      <description>A new surname, a court title and an invented ancestry: how Matsudaira Ieyasu became Tokugawa Ieyasu.</description>
+    </item>
+    <item>
+      <title>Tokugawa Ieyasu 4: The Mikawa Ikkō-ikki (1563–1564)</title>
+      <link>http://localhost:1313/blog/other/ieyasu-04-mikawa-ikko-ikki/</link>
+      <pubDate>Sat, 28 Nov 2026 12:04:00 +0000</pubDate>
+      <guid>http://localhost:1313/blog/other/ieyasu-04-mikawa-ikko-ikki/</guid>
+      <description>The most dangerous threat of Ieyasu&amp;#39;s early career came from inside his own province, and from inside his own household.</description>
+    </item>
+    <item>
+      <title>Tokugawa Ieyasu 3: The Oda Alliance and a New Name (1562–1563)</title>
+      <link>http://localhost:1313/blog/other/ieyasu-03-kiyosu-alliance/</link>
+      <pubDate>Sat, 28 Nov 2026 12:03:00 +0000</pubDate>
+      <guid>http://localhost:1313/blog/other/ieyasu-03-kiyosu-alliance/</guid>
+      <description>Ieyasu switched sides to the man who had just killed his overlord, and the arrangement lasted twenty years.</description>
+    </item>
+    <item>
+      <title>Tokugawa Ieyasu 2: Ōtaka, Marune and Okehazama (1560)</title>
+      <link>http://localhost:1313/blog/other/ieyasu-02-okehazama/</link>
+      <pubDate>Sat, 28 Nov 2026 12:02:00 +0000</pubDate>
+      <guid>http://localhost:1313/blog/other/ieyasu-02-okehazama/</guid>
+      <description>Motoyasu did everything right in the Imagawa invasion of Owari. Then his overlord was killed, and the opportunity of his life opened up.</description>
+    </item>
+    <item>
+      <title>Tokugawa Ieyasu 1: The Hostage Years (1543–1560)</title>
+      <link>http://localhost:1313/blog/other/ieyasu-01-hostage-years/</link>
+      <pubDate>Sat, 28 Nov 2026 12:01:00 +0000</pubDate>
+      <guid>http://localhost:1313/blog/other/ieyasu-01-hostage-years/</guid>
+      <description>Born into a small Mikawa house caught between two powers, Takechiyo spent most of his childhood as someone else&amp;#39;s collateral.</description>
+    </item>
+    <item>
+      <title>Tokugawa Ieyasu 0: Timeline, Maps, Names and Family (Series Overview)</title>
+      <link>http://localhost:1313/blog/other/ieyasu-00-overview/</link>
+      <pubDate>Sat, 28 Nov 2026 12:00:00 +0000</pubDate>
+      <guid>http://localhost:1313/blog/other/ieyasu-00-overview/</guid>
+      <description>A curated, sourced dataset of Tokugawa Ieyasu&amp;#39;s life: timeline, interactive OpenStreetMap map of his campaigns and movements, name changes and family tree.</description>
+    </item>
+    <item>
+      <title>A History Of Credit Risk: Default Rates By The Numbers</title>
+      <link>http://localhost:1313/blog/credit-risk/history-of-credit-risk-default-rates-by-the-numbers/</link>
+      <pubDate>Sat, 29 Aug 2026 00:00:00 +0000</pubDate>
+      <guid>http://localhost:1313/blog/credit-risk/history-of-credit-risk-default-rates-by-the-numbers/</guid>
+      <description>S&amp;amp;P&amp;#39;s rated-universe global corporate default data, 1981-2024, in nominal and real (2024) dollars — a data companion to the credit risk history index.</description>
+    </item>
+    <item>
+      <title>A History Of Credit Risk: Simplified Timeline</title>
+      <link>http://localhost:1313/blog/credit-risk/history-of-credit-risk-simplified-timeline/</link>
+      <pubDate>Sat, 29 Aug 2026 00:00:00 +0000</pubDate>
+      <guid>http://localhost:1313/blog/credit-risk/history-of-credit-risk-simplified-timeline/</guid>
+      <description>The condensed version — corporate and institutional defaults, not sovereign ones. Rome (33 AD) to 2026, in a scannable timeline.</description>
+    </item>
+    <item>
+      <title>A History Of Credit Risk: The List</title>
+      <link>http://localhost:1313/blog/credit-risk/history-of-credit-risk-the-list/</link>
+      <pubDate>Sat, 29 Aug 2026 00:00:00 +0000</pubDate>
+      <guid>http://localhost:1313/blog/credit-risk/history-of-credit-risk-the-list/</guid>
+      <description>Major credit risk events from the 1870s to today, and why almost none of them were bad luck — an index of what&amp;#39;s covered on this blog and what&amp;#39;s still to come.</description>
+    </item>
+    <item>
+      <title>The 48 Laws of Power</title>
+      <link>http://localhost:1313/blog/books/48-laws-of-power-greene/</link>
+      <pubDate>Sun, 21 Jun 2026 00:00:00 +0000</pubDate>
+      <guid>http://localhost:1313/blog/books/48-laws-of-power-greene/</guid>
+      <description>Greene distills centuries of court intrigue and military history into 48 rules for accumulating and keeping power. Compelling stories, shaky scholarship.</description>
+    </item>
+    <item>
+      <title>It&#39;s Time for a Change</title>
+      <link>http://localhost:1313/blog/economics/its-time-for-a-change/</link>
+      <pubDate>Sat, 09 May 2026 00:00:00 +0000</pubDate>
+      <guid>http://localhost:1313/blog/economics/its-time-for-a-change/</guid>
+      <description>The rate of change across human history is not linear. It is accelerating. Two tables tell the story better than most essays.</description>
+    </item>
+    <item>
+      <title>SPQR</title>
+      <link>http://localhost:1313/blog/books/spqr-beard/</link>
+      <pubDate>Thu, 01 Feb 2024 00:00:00 +0000</pubDate>
+      <guid>http://localhost:1313/blog/books/spqr-beard/</guid>
+      <description>A history of Rome that focuses on how Rome worked as a society rather than just the emperors and battles.</description>
+    </item>
+    <item>
+      <title>Life Is Simple</title>
+      <link>http://localhost:1313/blog/books/life-is-simple-mcfadden/</link>
+      <pubDate>Mon, 29 Jan 2024 00:00:00 +0000</pubDate>
+      <guid>http://localhost:1313/blog/books/life-is-simple-mcfadden/</guid>
+      <description>The story of Occam&amp;#39;s Razor and how the principle of simplicity drove scientific revolutions from Copernicus to Einstein to quantum mechanics.</description>
+    </item>
+    <item>
+      <title>Money: The Unauthorised Biography</title>
+      <link>http://localhost:1313/blog/books/money-ferguson/</link>
+      <pubDate>Wed, 24 Jan 2024 00:00:00 +0000</pubDate>
+      <guid>http://localhost:1313/blog/books/money-ferguson/</guid>
+      <description>A sweeping history of money from ancient clay tablets to modern finance.</description>
+    </item>
+    <item>
+      <title>Debt: The First 5,000 Years</title>
+      <link>http://localhost:1313/blog/books/debt-graeber/</link>
+      <pubDate>Mon, 22 Jan 2024 00:00:00 +0000</pubDate>
+      <guid>http://localhost:1313/blog/books/debt-graeber/</guid>
+      <description>An anthropologist upends everything you thought you knew about money, barter, and debt.</description>
+    </item>
+    <item>
+      <title>Crashed: How a Decade of Financial Crises Changed the World</title>
+      <link>http://localhost:1313/blog/books/crashed-tooze/</link>
+      <pubDate>Thu, 18 Jan 2024 00:00:00 +0000</pubDate>
+      <guid>http://localhost:1313/blog/books/crashed-tooze/</guid>
+      <description>A sweeping global history of the 2008 crash and its long political aftershocks — from austerity in Europe to the rise of populism.</description>
+    </item>
+    <item>
+      <title>Challenger: A True Story of Heroism and Disaster on the Edge of Space</title>
+      <link>http://localhost:1313/blog/books/challenger-higginbotham/</link>
+      <pubDate>Tue, 16 Jan 2024 00:00:00 +0000</pubDate>
+      <guid>http://localhost:1313/blog/books/challenger-higginbotham/</guid>
+      <description>A gripping account of the 1986 Space Shuttle Challenger disaster, revealing the human failures and institutional pressure behind one of history&amp;#39;s most watched tragedies.</description>
+    </item>
+    <item>
+      <title>The Royal Charter of the Bank of England (1694)</title>
+      <link>http://localhost:1313/blog/books/royal-charter-bank-of-england/</link>
+      <pubDate>Sun, 14 Jan 2024 00:00:00 +0000</pubDate>
+      <guid>http://localhost:1313/blog/books/royal-charter-bank-of-england/</guid>
+      <description>The founding document of modern public finance and central banking, establishing the world&amp;#39;s first funded national debt.</description>
+    </item>
+    <item>
+      <title>Lombard Street</title>
+      <link>http://localhost:1313/blog/books/lombard-street-bagehot/</link>
+      <pubDate>Sat, 13 Jan 2024 00:00:00 +0000</pubDate>
+      <guid>http://localhost:1313/blog/books/lombard-street-bagehot/</guid>
+      <description>The foundational text on central banking. Written in 1873, Bagehot explains how the Bank of England should act as lender of last resort.</description>
+    </item>
+    <item>
+      <title>The Price of Time</title>
+      <link>http://localhost:1313/blog/books/price-of-time-chancellor/</link>
+      <pubDate>Thu, 11 Jan 2024 00:00:00 +0000</pubDate>
+      <guid>http://localhost:1313/blog/books/price-of-time-chancellor/</guid>
+      <description>A history of interest rates from ancient Mesopotamia to the post-2008 era of near-zero rates.</description>
+    </item>
+    <item>
+      <title>A Concise History of Warfare</title>
+      <link>http://localhost:1313/blog/books/concise-history-of-warfare/</link>
+      <pubDate>Tue, 02 Jan 2024 00:00:00 +0000</pubDate>
+      <guid>http://localhost:1313/blog/books/concise-history-of-warfare/</guid>
+      <description>Montgomery&amp;#39;s own account of warfare from ancient times to the mid-twentieth century, written with the authority of a man who commanded armies across North Africa and Northwest Europe.</description>
+    </item>
+  </channel>
+</rss>

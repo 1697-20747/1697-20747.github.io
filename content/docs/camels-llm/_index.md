@@ -16,7 +16,7 @@ training-data generation; it does not run at inference time.
 ## Documentation
 
 - **[How It Works](how-it-works/)** — The structured prompting architecture and three grounding mechanisms
-- **[Data Sources](data-sources/)** — The six data pipelines, bank coverage, and the industry data quality problem
+- **[Data Sources](data-sources/)** — The verified metrics database (60 banks, FY2014–2025), the data pipelines, and the industry data quality problem
 - **[Fine-Tuning Retrospective](fine-tuning-retrospective/)** — Four rounds of QLoRA experiments and why they didn't ship
 
 ## Getting Started
