@@ -163,7 +163,7 @@ function draw(idx, fit){
    <div class="meta">${esc(cur.date_japanese)}<br>${ds} &middot; age ${esc(cur.age)} &middot; certainty: ${esc(cur.certainty)}<br>Name at the time: <b>${esc(cur.ieyasu_name_at_time)}</b></div>
    <p>${esc(cur.summary)}</p><p><i>${esc(cur.outcome)}</i></p>
    ${cur.debate_note?`<div class="debate">${esc(cur.debate_note)}</div>`:""}
-   <div class="meta">Sources: ${cur.source_ids.split(";").join(", ")} &middot; <a style="color:#c9a227" href="/blog/other/${cur.post_slug}/" target="_top">post &rarr;</a></div>`;
+   <div class="meta">Sources: ${cur.source_ids.split(";").join(", ")} &middot; <a style="color:#c9a227" href="/blog/japan/${cur.post_slug}/" target="_top">post &rarr;</a></div>`;
   document.querySelectorAll(".ev").forEach((el,i)=>el.classList.toggle("on",i===idx));
 }
 

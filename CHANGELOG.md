@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-11-29 (Tokugawa Ieyasu series moved to Japan)
+- Moved `ieyasu-00-overview.md` … `ieyasu-21-death-deification.md` from `content/blog/other/` to `content/blog/japan/` (category "japan"). Each post has an alias so its old `/blog/other/<slug>/` URL redirects.
+- `static/data/other/ieyasu/generate_posts.py` now writes to `content/blog/japan/` with the japan category, aliases and `/blog/japan/` series links; `build_ieyasu.py` map "post →" links point to `/blog/japan/`. Regenerated `static/html/ieyasu-map.html` and all 22 posts; apart from category, alias and link paths, the content is unchanged. The data stays in `/data/other/ieyasu/`.
+- The Other category now has no posts.
+
 ## 2026-11-29 (New category: Japan)
 - New category `content/blog/japan/` with a "Japan" menu entry (weight 55, after Other) in `config.toml`.
 - Moved `judo-story-n5-reader.md` from `other/` to `japan/`; an alias redirects the old `/blog/other/judo-story-n5-reader/` URL.

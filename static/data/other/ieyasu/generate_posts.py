@@ -2,7 +2,7 @@
 """Generate the Tokugawa Ieyasu blog series from the curated dataset.
 
 Reads post_bodies.md (hand-written prose) and the CSVs, and writes
-content/blog/other/ieyasu-*.md. Each post gets: a fact box built from
+content/blog/japan/ieyasu-*.md. Each post gets: a fact box built from
 events.csv, a map iframe focused on its main event, debate notes,
 full source citations and series navigation. Re-run after any data edit:
 
@@ -13,7 +13,7 @@ from pathlib import Path
 
 HERE = Path(__file__).parent
 ROOT = HERE.parents[3]
-OUT = ROOT / "content" / "blog" / "other"
+OUT = ROOT / "content" / "blog" / "japan"
 DATE = "2026-11-28"
 TAGS = '["history", "japan", "tokugawa-ieyasu", "sengoku", "maps"]'
 DATA_URL = "/data/other/ieyasu"
@@ -54,10 +54,11 @@ def parse_bodies():
     return posts
 
 
-def fm(title, desc, minute):
+def fm(title, desc, minute, slug):
     t = title.replace('"', '\\"'); d = desc.replace('"', '\\"')
     return (f'---\ntitle: "{t}"\ndate: {DATE}T12:{minute:02d}:00Z\ndraft: false\n'
-            f'categories: ["other"]\ntags: {TAGS}\ndescription: "{d}"\nshowToc: true\ntocopen: false\n'
+            f'aliases: ["/blog/other/{slug}/"]\n'
+            f'categories: ["japan"]\ntags: {TAGS}\ndescription: "{d}"\nshowToc: true\ntocopen: false\n'
             f'cover:\n  image: ""\n  alt: ""\n  caption: ""\n---\n\n')
 
 
@@ -74,13 +75,13 @@ def series_nav(posts, i):
     prev_ = posts[i - 1] if i > 0 else None
     next_ = posts[i + 1] if i + 1 < len(posts) else None
     nav = []
-    if prev_: nav.append(f"← Previous: [{prev_['title']}](/blog/other/{prev_['slug']}/)")
-    if next_: nav.append(f"Next: [{next_['title']}](/blog/other/{next_['slug']}/) →")
+    if prev_: nav.append(f"← Previous: [{prev_['title']}](/blog/japan/{prev_['slug']}/)")
+    if next_: nav.append(f"Next: [{next_['title']}](/blog/japan/{next_['slug']}/) →")
     lines.append("  \n".join(nav) + "\n")
     lines.append("<details><summary>Full series</summary>\n")
     for j, p in enumerate(posts):
         t = p["title"]
-        lines.append(f"{j}. **{t}** (this post)" if j == i else f"{j}. [{t}](/blog/other/{p['slug']}/)")
+        lines.append(f"{j}. **{t}** (this post)" if j == i else f"{j}. [{t}](/blog/japan/{p['slug']}/)")
     lines.append("\n</details>\n")
     return "\n".join(lines)
 
@@ -113,7 +114,7 @@ def overview(posts, events, places, names, family, sources):
     for e in events:
         main = P[split(e["place_ids"])[-1]]["name_en"]
         num = e["post_slug"].split("-")[1]
-        tl.append(f"| {e['seq']} | {e['year']} | {e['title']} | {e['ieyasu_name_at_time']} | {main} | [{num}](/blog/other/{e['post_slug']}/) |")
+        tl.append(f"| {e['seq']} | {e['year']} | {e['title']} | {e['ieyasu_name_at_time']} | {main} | [{num}](/blog/japan/{e['post_slug']}/) |")
     nm = ["| From | Name / title | Japanese | Kind | Occasion |", "|---|---|---|---|---|"]
     for n in names:
         nm.append(f"| {n['from_year']} ({n['from_date_japanese']}) | **{n['name_romaji']}** | {n['name_japanese']} | {n['kind']} | {n['occasion']} |")
@@ -193,7 +194,7 @@ def main():
     series = [{"slug": OVERVIEW, "title": OVERVIEW_TITLE}] + bodies
     OUT.mkdir(parents=True, exist_ok=True)
 
-    ov = fm(OVERVIEW_TITLE, "A curated, sourced dataset of Tokugawa Ieyasu's life: timeline, interactive OpenStreetMap map of his campaigns and movements, name changes and family tree.", 0)
+    ov = fm(OVERVIEW_TITLE, "A curated, sourced dataset of Tokugawa Ieyasu's life: timeline, interactive OpenStreetMap map of his campaigns and movements, name changes and family tree.", 0, OVERVIEW)
     ov += overview(series, events, places, names, family, sources) + series_nav(series, 0)
     (OUT / f"{OVERVIEW}.md").write_text(ov, encoding="utf-8")
 
@@ -201,7 +202,7 @@ def main():
         evs = [e for e in events if e["post_slug"] == b["slug"]]
         debates = [e for e in evs if e["debate_note"]]
         src_ids = {s for e in evs for s in split(e["source_ids"])}
-        md = fm(b["title"], b["description"], i)
+        md = fm(b["title"], b["description"], i, b["slug"])
         md += "## At a glance\n\n" + fact_box(evs, P) + "\n"
         md += iframe(FOCUS[b["slug"]]) + "\n"
         md += b["body"] + "\n\n"

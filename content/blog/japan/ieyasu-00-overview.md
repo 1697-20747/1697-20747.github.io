@@ -2,7 +2,8 @@
 title: "Tokugawa Ieyasu 0: Timeline, Maps, Names and Family (Series Overview)"
 date: 2026-11-28T12:00:00Z
 draft: false
-categories: ["other"]
+aliases: ["/blog/other/ieyasu-00-overview/"]
+categories: ["japan"]
 tags: ["history", "japan", "tokugawa-ieyasu", "sengoku", "maps"]
 description: "A curated, sourced dataset of Tokugawa Ieyasu's life: timeline, interactive OpenStreetMap map of his campaigns and movements, name changes and family tree."
 showToc: true
@@ -28,43 +29,43 @@ Colours mark the type of event; green lines are movements. Dashed lines are low-
 
 | # | Year | Event | Name at the time | Main place | Post |
 |---|---|---|---|---|---|
-| 1 | 1543 | Birth at Okazaki Castle | Takechiyo | Okazaki Castle | [01](/blog/other/ieyasu-01-hostage-years/) |
-| 2 | 1544 | Mother Odai sent back to the Mizuno | Takechiyo | Okazaki Castle | [01](/blog/other/ieyasu-01-hostage-years/) |
-| 3 | 1547 | Hostage of the Oda at Atsuta | Takechiyo | Atsuta (Owari) | [01](/blog/other/ieyasu-01-hostage-years/) |
-| 4 | 1549 | Exchanged and sent to Sunpu | Takechiyo | Sunpu Castle | [01](/blog/other/ieyasu-01-hostage-years/) |
-| 5 | 1555 | Coming of age: Matsudaira Motonobu | Matsudaira Jirōsaburō Motonobu | Sunpu Castle | [01](/blog/other/ieyasu-01-hostage-years/) |
-| 6 | 1557 | Marriage to Lady Sena (Tsukiyama-dono) | Matsudaira Motonobu | Sunpu Castle | [01](/blog/other/ieyasu-01-hostage-years/) |
-| 7 | 1558 | First campaign: Terabe Castle | Matsudaira Motoyasu | Terabe Castle | [01](/blog/other/ieyasu-01-hostage-years/) |
-| 8 | 1560 | Ōtaka, Marune and Okehazama | Matsudaira Motoyasu | Okazaki Castle | [02](/blog/other/ieyasu-02-okehazama/) |
-| 9 | 1562 | Alliance with Oda Nobunaga | Matsudaira Motoyasu | Kiyosu Castle | [03](/blog/other/ieyasu-03-kiyosu-alliance/) |
-| 10 | 1563 | Renamed Ieyasu | Matsudaira Ieyasu | Okazaki Castle | [03](/blog/other/ieyasu-03-kiyosu-alliance/) |
-| 11 | 1563 | Mikawa Ikkō-ikki | Matsudaira Ieyasu | Okazaki Castle | [04](/blog/other/ieyasu-04-mikawa-ikko-ikki/) |
-| 12 | 1566 | Becomes Tokugawa; Mikawa no kami | Tokugawa Ieyasu | Okazaki Castle | [05](/blog/other/ieyasu-05-becoming-tokugawa/) |
-| 13 | 1569 | Invasion of Tōtōmi; siege of Kakegawa | Tokugawa Ieyasu | Kakegawa Castle | [06](/blog/other/ieyasu-06-totomi-hamamatsu/) |
-| 14 | 1570 | Moves seat to Hamamatsu | Tokugawa Ieyasu | Hamamatsu Castle | [06](/blog/other/ieyasu-06-totomi-hamamatsu/) |
-| 15 | 1570 | Battle of Anegawa | Tokugawa Ieyasu | Anegawa battlefield | [07](/blog/other/ieyasu-07-anegawa/) |
-| 16 | 1573 | Battle of Mikatagahara | Tokugawa Ieyasu | Mikatagahara battlefield | [08](/blog/other/ieyasu-08-mikatagahara/) |
-| 17 | 1574 | Takatenjin falls to Takeda Katsuyori | Tokugawa Ieyasu | Takatenjin Castle | [09](/blog/other/ieyasu-09-nagashino/) |
-| 18 | 1575 | Battle of Nagashino | Tokugawa Ieyasu | Shitaragahara battlefield | [09](/blog/other/ieyasu-09-nagashino/) |
-| 19 | 1579 | Deaths of Lady Tsukiyama and Nobuyasu | Tokugawa Ieyasu | Futamata Castle | [10](/blog/other/ieyasu-10-nobuyasu/) |
-| 20 | 1581 | Takatenjin retaken | Tokugawa Ieyasu | Takatenjin Castle | [11](/blog/other/ieyasu-11-honnoji-iga/) |
-| 21 | 1582 | Destruction of the Takeda; Suruga granted | Tokugawa Ieyasu | Sunpu Castle | [11](/blog/other/ieyasu-11-honnoji-iga/) |
-| 22 | 1582 | Honnō-ji incident and the Iga crossing | Tokugawa Ieyasu | Okazaki Castle | [11](/blog/other/ieyasu-11-honnoji-iga/) |
-| 23 | 1582 | Tenshō-Jingo War with the Hōjō | Tokugawa Ieyasu | Shinpu Castle | [12](/blog/other/ieyasu-12-tensho-jingo/) |
-| 24 | 1584 | Komaki and Nagakute | Tokugawa Ieyasu | Nagakute battlefield | [13](/blog/other/ieyasu-13-komaki-nagakute/) |
-| 25 | 1586 | Submission to Hideyoshi at Osaka | Tokugawa Ieyasu | Sunpu Castle | [14](/blog/other/ieyasu-14-submission/) |
-| 26 | 1590 | Odawara campaign and transfer to Edo | Tokugawa Ieyasu | Edo Castle | [15](/blog/other/ieyasu-15-odawara-edo/) |
-| 27 | 1592 | At Nagoya (Hizen) during the Korean invasion | Tokugawa Ieyasu | Hizen Nagoya Castle | [16](/blog/other/ieyasu-16-road-to-sekigahara/) |
-| 28 | 1598 | Death of Hideyoshi; Council of Five Elders | Tokugawa Ieyasu | Fushimi Castle | [16](/blog/other/ieyasu-16-road-to-sekigahara/) |
-| 29 | 1600 | Aizu campaign, Oyama council, fall of Fushimi | Tokugawa Ieyasu | Fushimi Castle | [16](/blog/other/ieyasu-16-road-to-sekigahara/) |
-| 30 | 1600 | Battle of Sekigahara | Tokugawa Ieyasu | Sekigahara final HQ | [17](/blog/other/ieyasu-17-sekigahara/) |
-| 31 | 1603 | Appointed Sei-i Taishōgun | Tokugawa Ieyasu | Edo Castle | [18](/blog/other/ieyasu-18-shogun/) |
-| 32 | 1605 | Hands the office to Hidetada; becomes Ōgosho | Tokugawa Ieyasu (Ōgosho) | Sunpu Castle | [18](/blog/other/ieyasu-18-shogun/) |
-| 33 | 1611 | Meeting with Toyotomi Hideyori at Nijō | Tokugawa Ieyasu (Ōgosho) | Nijo Castle | [19](/blog/other/ieyasu-19-osaka-winter/) |
-| 34 | 1614 | Hōkō-ji bell incident and the Osaka Winter Campaign | Tokugawa Ieyasu (Ōgosho) | Osaka Castle | [19](/blog/other/ieyasu-19-osaka-winter/) |
-| 35 | 1615 | Osaka Summer Campaign; Tennōji | Tokugawa Ieyasu (Ōgosho) | Osaka Castle | [20](/blog/other/ieyasu-20-osaka-summer/) |
-| 36 | 1616 | Death at Sunpu; burial at Kunōzan | Tokugawa Ieyasu | Kunozan Tosho-gu | [21](/blog/other/ieyasu-21-death-deification/) |
-| 37 | 1617 | Deified as Tōshō Daigongen; reinterred at Nikkō | Tōshō Daigongen | Nikko Tosho-gu | [21](/blog/other/ieyasu-21-death-deification/) |
+| 1 | 1543 | Birth at Okazaki Castle | Takechiyo | Okazaki Castle | [01](/blog/japan/ieyasu-01-hostage-years/) |
+| 2 | 1544 | Mother Odai sent back to the Mizuno | Takechiyo | Okazaki Castle | [01](/blog/japan/ieyasu-01-hostage-years/) |
+| 3 | 1547 | Hostage of the Oda at Atsuta | Takechiyo | Atsuta (Owari) | [01](/blog/japan/ieyasu-01-hostage-years/) |
+| 4 | 1549 | Exchanged and sent to Sunpu | Takechiyo | Sunpu Castle | [01](/blog/japan/ieyasu-01-hostage-years/) |
+| 5 | 1555 | Coming of age: Matsudaira Motonobu | Matsudaira Jirōsaburō Motonobu | Sunpu Castle | [01](/blog/japan/ieyasu-01-hostage-years/) |
+| 6 | 1557 | Marriage to Lady Sena (Tsukiyama-dono) | Matsudaira Motonobu | Sunpu Castle | [01](/blog/japan/ieyasu-01-hostage-years/) |
+| 7 | 1558 | First campaign: Terabe Castle | Matsudaira Motoyasu | Terabe Castle | [01](/blog/japan/ieyasu-01-hostage-years/) |
+| 8 | 1560 | Ōtaka, Marune and Okehazama | Matsudaira Motoyasu | Okazaki Castle | [02](/blog/japan/ieyasu-02-okehazama/) |
+| 9 | 1562 | Alliance with Oda Nobunaga | Matsudaira Motoyasu | Kiyosu Castle | [03](/blog/japan/ieyasu-03-kiyosu-alliance/) |
+| 10 | 1563 | Renamed Ieyasu | Matsudaira Ieyasu | Okazaki Castle | [03](/blog/japan/ieyasu-03-kiyosu-alliance/) |
+| 11 | 1563 | Mikawa Ikkō-ikki | Matsudaira Ieyasu | Okazaki Castle | [04](/blog/japan/ieyasu-04-mikawa-ikko-ikki/) |
+| 12 | 1566 | Becomes Tokugawa; Mikawa no kami | Tokugawa Ieyasu | Okazaki Castle | [05](/blog/japan/ieyasu-05-becoming-tokugawa/) |
+| 13 | 1569 | Invasion of Tōtōmi; siege of Kakegawa | Tokugawa Ieyasu | Kakegawa Castle | [06](/blog/japan/ieyasu-06-totomi-hamamatsu/) |
+| 14 | 1570 | Moves seat to Hamamatsu | Tokugawa Ieyasu | Hamamatsu Castle | [06](/blog/japan/ieyasu-06-totomi-hamamatsu/) |
+| 15 | 1570 | Battle of Anegawa | Tokugawa Ieyasu | Anegawa battlefield | [07](/blog/japan/ieyasu-07-anegawa/) |
+| 16 | 1573 | Battle of Mikatagahara | Tokugawa Ieyasu | Mikatagahara battlefield | [08](/blog/japan/ieyasu-08-mikatagahara/) |
+| 17 | 1574 | Takatenjin falls to Takeda Katsuyori | Tokugawa Ieyasu | Takatenjin Castle | [09](/blog/japan/ieyasu-09-nagashino/) |
+| 18 | 1575 | Battle of Nagashino | Tokugawa Ieyasu | Shitaragahara battlefield | [09](/blog/japan/ieyasu-09-nagashino/) |
+| 19 | 1579 | Deaths of Lady Tsukiyama and Nobuyasu | Tokugawa Ieyasu | Futamata Castle | [10](/blog/japan/ieyasu-10-nobuyasu/) |
+| 20 | 1581 | Takatenjin retaken | Tokugawa Ieyasu | Takatenjin Castle | [11](/blog/japan/ieyasu-11-honnoji-iga/) |
+| 21 | 1582 | Destruction of the Takeda; Suruga granted | Tokugawa Ieyasu | Sunpu Castle | [11](/blog/japan/ieyasu-11-honnoji-iga/) |
+| 22 | 1582 | Honnō-ji incident and the Iga crossing | Tokugawa Ieyasu | Okazaki Castle | [11](/blog/japan/ieyasu-11-honnoji-iga/) |
+| 23 | 1582 | Tenshō-Jingo War with the Hōjō | Tokugawa Ieyasu | Shinpu Castle | [12](/blog/japan/ieyasu-12-tensho-jingo/) |
+| 24 | 1584 | Komaki and Nagakute | Tokugawa Ieyasu | Nagakute battlefield | [13](/blog/japan/ieyasu-13-komaki-nagakute/) |
+| 25 | 1586 | Submission to Hideyoshi at Osaka | Tokugawa Ieyasu | Sunpu Castle | [14](/blog/japan/ieyasu-14-submission/) |
+| 26 | 1590 | Odawara campaign and transfer to Edo | Tokugawa Ieyasu | Edo Castle | [15](/blog/japan/ieyasu-15-odawara-edo/) |
+| 27 | 1592 | At Nagoya (Hizen) during the Korean invasion | Tokugawa Ieyasu | Hizen Nagoya Castle | [16](/blog/japan/ieyasu-16-road-to-sekigahara/) |
+| 28 | 1598 | Death of Hideyoshi; Council of Five Elders | Tokugawa Ieyasu | Fushimi Castle | [16](/blog/japan/ieyasu-16-road-to-sekigahara/) |
+| 29 | 1600 | Aizu campaign, Oyama council, fall of Fushimi | Tokugawa Ieyasu | Fushimi Castle | [16](/blog/japan/ieyasu-16-road-to-sekigahara/) |
+| 30 | 1600 | Battle of Sekigahara | Tokugawa Ieyasu | Sekigahara final HQ | [17](/blog/japan/ieyasu-17-sekigahara/) |
+| 31 | 1603 | Appointed Sei-i Taishōgun | Tokugawa Ieyasu | Edo Castle | [18](/blog/japan/ieyasu-18-shogun/) |
+| 32 | 1605 | Hands the office to Hidetada; becomes Ōgosho | Tokugawa Ieyasu (Ōgosho) | Sunpu Castle | [18](/blog/japan/ieyasu-18-shogun/) |
+| 33 | 1611 | Meeting with Toyotomi Hideyori at Nijō | Tokugawa Ieyasu (Ōgosho) | Nijo Castle | [19](/blog/japan/ieyasu-19-osaka-winter/) |
+| 34 | 1614 | Hōkō-ji bell incident and the Osaka Winter Campaign | Tokugawa Ieyasu (Ōgosho) | Osaka Castle | [19](/blog/japan/ieyasu-19-osaka-winter/) |
+| 35 | 1615 | Osaka Summer Campaign; Tennōji | Tokugawa Ieyasu (Ōgosho) | Osaka Castle | [20](/blog/japan/ieyasu-20-osaka-summer/) |
+| 36 | 1616 | Death at Sunpu; burial at Kunōzan | Tokugawa Ieyasu | Kunozan Tosho-gu | [21](/blog/japan/ieyasu-21-death-deification/) |
+| 37 | 1617 | Deified as Tōshō Daigongen; reinterred at Nikkō | Tōshō Daigongen | Nikko Tosho-gu | [21](/blog/japan/ieyasu-21-death-deification/) |
 
 ## His names
 
@@ -143,31 +144,31 @@ Primary sources are cited for what they say, not as neutral records. *Mikawa mon
 
 ## The series
 
-Next: [Tokugawa Ieyasu 1: The Hostage Years (1543–1560)](/blog/other/ieyasu-01-hostage-years/) →
+Next: [Tokugawa Ieyasu 1: The Hostage Years (1543–1560)](/blog/japan/ieyasu-01-hostage-years/) →
 
 <details><summary>Full series</summary>
 
 0. **Tokugawa Ieyasu 0: Timeline, Maps, Names and Family (Series Overview)** (this post)
-1. [Tokugawa Ieyasu 1: The Hostage Years (1543–1560)](/blog/other/ieyasu-01-hostage-years/)
-2. [Tokugawa Ieyasu 2: Ōtaka, Marune and Okehazama (1560)](/blog/other/ieyasu-02-okehazama/)
-3. [Tokugawa Ieyasu 3: The Oda Alliance and a New Name (1562–1563)](/blog/other/ieyasu-03-kiyosu-alliance/)
-4. [Tokugawa Ieyasu 4: The Mikawa Ikkō-ikki (1563–1564)](/blog/other/ieyasu-04-mikawa-ikko-ikki/)
-5. [Tokugawa Ieyasu 5: Becoming Tokugawa (1566–1567)](/blog/other/ieyasu-05-becoming-tokugawa/)
-6. [Tokugawa Ieyasu 6: Taking Tōtōmi and Moving to Hamamatsu (1568–1570)](/blog/other/ieyasu-06-totomi-hamamatsu/)
-7. [Tokugawa Ieyasu 7: The Battle of Anegawa (1570)](/blog/other/ieyasu-07-anegawa/)
-8. [Tokugawa Ieyasu 8: The Battle of Mikatagahara (1573)](/blog/other/ieyasu-08-mikatagahara/)
-9. [Tokugawa Ieyasu 9: Nagashino (1574–1575)](/blog/other/ieyasu-09-nagashino/)
-10. [Tokugawa Ieyasu 10: The Deaths of Lady Tsukiyama and Nobuyasu (1579)](/blog/other/ieyasu-10-nobuyasu/)
-11. [Tokugawa Ieyasu 11: The Fall of the Takeda, Honnō-ji and the Iga Crossing (1581–1582)](/blog/other/ieyasu-11-honnoji-iga/)
-12. [Tokugawa Ieyasu 12: The Tenshō-Jingo War (1582)](/blog/other/ieyasu-12-tensho-jingo/)
-13. [Tokugawa Ieyasu 13: Komaki and Nagakute (1584)](/blog/other/ieyasu-13-komaki-nagakute/)
-14. [Tokugawa Ieyasu 14: Submission to Hideyoshi (1585–1586)](/blog/other/ieyasu-14-submission/)
-15. [Tokugawa Ieyasu 15: Odawara and the Move to Edo (1590)](/blog/other/ieyasu-15-odawara-edo/)
-16. [Tokugawa Ieyasu 16: The Road to Sekigahara (1592–1600)](/blog/other/ieyasu-16-road-to-sekigahara/)
-17. [Tokugawa Ieyasu 17: The Battle of Sekigahara (1600)](/blog/other/ieyasu-17-sekigahara/)
-18. [Tokugawa Ieyasu 18: Shogun and Ōgosho (1603–1607)](/blog/other/ieyasu-18-shogun/)
-19. [Tokugawa Ieyasu 19: The Bell and the Winter Campaign (1611–1614)](/blog/other/ieyasu-19-osaka-winter/)
-20. [Tokugawa Ieyasu 20: The Summer Campaign and the End of the Toyotomi (1615)](/blog/other/ieyasu-20-osaka-summer/)
-21. [Tokugawa Ieyasu 21: Death and Deification (1616–1617)](/blog/other/ieyasu-21-death-deification/)
+1. [Tokugawa Ieyasu 1: The Hostage Years (1543–1560)](/blog/japan/ieyasu-01-hostage-years/)
+2. [Tokugawa Ieyasu 2: Ōtaka, Marune and Okehazama (1560)](/blog/japan/ieyasu-02-okehazama/)
+3. [Tokugawa Ieyasu 3: The Oda Alliance and a New Name (1562–1563)](/blog/japan/ieyasu-03-kiyosu-alliance/)
+4. [Tokugawa Ieyasu 4: The Mikawa Ikkō-ikki (1563–1564)](/blog/japan/ieyasu-04-mikawa-ikko-ikki/)
+5. [Tokugawa Ieyasu 5: Becoming Tokugawa (1566–1567)](/blog/japan/ieyasu-05-becoming-tokugawa/)
+6. [Tokugawa Ieyasu 6: Taking Tōtōmi and Moving to Hamamatsu (1568–1570)](/blog/japan/ieyasu-06-totomi-hamamatsu/)
+7. [Tokugawa Ieyasu 7: The Battle of Anegawa (1570)](/blog/japan/ieyasu-07-anegawa/)
+8. [Tokugawa Ieyasu 8: The Battle of Mikatagahara (1573)](/blog/japan/ieyasu-08-mikatagahara/)
+9. [Tokugawa Ieyasu 9: Nagashino (1574–1575)](/blog/japan/ieyasu-09-nagashino/)
+10. [Tokugawa Ieyasu 10: The Deaths of Lady Tsukiyama and Nobuyasu (1579)](/blog/japan/ieyasu-10-nobuyasu/)
+11. [Tokugawa Ieyasu 11: The Fall of the Takeda, Honnō-ji and the Iga Crossing (1581–1582)](/blog/japan/ieyasu-11-honnoji-iga/)
+12. [Tokugawa Ieyasu 12: The Tenshō-Jingo War (1582)](/blog/japan/ieyasu-12-tensho-jingo/)
+13. [Tokugawa Ieyasu 13: Komaki and Nagakute (1584)](/blog/japan/ieyasu-13-komaki-nagakute/)
+14. [Tokugawa Ieyasu 14: Submission to Hideyoshi (1585–1586)](/blog/japan/ieyasu-14-submission/)
+15. [Tokugawa Ieyasu 15: Odawara and the Move to Edo (1590)](/blog/japan/ieyasu-15-odawara-edo/)
+16. [Tokugawa Ieyasu 16: The Road to Sekigahara (1592–1600)](/blog/japan/ieyasu-16-road-to-sekigahara/)
+17. [Tokugawa Ieyasu 17: The Battle of Sekigahara (1600)](/blog/japan/ieyasu-17-sekigahara/)
+18. [Tokugawa Ieyasu 18: Shogun and Ōgosho (1603–1607)](/blog/japan/ieyasu-18-shogun/)
+19. [Tokugawa Ieyasu 19: The Bell and the Winter Campaign (1611–1614)](/blog/japan/ieyasu-19-osaka-winter/)
+20. [Tokugawa Ieyasu 20: The Summer Campaign and the End of the Toyotomi (1615)](/blog/japan/ieyasu-20-osaka-summer/)
+21. [Tokugawa Ieyasu 21: Death and Deification (1616–1617)](/blog/japan/ieyasu-21-death-deification/)
 
 </details>
