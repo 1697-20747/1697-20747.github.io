@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026-11-29 (Removed Other category)
+- Removed the "Other" menu entry from `config.toml` and deleted `content/blog/other/` (it had no posts left after the Japan move). Old `/blog/other/<slug>/` post URLs still redirect through their aliases.
+
 ## 2026-11-29 (Tokugawa Ieyasu series moved to Japan)
 - Moved `ieyasu-00-overview.md` … `ieyasu-21-death-deification.md` from `content/blog/other/` to `content/blog/japan/` (category "japan"). Each post has an alias so its old `/blog/other/<slug>/` URL redirects.
 - `static/data/other/ieyasu/generate_posts.py` now writes to `content/blog/japan/` with the japan category, aliases and `/blog/japan/` series links; `build_ieyasu.py` map "post →" links point to `/blog/japan/`. Regenerated `static/html/ieyasu-map.html` and all 22 posts; apart from category, alias and link paths, the content is unchanged. The data stays in `/data/other/ieyasu/`.
