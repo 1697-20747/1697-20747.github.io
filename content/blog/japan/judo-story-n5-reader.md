@@ -21,6 +21,15 @@ Every word, particles included, is clickable. You can also Tab through them or u
 <iframe src="/html/judo-story/index.html" loading="lazy" width="100%" height="820" style="border:1px solid #333;border-radius:8px" title="柔道の物語 graded N5 reader"></iframe>
 <small><a href="/html/judo-story/index.html" target="_blank">Open full screen</a> (recommended, especially on a phone).</small>
 
+## Put it on your phone as an app
+
+The reader can be installed like an app. It then opens full screen from its own icon and works offline once it has been opened.
+
+- **iPhone / iPad:** open the <a href="/html/judo-story/" target="_blank">reader</a> in **Safari**, tap **Share**, then **Add to Home Screen**.
+- **Android:** open the <a href="/html/judo-story/" target="_blank">reader</a> in **Chrome**, tap **⋮**, then **Add to Home screen** or **Install app**.
+
+Open it once while you're online so it can save itself for offline use. It updates automatically the next time you open it online. Read-aloud still needs a Japanese voice on the device (see below).
+
 The reader is an ordinary web page hosted on this blog. It runs entirely in your browser, so you don't need Claude, an account or anything else to use it.
 
 ## How this was made

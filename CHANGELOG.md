@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-11-29 (Judo reader as an installable offline web app)
+- `static/html/judo-story/`: added `manifest.webmanifest` (standalone, theme #23408E), icons `icon-180/192/512.png` (柔 on indigo with a black belt, drawn from Yu Mincho), and `sw.js` (offline worker: network first with cached fallback for the page's own files, Google Fonts cached after first use; bump `VERSION` when the file list changes). `index.html` gains the manifest link, iPhone home-screen tags and the worker registration.
+- Post `judo-story-n5-reader.md`: new "Put it on your phone as an app" section (Safari › Share › Add to Home Screen; Android Chrome › Install app).
+
 ## 2026-11-29 (Removed Other category)
 - Removed the "Other" menu entry from `config.toml` and deleted `content/blog/other/` (it had no posts left after the Japan move). Old `/blog/other/<slug>/` post URLs still redirect through their aliases.
 

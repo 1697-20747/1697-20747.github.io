@@ -1,0 +1,16 @@
+{
+  "name": "柔道の物語 · Graded N5 judo reader",
+  "short_name": "柔道の物語",
+  "description": "An original graded N5 Japanese story about judo, with clickable words, explanations and read-aloud.",
+  "lang": "ja",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#F5F4EC",
+  "theme_color": "#23408E",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
