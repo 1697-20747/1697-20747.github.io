@@ -1,0 +1,422 @@
+// Graded judo reader: every word (particles included) is a focusable token.
+// Tab / Shift+Tab or ← → move through words; the panel explains the current one.
+// Read-aloud uses the browser's Japanese speech voice.
+
+const $ = id => document.getElementById(id);
+const RUBY_RE = /\{([^|}]+)\|([^}]+)\}/g;
+const R = s => s.replace(RUBY_RE, '<ruby>$1<rt>$2</rt></ruby>');
+const plainOf = s => s.replace(RUBY_RE, '$1');
+const kanaOf = s => s.replace(RUBY_RE, '$2');
+const KANJI_RE = /[一-鿿]/g;
+const PUNCT = new Set(["、","。","「","」","?","!","？","！"]);
+const store = {
+  get(k){ try { return localStorage.getItem(k); } catch(e){ return null; } },
+  set(k,v){ try { localStorage.setItem(k,v); } catch(e){} }
+};
+
+// ---------- dictionary ----------
+function lex(lemma){
+  if (LEXJ[lemma]) return LEXJ[lemma];
+  const n = N5_VOCAB.get(n5Key(lemma));
+  return n ? [n[0], n[1], n[2], "", []] : null;
+}
+const N5_FUNCTION = new Set(["は","が","が:but","に","に:adv","な","へ","で","を","と","の","も","か","から","から:because","まで","より","ね","よ","だけ","でも:even","です","だ","でしょう","ある","いる","こと","できる","とき","前","後","ほしい","ほう","一番","好き","あまり","もう","まだ","いくら","何","だれ","どこ","どう","これ","それ","あれ","この","その","時:o'clock","分:min","人:counter","階","匹","円","秒","回","年","一日","十五","四十","一年生","六十八","三十二","上げる","たたく","倒れる"]);
+function levelOf(lemma){
+  const e = lex(lemma);
+  if (n5Key(lemma) || N5_FUNCTION.has(lemma)) return "N5";
+  if (e && e[2] === "name") return "name";
+  if (e && e[2] === "technique") return "judo";
+  if (e && /^(柔道|道場|畳|帯|道着|受身)$/.test(lemma)) return "judo";
+  return "N4+";
+}
+
+// ---------- parse ----------
+const TOKS = [];
+const SENTS = [];
+const CHAPTERS = [];   // {title, en, lv, firstTok, lastTok}
+let curChap = null;
+function parseSentence(src, en, tech){
+  const s = {parts:[], en, tech, toks:[], chap: CHAPTERS.length - 1};
+  const si = SENTS.push(s) - 1;
+  src.trim().split(/\s+/).forEach(raw => {
+    if (PUNCT.has(raw)){ s.parts.push({p:raw}); return; }
+    const [surf, lemma, form, g] = raw.split("/");
+    const plain = plainOf(surf);
+    const t = {surf, plain, lemma: lemma || plain, form: form || null, g: g ? g.split("+") : [], sent: si};
+    t.i = TOKS.push(t) - 1;
+    s.parts.push({t:t.i});
+    s.toks.push(t.i);
+  });
+  return si;
+}
+function tokHTML(ti){
+  const t = TOKS[ti];
+  const e = lex(t.lemma);
+  const isP = e && /^particle/.test(e[2]);
+  return `<span class="tok${isP ? " pp" : ""}" tabindex="0" data-t="${ti}">${R(t.surf)}</span>`;
+}
+function sentHTML(si){ return SENTS[si].parts.map(p => p.p ? p.p : tokHTML(p.t)).join(""); }
+function sentBlock(si){ return `<span class="sent" data-s="${si}">${sentHTML(si)}</span><span class="en-line">${SENTS[si].en}</span>`; }
+
+function dlgHTML(lines, tech, title){
+  const asker = lines[0][0];
+  return `${title ? `<div class="dlg-t">${R(title)}</div>` : ""}<div class="dlg${title ? " review" : ""}">${lines.map(([who, src, en]) => {
+    const si = parseSentence(src, en, tech);
+    SENTS[si].who = who;
+    SENTS[si].asks = who === asker;
+    const k = who === asker;
+    return `<div class="line ${k ? "q" : "a"}"><span class="who">${R(who)}</span><div class="said">${sentBlock(si)}</div></div>`;
+  }).join("")}</div>`;
+}
+let html = "";
+JUDO_DOC.forEach(block => {
+  if (block.h){
+    CHAPTERS.push({title: block.h, en: block.en, lv: block.lv});
+    html += `<h2 class="chap" id="chap-${CHAPTERS.length - 1}"><small>${block.en} · ${block.lv}</small><span>${R(block.h)}</span></h2><div class="newg" data-chap="${CHAPTERS.length - 1}"></div>`;
+    return;
+  }
+  if (block.tech){
+    const name = plainOf(block.tech);
+    const tech = {name: block.tech, ro: block.ro, cat: block.cat, how: block.how};
+    const e = lex(name);
+    const nameSi = parseSentence(`${block.tech}/${name}`, `${block.ro}: ${e ? e[1] : ""}`, tech);
+    const qa = [];
+    if (block.q) qa.push(["ケン", ...block.q]);
+    if (block.a) qa.push(["{山田先生|やまだせんせい}", ...block.a]);
+    html += `<article class="tech"><div class="tech-head"><span class="tech-name">${sentHTML(nameSi)}</span><span class="tech-ro">${block.ro}</span><span class="tech-cat">${R(block.cat)}</span></div>${
+      qa.length ? dlgHTML(qa, tech) : ""}${block.q && !block.a ? `<div class="answer-l">${R("{山田先生|やまだせんせい}")}</div>` : ""}<div class="para">${
+      block.p.map(([src, en]) => sentBlock(parseSentence(src, en, tech))).join("")}</div></article>`;
+    return;
+  }
+  if (block.dlg){ html += dlgHTML(block.dlg, null, block.title); return; }
+  if (block.p) html += `<div class="para">${block.p.map(([src, en]) => sentBlock(parseSentence(src, en, null))).join("")}</div>`;
+});
+$("reader").innerHTML = html;
+const tokEls = [...document.querySelectorAll(".reader .tok")];
+
+// grammar keys used by each token (its own tags + its word's grammar)
+function grammarOf(t){
+  const e = lex(t.lemma);
+  return [...new Set([...t.g, ...(e ? e[4] : [])])].filter(k => GRAMMAR_BY_KEY[k]);
+}
+const G_FIRST = {};   // key -> first token index
+const G_COUNT = {};
+TOKS.forEach(t => grammarOf(t).forEach(k => { if (!(k in G_FIRST)) G_FIRST[k] = t.i; G_COUNT[k] = (G_COUNT[k] || 0) + 1; }));
+
+// "New in this chapter" chips
+document.querySelectorAll(".newg").forEach(div => {
+  const c = +div.dataset.chap;
+  const keys = Object.keys(G_FIRST).filter(k => SENTS[TOKS[G_FIRST[k]].sent].chap === c)
+    .sort((a, b) => G_FIRST[a] - G_FIRST[b]);
+  div.innerHTML = keys.length ? `<span class="newg-l">New grammar</span>` + keys.map(k => {
+    const g = GRAMMAR_BY_KEY[k];
+    return `<button class="chip lv-${g.lv}" data-g="${k}">${R(g.t)}</button>`;
+  }).join("") : "";
+});
+document.addEventListener("click", ev => {
+  const chip = ev.target.closest("[data-g]");
+  if (chip){ showGrammar(chip.dataset.g); }
+});
+
+// ---------- speech ----------
+const hasTTS = "speechSynthesis" in window;
+let voices = [];
+let runId = 0;
+function loadVoices(){
+  if (!hasTTS) return;
+  voices = speechSynthesis.getVoices().filter(v => /^ja/i.test(v.lang));
+  const sel = $("p-voice");
+  const saved = store.get("voice");
+  sel.innerHTML = voices.map(v => `<option value="${v.name}"${v.name === saved ? " selected" : ""}>${v.name}</option>`).join("");
+  const w = $("p-warn");
+  if (!voices.length){
+    w.hidden = false;
+    w.textContent = "No Japanese voice found. On a Mac: System Settings › Accessibility › Spoken Content › System Voice › Manage Voices, add a Japanese voice (e.g. Kyoko), then reload.";
+  } else w.hidden = true;
+}
+if (hasTTS){ loadVoices(); speechSynthesis.onvoiceschanged = loadVoices; }
+else { $("p-warn").hidden = false; $("p-warn").textContent = "This browser has no speech support."; }
+
+function speechText(ti){
+  const t = TOKS[ti];
+  if ($("p-mode").value === "kanji") return t.plain;
+  if (t.lemma === "は") return "わ";
+  if (t.lemma === "へ") return "え";
+  return kanaOf(t.surf);
+}
+function sentenceText(si){
+  return SENTS[si].parts.map(p => p.p ? (p.p === "「" || p.p === "」" ? "" : p.p) : speechText(p.t)).join("");
+}
+function say(text, done){
+  if (!hasTTS || !text) { if (done) setTimeout(done, 300); return; }
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = "ja-JP";
+  const v = voices.find(v => v.name === $("p-voice").value) || voices[0];
+  if (v) u.voice = v;
+  u.rate = +$("p-rate").value;
+  if (done){ u.onend = done; u.onerror = done; }
+  speechSynthesis.speak(u);
+}
+function stop(){
+  runId++;
+  if (hasTTS) speechSynthesis.cancel();
+  document.querySelectorAll(".sent.speaking").forEach(e => e.classList.remove("speaking"));
+  setPlaying(false);
+}
+let playing = false;
+function setPlaying(on){ playing = on; $("p-stop").disabled = !on; $("p-story").disabled = on; $("p-words").disabled = on; }
+
+function readStory(){
+  stop();
+  const id = ++runId;
+  setPlaying(true);
+  let si = selected >= 0 ? TOKS[selected].sent : 0;
+  const next = () => {
+    if (id !== runId) return;
+    document.querySelectorAll(".sent.speaking").forEach(e => e.classList.remove("speaking"));
+    if (si >= SENTS.length){ stop(); return; }
+    const el = document.querySelector(`.sent[data-s="${si}"]`);
+    if (el) el.classList.add("speaking");
+    select(SENTS[si].toks[0], {quiet:true, scroll:true});
+    const text = sentenceText(si);
+    si++;
+    say(text, () => setTimeout(next, 250));
+  };
+  next();
+}
+function readWords(){
+  stop();
+  const id = ++runId;
+  setPlaying(true);
+  let ti = selected >= 0 ? selected : 0;
+  const next = () => {
+    if (id !== runId) return;
+    if (ti >= TOKS.length){ stop(); return; }
+    select(ti, {quiet:true, scroll:true});
+    const text = speechText(ti);
+    ti++;
+    say(text, () => setTimeout(next, 350));
+  };
+  next();
+}
+
+// ---------- panel ----------
+let selected = -1;
+function select(ti, opts = {}){
+  if (ti < 0 || ti >= TOKS.length) return;
+  if (selected >= 0) tokEls[selected].classList.remove("sel");
+  tokEls.forEach(el => el.classList.remove("same"));
+  selected = ti;
+  const el = tokEls[ti];
+  el.classList.add("sel");
+  const lemma = TOKS[ti].lemma;
+  if (!/^particle/.test((lex(lemma) || [])[2] || "")) TOKS.forEach((t, j) => { if (j !== ti && t.lemma === lemma) tokEls[j].classList.add("same"); });
+  if (opts.focus && document.activeElement !== el) el.focus({preventScroll:true});
+  if (opts.scroll) el.scrollIntoView({block:"center", behavior:"smooth"});
+  showWord(ti);
+  if (!opts.quiet && $("t-say").getAttribute("aria-pressed") === "true"){ if (hasTTS) speechSynthesis.cancel(); say(speechText(ti)); }
+}
+
+function lvBadge(lv){ return `<span class="lv lv-${lv.replace("+","p")}">${lv}</span>`; }
+function grammarCard(k){
+  const g = GRAMMAR_BY_KEY[k];
+  if (!g) return "";
+  const first = G_FIRST[k];
+  return `<article class="g"><div class="g-top">${lvBadge(g.lv)}<h3>${R(g.t)}</h3><span class="gloss">${g.g}</span></div>
+    <p>${g.e}</p>
+    <div class="ex">${g.ex.map(e => `<div><span class="jp">${R(e[0])}</span><span class="en">${e[1]}</span></div>`).join("")}</div>
+    ${first !== undefined ? `<p class="small">Used ${G_COUNT[k]}× · first in ${R(CHAPTERS[SENTS[TOKS[first].sent].chap].title)} <button class="linkbtn" data-jump="${first}">show ↗</button></p>` : `<p class="small">Not used in the story yet.</p>`}
+  </article>`;
+}
+function showGrammar(k){
+  $("ref-grammar").open = true;
+  const el = document.getElementById("gcard-" + k);
+  if (el){ el.scrollIntoView({block:"start"}); el.classList.add("flash"); setTimeout(() => el.classList.remove("flash"), 1200); }
+}
+
+function kanjiInfo(k){
+  const n = N5_KANJI.find(x => x[0] === k);
+  if (n) return {on:n[1], kun:n[2], m:n[3], lv:"N5"};
+  const x = typeof KANJI_EXTRA !== "undefined" && KANJI_EXTRA.get(k);
+  return x ? {on:x[1], kun:x[2], m:x[3], lv:x[4]} : {on:"", kun:"", m:"", lv:"?"};
+}
+const K_WORDS = new Map();   // kanji -> [{lemma, first token}] in story order
+TOKS.forEach(t => (t.plain.match(KANJI_RE) || []).forEach(k => {
+  if (!K_WORDS.has(k)) K_WORDS.set(k, new Map());
+  const m = K_WORDS.get(k), key = t.plain;
+  if (!m.has(key)) m.set(key, {i: t.i, n: 0});
+  m.get(key).n++;
+}));
+function kanjiCard(k, full){
+  const x = kanjiInfo(k);
+  const words = [...(K_WORDS.get(k) || new Map()).entries()];
+  const total = words.reduce((a, [, v]) => a + v.n, 0);
+  const lv = x.lv === "judo" ? "rare" : x.lv;
+  return `<div class="kc${full ? " full" : ""}">
+    <span class="kg">${k}</span>
+    <div><div class="kc-top"><b>${x.m || "—"}</b> <span class="lv lv-${lv === "rare" ? "judo" : lv}">${lv === "rare" ? "rare" : lv}</span></div>
+      <div class="small">${x.on && x.on !== "—" ? `on <span class="kr">${x.on}</span>` : ""}${x.kun && x.kun !== "—" ? ` · kun <span class="kr">${x.kun}</span>` : ""}</div>
+      ${full ? `<div class="kc-w"><span class="small">In the story ${total}× ·</span> ${words.slice(0, 10).map(([w, v]) => `<button class="linkbtn" data-jump="${v.i}">${R(TOKS[v.i].surf.replace(/\{([^|}]+)\|[^}]+\}/g, (m0, base) => base.includes(k) ? m0 : base))}</button>`).join("")}${words.length > 10 ? ` <span class="small">+${words.length - 10} more</span>` : ""}</div>` : ""}
+    </div></div>`;
+}
+function showWord(ti){
+  const t = TOKS[ti];
+  const e = lex(t.lemma);
+  const s = SENTS[t.sent];
+  const pane = $("pane-word");
+  const lemmaLabel = t.lemma.split(":")[0];
+  const formTxt = t.form ? (FORMS_J[t.form] || t.form.replace(/_/g, " ")) : null;
+  const gsWord = grammarOf(t);
+  const gs = [...new Set([...gsWord, ...s.toks.flatMap(j => grammarOf(TOKS[j]))])];
+  const count = TOKS.filter(x => x.lemma === t.lemma).length;
+  const sentJP = s.parts.map(p => p.p ? p.p : (p.t === ti ? `<span class="cur">${R(TOKS[p.t].surf)}</span>` : R(TOKS[p.t].surf))).join("");
+  const jisho = `https://jisho.org/search/${encodeURIComponent(lemmaLabel)}`;
+  const kanji = [...new Set(s.toks.flatMap(j => TOKS[j].plain.match(KANJI_RE) || []))];
+  const seenL = new Set();
+  const vrows = s.toks.filter(j => { const l = TOKS[j].lemma; if (seenL.has(l)) return false; seenL.add(l); return true; }).map(j => {
+    const x = TOKS[j], xe = lex(x.lemma) || ["", "—", ""];
+    return `<tr class="jump${j === ti ? " cur" : ""}" data-jump="${j}"><td class="w">${R(x.surf)}</td><td>${x.lemma.split(":")[0] !== x.plain ? x.lemma.split(":")[0] + " · " : ""}${xe[0]}</td><td>${xe[1]}${x.form && FORMS_J[x.form] ? `<br><span class="small">${FORMS_J[x.form]}</span>` : ""}</td><td>${lvBadge(levelOf(x.lemma))}</td></tr>`;
+  }).join("");
+  const wordK = [...new Set(t.plain.match(KANJI_RE) || [])];
+  const otherK = kanji.filter(k => !wordK.includes(k));
+  const reading = kanaOf(t.surf);
+  const lemmaReading = e && e[0] ? e[0] : "";
+
+  pane.innerHTML = `
+    <div class="head"><div class="w">${R(t.surf)}</div><button class="say" id="say-w" aria-label="Say this word">▶</button></div>
+    ${reading !== t.plain ? `<div class="rd">${reading}</div>` : ""}
+    <div class="meaning">${e ? e[1] : "—"}</div>
+    <div class="meta">${lvBadge(levelOf(t.lemma))}${e ? `<span class="pill">${e[2]}</span>` : ""}<span class="pos">${count}× · word ${ti + 1} of ${TOKS.length}</span></div>
+    ${formTxt ? `<div class="form"><span class="label">This form</span>${R(t.surf)} — ${formTxt}${t.plain !== lemmaLabel ? ` of <strong>${lemmaLabel}</strong>${lemmaReading ? ` (${lemmaReading})` : ""}` : ""}</div>` : ""}
+    ${e && e[3] ? `<p class="note">${R(e[3])}</p>` : ""}
+    ${wordK.length ? `<div class="sub">Kanji in this word</div><div class="kx">${wordK.map(k => kanjiCard(k, true)).join("")}</div>` : ""}
+    <div class="box"><span class="label">${s.who ? R(s.who) + (s.asks ? " asks" : " answers") : "Sentence"}</span><div class="jp">${sentJP}</div><div class="en">${s.en}</div>
+      <div><button class="btn" id="say-s">▶ Say sentence</button></div></div>
+    ${s.tech ? `<div class="box techbox"><span class="label">Technique · ${R(s.tech.cat)}</span><div><strong>${R(s.tech.name)}</strong> <span class="small">${s.tech.ro}</span></div><p>${s.tech.how}</p></div>` : ""}
+    <div class="sub">Vocabulary in this sentence</div>
+    <div class="vtable"><table><tbody>${vrows}</tbody></table></div>
+    ${gs.length ? `<div class="sub">Grammar in this sentence</div>${gs.map(k => gsWord.includes(k) ? grammarCard(k).replace('class="g"', 'class="g mine"') : grammarCard(k)).join("")}` : ""}
+    ${otherK.length ? `<div class="sub">Other kanji in this sentence</div><div class="kx">${otherK.map(k => kanjiCard(k, false)).join("")}</div>` : ""}
+    <p class="small"><a class="link" href="${jisho}" target="_blank" rel="noopener">Look up ${lemmaLabel} on Jisho ↗</a></p>`;
+  $("say-w").onclick = () => { if (hasTTS) speechSynthesis.cancel(); say(speechText(ti)); };
+  $("say-s").onclick = () => { if (hasTTS) speechSynthesis.cancel(); say(sentenceText(t.sent)); };
+  pane.parentElement.scrollTop = 0;
+}
+
+function showEmpty(){
+  $("pane-word").innerHTML = `<div class="empty"><div class="big">Press <span class="kbd">Tab</span> or click a word</div>
+    <p>Every word, including particles, is a stop. Use <span class="kbd">Tab</span> / <span class="kbd">Shift</span>+<span class="kbd">Tab</span> or <span class="kbd">←</span> <span class="kbd">→</span> to move.</p>
+    <p>The story is graded: chapter 1 uses only AはBです sentences, and each chapter adds the grammar listed under its title. Click a grammar chip to read about it.</p>
+    <p>Particles are orange. The <b>N5</b> tab shows how much of the N5 syllabus the story covers.</p></div>`;
+}
+
+function fillStatic(){
+  // Grammar tab, in teaching order
+  $("pane-grammar").innerHTML = `<p class="small">${GRAMMAR_N.length} points in the order the story teaches them. N4 and N1 items are extras.</p>` +
+    GRAMMAR_N.map(g => `<div id="gcard-${g.k}">${grammarCard(g.k)}</div>`).join("");
+
+  // Vocab tab
+  const seen = new Map();
+  TOKS.forEach((t, i) => { if (!seen.has(t.lemma)) seen.set(t.lemma, {first:i, n:0}); seen.get(t.lemma).n++; });
+  const rows = [...seen.entries()].map(([lemma, v]) => {
+    const e = lex(lemma) || ["", "—", ""];
+    return `<tr class="jump" data-jump="${v.first}"><td class="w">${lemma.split(":")[0]}</td><td>${e[0]}</td><td>${e[1]}</td><td>${lvBadge(levelOf(lemma))}</td><td class="c">${v.n}</td></tr>`;
+  }).join("");
+  $("pane-vocab").innerHTML = `<p class="small">${seen.size} words in order of first appearance. Click a row to jump to it.</p>
+    <div class="vtable"><table><thead><tr><th>Word</th><th>Reading</th><th>Meaning</th><th>Level</th><th>×</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+
+  // N5 tab
+  const allText = TOKS.map(t => t.plain).join("");
+  const kc = N5_KANJI.map(k => ({k, n: allText.split(k[0]).length - 1}));
+  const kHave = kc.filter(x => x.n).length;
+  const lemmas = new Set(TOKS.map(t => n5Key(t.lemma)).filter(Boolean));
+  const vIn = [...N5_VOCAB.keys()].filter(w => lemmas.has(w));
+  const vOut = [...N5_VOCAB.entries()].filter(([w]) => !lemmas.has(w));
+  const n5g = GRAMMAR_N.filter(g => g.lv === "N5");
+  const gHave = n5g.filter(g => G_COUNT[g.k]).length;
+  $("pane-n5").innerHTML = `
+    <div class="stats">
+      <div><b>${kHave}/${N5_KANJI.length}</b><span>N5 kanji</span></div>
+      <div><b>${gHave}/${n5g.length}</b><span>N5 grammar</span></div>
+      <div><b>${vIn.length}/${N5_VOCAB.size}</b><span>N5 words</span></div>
+    </div>
+    <p class="small">The JLPT publishes no official lists. These follow the lists most textbooks use (old 4級 kanji, Minna no Nihongo 1–25 / Genki I grammar).</p>
+    <div class="sub">Kanji · click to find it in the story</div>
+    <div class="kgrid5">${kc.map(x => `<button class="k5${x.n ? "" : " miss"}" data-kanji="${x.k[0]}" title="${x.k[3]} · ${x.k[1]} / ${x.k[2]}"><span>${x.k[0]}</span><small>${x.n || "–"}</small></button>`).join("")}</div>
+    <div id="kinfo"></div>
+    <div class="sub">Grammar</div>
+    <div class="glist">${n5g.map(g => `<button class="gl${G_COUNT[g.k] ? "" : " miss"}" data-g="${g.k}">${G_COUNT[g.k] ? "✓" : "○"} ${R(g.t)} <span class="small">${g.g}</span></button>`).join("")}</div>
+    <div class="sub">N5 words not in the story (${vOut.length}) · study these separately</div>
+    <div class="vtable"><table><tbody>${vOut.map(([w, v]) => `<tr><td class="w">${w}</td><td>${v[0]}</td><td>${v[1]}</td></tr>`).join("")}</tbody></table></div>`;
+}
+function showKanji(k){
+  const info = N5_KANJI.find(x => x[0] === k);
+  const words = new Map();
+  TOKS.forEach(t => { if (t.plain.includes(k) && !words.has(t.plain)) words.set(t.plain, t.i); });
+  $("kinfo").innerHTML = `<div class="box"><div class="head"><div class="w">${k}</div><div><b>${info[3]}</b><br><span class="small">on ${info[1]} · kun ${info[2]}</span></div></div>
+    ${words.size ? `<div class="wl">${[...words.entries()].map(([w, i]) => `<button class="linkbtn big" data-jump="${i}">${R(TOKS[i].surf)}</button>`).join("")}</div>` : `<p class="small">Not in the story yet.</p>`}</div>`;
+}
+
+// ---------- events ----------
+$("reader").addEventListener("focusin", ev => {
+  const el = ev.target.closest(".tok");
+  if (el && +el.dataset.t !== selected) select(+el.dataset.t, {quiet: playing});
+});
+$("reader").addEventListener("click", ev => {
+  const el = ev.target.closest(".tok");
+  if (el && +el.dataset.t === selected) select(selected);
+});
+document.querySelector(".panel").addEventListener("click", ev => {
+  const j = ev.target.closest("[data-jump]");
+  if (j){ select(+j.dataset.jump, {focus:true, scroll:true}); return; }
+  const kb = ev.target.closest("[data-kanji]");
+  if (kb) showKanji(kb.dataset.kanji);
+});
+document.addEventListener("keydown", ev => {
+  if (ev.target.matches("input, select, textarea")) return;
+  if (ev.key === "ArrowRight" || ev.key === "ArrowLeft"){
+    ev.preventDefault();
+    const n = selected < 0 ? 0 : selected + (ev.key === "ArrowRight" ? 1 : -1);
+    select(Math.max(0, Math.min(TOKS.length - 1, n)), {focus:true, scroll:true});
+  } else if (ev.key === "Escape") stop();
+});
+
+function bindToggle(id, key, def, apply){
+  const b = $(id);
+  const set = on => { b.setAttribute("aria-pressed", on); apply(on); store.set(key, on ? "1" : "0"); };
+  b.onclick = () => set(b.getAttribute("aria-pressed") !== "true");
+  const v = store.get(key);
+  set(v === null ? def : v === "1");
+}
+bindToggle("t-furi", "j-furi", true, on => document.body.classList.toggle("no-furi", !on));
+bindToggle("t-en", "j-en", false, on => document.body.classList.toggle("show-en", on));
+bindToggle("t-say", "j-say", true, () => {});
+
+const SIZES = ["20px","24px","30px"];
+let sizeIdx = +(store.get("j-size") ?? 1) || 1;
+function setSize(i){ sizeIdx = i % SIZES.length; document.documentElement.style.setProperty("--text-size", SIZES[sizeIdx]); store.set("j-size", sizeIdx); }
+$("t-size").onclick = () => setSize(sizeIdx + 1);
+setSize(sizeIdx);
+
+$("p-rate").oninput = e => { $("p-rate-v").textContent = (+e.target.value).toFixed(2); store.set("j-rate", e.target.value); };
+const r = store.get("j-rate"); if (r){ $("p-rate").value = r; $("p-rate-v").textContent = (+r).toFixed(2); }
+$("p-voice").onchange = e => store.set("voice", e.target.value);
+$("p-mode").onchange = e => store.set("j-mode", e.target.value);
+const m = store.get("j-mode"); if (m) $("p-mode").value = m;
+$("p-story").onclick = readStory;
+$("p-words").onclick = readWords;
+$("p-stop").onclick = stop;
+
+fillStatic();
+showEmpty();
+
+// Dev check
+window.__checkJudo = () => ({
+  missing: [...new Set(TOKS.filter(t => !lex(t.lemma)).map(t => t.lemma))],
+  noRuby: [...new Set(TOKS.filter(t => /[一-鿿]/.test(t.surf.replace(RUBY_RE, ""))).map(t => t.surf))],
+  badGrammar: [...new Set(TOKS.flatMap(t => t.g).filter(k => !GRAMMAR_BY_KEY[k]))],
+  badForms: [...new Set(TOKS.map(t => t.form).filter(f => f && !FORMS_J[f]))],
+  missingKanji: N5_KANJI.filter(k => !TOKS.some(t => t.plain.includes(k[0]))).map(k => k[0]),
+  missingN5Grammar: GRAMMAR_N.filter(g => g.lv === "N5" && !G_COUNT[g.k]).map(g => g.k),
+  tokens: TOKS.length, sentences: SENTS.length
+});

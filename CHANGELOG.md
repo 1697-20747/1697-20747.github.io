@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-11-29 (Other: 柔道の物語 graded N5 reader)
+- New: `static/html/judo-story/` (index.html, judo.js, judo.css, data/), copied from `~/Documents/projects/learn_short_stories/judo.html`. Added a note under the player that read-aloud uses the device's own speech voices, so it varies by device and browser.
+- New post `content/blog/other/judo-story-n5-reader.md`: embeds the reader, with a section on read-aloud being device-dependent and how to add a Japanese voice on Mac, iOS, Windows and Android.
+
 ## 2026-11-28 (Luckfox build log #5: What a Filter Really Blocks)
 - New post `content/blog/comp-science/what-a-filter-really-blocks.md`: the Luckfox Pico Ultra as a lens-filter light logger (AS7341 that arrived instead of an AS7343, sensor auto-detection, dashboard, snapshots, robustness, calibration with a halogen bulb and lux meter, error table). Links the now-public repo github.com/1697-20747/luckfox_tcs34725_histogram.
 - New: `static/images/comp-science/luckfox-light-logger-dashboard.png` (cover; dashboard against the logger's simulator).
