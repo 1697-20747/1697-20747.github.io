@@ -108,6 +108,11 @@ You won't find me on social media, ever. This is it really, unless you are on on
     url = "/blog/other/"
     weight = 50
   [[menu.main]]
+    identifier = "blog/japan"
+    name = "Japan"
+    url = "/blog/japan/"
+    weight = 55
+  [[menu.main]]
     identifier = "blog/philosophy"
     name = "Philosophy"
     url = "/blog/philosophy/"

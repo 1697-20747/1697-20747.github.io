@@ -2,7 +2,8 @@
 title: "柔道の物語: A Graded N5 Japanese Reader About Judo"
 date: 2026-11-29T00:30:00Z
 draft: false
-categories: ["other"]
+aliases: ["/blog/other/judo-story-n5-reader/"]
+categories: ["japan"]
 tags: ["japanese", "jlpt", "judo", "language-learning"]
 description: "An original simple-Japanese story that goes from jujutsu to judo and then the core throws, pins, chokes and armlocks. Every word is clickable, and the page can read the story aloud."
 showToc: false
@@ -13,12 +14,18 @@ cover:
   caption: ""
 ---
 
-**柔道の物語** (*jūdō no monogatari*, "the judo story") is a graded reader I wrote for JLPT N5 learners. It follows Ken from the history of jujutsu into judo, and then through the core throws, pins, chokes and armlocks. The chapters start with AはBです and add grammar a step at a time.
+**柔道の物語** (*jūdō no monogatari*, "the judo story") is a graded reader for JLPT N5 learners. It follows Ken from the history of jujutsu into judo, and then through the core throws, pins, chokes and armlocks. The chapters start with AはBです and add grammar a step at a time.
 
 Every word, particles included, is clickable. You can also Tab through them or use ← →. The side panel explains the word you're on: its reading, meaning, verb form and grammar point. There are toggles for furigana and English lines, and lists of the grammar points, the story vocabulary and its N5 coverage.
 
 <iframe src="/html/judo-story/index.html" loading="lazy" width="100%" height="820" style="border:1px solid #333;border-radius:8px" title="柔道の物語 graded N5 reader"></iframe>
 <small><a href="/html/judo-story/index.html" target="_blank">Open full screen</a> (recommended, especially on a phone).</small>
+
+The reader is an ordinary web page hosted on this blog. It runs entirely in your browser, so you don't need Claude, an account or anything else to use it.
+
+## How this was made
+
+The story text, the English translations, the word-by-word explanations and grammar notes, and the reader page itself were generated with **Claude** (Anthropic's AI assistant), working from my direction and review. Machine-generated Japanese can contain mistakes, so treat it as practice material and check anything important against a teacher or a trusted textbook.
 
 ## A note on reading aloud
 

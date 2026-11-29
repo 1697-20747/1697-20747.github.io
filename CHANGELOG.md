@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-11-29 (New category: Japan)
+- New category `content/blog/japan/` with a "Japan" menu entry (weight 55, after Other) in `config.toml`.
+- Moved `judo-story-n5-reader.md` from `other/` to `japan/`; an alias redirects the old `/blog/other/judo-story-n5-reader/` URL.
+- Added acknowledgement that the story, translations, explanations and reader page were generated with Claude: a "How this was made" section in the post and a footer on `static/html/judo-story/index.html`. The post also says the reader runs entirely in the browser, with no Claude or account needed.
+
 ## 2026-11-29 (Other: 柔道の物語 graded N5 reader)
 - New: `static/html/judo-story/` (index.html, judo.js, judo.css, data/), copied from `~/Documents/projects/learn_short_stories/judo.html`. Added a note under the player that read-aloud uses the device's own speech voices, so it varies by device and browser.
 - New post `content/blog/other/judo-story-n5-reader.md`: embeds the reader, with a section on read-aloud being device-dependent and how to add a Japanese voice on Mac, iOS, Windows and Android.
