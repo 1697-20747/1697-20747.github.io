@@ -157,24 +157,58 @@ function say(text, done){
   if (done){ u.onend = done; u.onerror = done; }
   speechSynthesis.speak(u);
 }
-function stop(){
-  runId++;
-  if (hasTTS) speechSynthesis.cancel();
-  document.querySelectorAll(".sent.speaking").forEach(e => e.classList.remove("speaking"));
-  setPlaying(false);
-}
+// Player state. Pause cancels speech and remembers the sentence (story) or word (word by word)
+// being read; Continue restarts from there. speechSynthesis.pause() is unreliable on iPhone, so it isn't used.
 let playing = false;
-function setPlaying(on){ playing = on; $("p-stop").disabled = !on; $("p-story").disabled = on; $("p-words").disabled = on; }
+let mode = null;      // "story" | "words" while playing or paused
+let pos = 0;          // sentence index (story) or token index (words) currently being read
+let paused = false;
+function clearSpeaking(){ document.querySelectorAll(".sent.speaking").forEach(e => e.classList.remove("speaking")); }
+function halt(){ runId++; if (hasTTS) speechSynthesis.cancel(); }
+function setState(){
+  $("p-story").disabled = playing;
+  $("p-words").disabled = playing;
+  $("p-pause").disabled = !playing;
+  $("p-cont").disabled = !paused;
+  $("p-stop").disabled = !(playing || paused);
+  $("p-pause").hidden = paused;
+  $("p-cont").hidden = !paused;
+}
+function setPlaying(on){ playing = on; if (on) paused = false; setState(); }
+function stop(){
+  halt(); clearSpeaking();
+  playing = false; paused = false; mode = null;
+  setState();
+}
+function pause(){
+  if (!playing) return;
+  halt();
+  playing = false; paused = true;
+  setState();
+  $("p-cont").focus({preventScroll:true});
+}
+function resume(){
+  if (!paused) return;
+  if (mode === "story") readStory(pos); else readWords(pos);
+}
+function toStart(){
+  stop();
+  select(0, {quiet:true});
+  $("reader").scrollTo({top:0, behavior:"smooth"});
+  window.scrollTo({top:0, behavior:"smooth"});
+}
 
-function readStory(){
+function readStory(from){
   stop();
   const id = ++runId;
+  mode = "story";
   setPlaying(true);
-  let si = selected >= 0 ? TOKS[selected].sent : 0;
+  let si = Number.isInteger(from) ? from : (selected >= 0 ? TOKS[selected].sent : 0);
   const next = () => {
     if (id !== runId) return;
-    document.querySelectorAll(".sent.speaking").forEach(e => e.classList.remove("speaking"));
+    clearSpeaking();
     if (si >= SENTS.length){ stop(); return; }
+    pos = si;
     const el = document.querySelector(`.sent[data-s="${si}"]`);
     if (el) el.classList.add("speaking");
     select(SENTS[si].toks[0], {quiet:true, scroll:true});
@@ -184,14 +218,16 @@ function readStory(){
   };
   next();
 }
-function readWords(){
+function readWords(from){
   stop();
   const id = ++runId;
+  mode = "words";
   setPlaying(true);
-  let ti = selected >= 0 ? selected : 0;
+  let ti = Number.isInteger(from) ? from : (selected >= 0 ? selected : 0);
   const next = () => {
     if (id !== runId) return;
     if (ti >= TOKS.length){ stop(); return; }
+    pos = ti;
     select(ti, {quiet:true, scroll:true});
     const text = speechText(ti);
     ti++;
@@ -379,6 +415,7 @@ document.addEventListener("keydown", ev => {
     const n = selected < 0 ? 0 : selected + (ev.key === "ArrowRight" ? 1 : -1);
     select(Math.max(0, Math.min(TOKS.length - 1, n)), {focus:true, scroll:true});
   } else if (ev.key === "Escape") stop();
+  else if (ev.key === " " && (playing || paused) && !ev.target.closest("button")){ ev.preventDefault(); playing ? pause() : resume(); }
 });
 
 function bindToggle(id, key, def, apply){
@@ -403,9 +440,13 @@ const r = store.get("j-rate"); if (r){ $("p-rate").value = r; $("p-rate-v").text
 $("p-voice").onchange = e => store.set("voice", e.target.value);
 $("p-mode").onchange = e => store.set("j-mode", e.target.value);
 const m = store.get("j-mode"); if (m) $("p-mode").value = m;
-$("p-story").onclick = readStory;
-$("p-words").onclick = readWords;
+$("p-story").onclick = () => readStory();
+$("p-words").onclick = () => readWords();
+$("p-pause").onclick = pause;
+$("p-cont").onclick = resume;
 $("p-stop").onclick = stop;
+$("p-start").onclick = toStart;
+setState();
 
 fillStatic();
 showEmpty();

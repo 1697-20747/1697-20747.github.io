@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-11-29 (Judo reader: Pause, Continue, Return to beginning)
+- `static/html/judo-story/`: new player buttons. **Pause** stops speech and remembers the sentence (Read story) or word (Word by word) being read; **Continue** (shown in Pause's place while paused) restarts from there; **Return to beginning** stops and selects the first word. Space toggles Pause/Continue while reading. Pause cancels and restarts rather than using `speechSynthesis.pause()`, which is unreliable on iPhone.
+- `sw.js` VERSION bumped to `judo-v2`.
+
 ## 2026-11-29 (Judo reader as an installable offline web app)
 - `static/html/judo-story/`: added `manifest.webmanifest` (standalone, theme #23408E), icons `icon-180/192/512.png` (柔 on indigo with a black belt, drawn from Yu Mincho), and `sw.js` (offline worker: network first with cached fallback for the page's own files, Google Fonts cached after first use; bump `VERSION` when the file list changes). `index.html` gains the manifest link, iPhone home-screen tags and the worker registration.
 - Post `judo-story-n5-reader.md`: new "Put it on your phone as an app" section (Safari › Share › Add to Home Screen; Android Chrome › Install app).
