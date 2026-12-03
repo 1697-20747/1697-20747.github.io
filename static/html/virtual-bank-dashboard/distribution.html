@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Size distribution</title>
+<link rel="icon" href="icon.svg">
+<link rel="stylesheet" href="theme.css">
+<link rel="stylesheet" href="common.css">
+<style>
+  main { padding: 16px; display: grid; gap: 16px; max-width: 1280px; margin: 0 auto; }
+  .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+  .tile { background: var(--surface); border: 1px solid var(--ring); border-radius: 10px; padding: 10px 12px; }
+  .tile .k { color: var(--muted); font-size: 12px; }
+  .tile .v { font-size: 20px; font-weight: 600; margin-top: 2px; font-variant-numeric: tabular-nums; }
+  .panel { background: var(--surface); border: 1px solid var(--ring); border-radius: 10px; padding: 12px 14px; }
+  .panel h2 { font-size: 14px; margin: 0 0 4px; }
+  .panel p { color: var(--ink-2); font-size: 12.5px; margin: 0 0 8px; }
+  .charts { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  svg.h { width: 100%; height: 260px; display: block; }
+  .gl { stroke: var(--grid); stroke-width: 1; }
+  .ax { fill: var(--muted); font-size: 11px; }
+  .bar { fill: var(--accent); }
+  .bar:hover, .bar.hi { fill: var(--accent-hover); }
+  .cmp { fill: none; stroke: var(--ink-2); stroke-width: 2; stroke-dasharray: 5 4; }
+  .hit { fill: transparent; }
+  .leg { display: flex; gap: 16px; color: var(--ink-2); font-size: 12px; margin-top: 6px; flex-wrap: wrap; }
+  .leg i { display: inline-block; width: 14px; height: 10px; vertical-align: -1px; margin-right: 5px; border-radius: 2px; }
+  table { width: 100%; border-collapse: collapse; font-size: 12.5px; font-variant-numeric: tabular-nums; }
+  th, td { padding: 5px 8px; border-bottom: 1px solid var(--grid); text-align: left; }
+  th { color: var(--muted); font-weight: 600; }
+  td.n, th.n { text-align: right; }
+  #tip { position: fixed; pointer-events: none; background: var(--surface-2); border: 1px solid var(--ring);
+         border-radius: 8px; padding: 8px 10px; font-size: 12px; display: none; z-index: 9; }
+  @media (max-width: 900px) { .charts { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<div class="controls">
+  <label class="ctl">Book <select id="scope"></select></label>
+  <label class="ctl">Level <select id="level">
+    <option value="all">Whole portfolio</option><option value="sector">Sector</option>
+    <option value="family">Product family</option><option value="product">Single product</option></select></label>
+  <label class="ctl">Item <select id="item"></select></label>
+  <label class="ctl">Date <select id="date"></select></label>
+  <label class="ctl">Terms <select id="terms"><option value="nom">Nominal</option><option value="real">Real</option></select></label>
+  <label class="ctl">Compare with <select id="cmp"></select></label>
+</div>
+<main>
+  <div class="tiles" id="tiles"></div>
+  <div class="charts">
+    <div class="panel"><h2>Number of exposures per size band</h2><p>Log scale, so a single exposure far out in the tail still shows.</p>
+      <svg class="h" id="c-n" role="img" aria-label="Histogram: number of exposures per size band"></svg></div>
+    <div class="panel"><h2>£ per size band</h2><p>Where the money sits: a fat tail puts it in the right-hand bands.</p>
+      <svg class="h" id="c-g" role="img" aria-label="Histogram: pounds per size band"></svg></div>
+  </div>
+  <div class="leg" id="leg"></div>
+  <div class="panel"><h2 id="top-h">Largest exposures</h2><p id="top-p"></p><table id="top"></table></div>
+  <div class="panel"><h2>Size bands (table view)</h2><table id="bins"></table></div>
+  <p class="note" id="note"></p>
+</main>
+<div id="tip"></div>
+<script src="data.js"></script>
+<script src="common.js"></script>
+<script src="dist.js"></script>
+<script>
+(function () {
+  const { gbp, esc } = VBU;
+  const X = window.VB_DIST;
+  VBU.topbar("Size distribution");
+  const $ = id => document.getElementById(id);
+  const q = new URLSearchParams(location.search);
+  if (!X) { $("note").textContent = "No distribution data: run vbank visuals without --no-packs."; return; }
+  for (const [k, s] of Object.entries(X.scopes)) $("scope").add(new Option(s.title, k));
+  for (const id of ["scope", "level"]) if (q.get(id)) $(id).value = q.get(id);
+  const times = v => v == null ? "–" : (v >= 10 ? Math.round(v).toLocaleString() : v.toFixed(1)) + "×";
+  const pct = v => (100 * v).toFixed(0) + "%";
+  const S = () => X.scopes[$("scope").value];
+
+  function fillItems() {
+    const g = S().groups.filter(g => g.level === $("level").value);
+    $("item").innerHTML = "";
+    g.forEach((x, i) => $("item").add(new Option(x.name, i)));
+    if (q.get("item")) { const i = g.findIndex(x => x.name === q.get("item")); if (i >= 0) $("item").value = i; }
+    setItem();
+  }
+
+  function setItem() {
+    const g = S().groups.filter(g => g.level === $("level").value);
+    const G = g[+$("item").value || 0];
+    const dates = S().dates.filter(d => G.hist[d[0]]);
+    $("date").innerHTML = ""; $("cmp").innerHTML = "";
+    $("cmp").add(new Option("Nothing", ""));
+    for (const [l, d] of dates) { $("date").add(new Option(`${l} (${d})`, l)); $("cmp").add(new Option(`${l} (${d})`, l)); }
+    $("terms").disabled = !G.overTime;
+    if (!G.overTime) $("terms").value = "nom";
+    $("date").disabled = $("cmp").disabled = dates.length < 2;
+    if (dates.length > 1 && !$("cmp").dataset.touched) $("cmp").value = dates[dates.length - 1][0];
+    draw();
+  }
+
+  function hist(G, lbl, real) {
+    const h = G.hist[lbl];
+    if (!h) return null;
+    return real && h.nr ? { n: h.nr, g: h.gr } : { n: h.n, g: h.g };
+  }
+
+  function chart(svg, vals, cmpVals, log, fmt) {
+    const W = svg.clientWidth || 560, H = 260, L = 52, R = 10, T = 10, B = 40;
+    const pw = W - L - R, ph = H - T - B, k = X.bands.length, bw = pw / k;
+    const all = vals.concat(cmpVals || []);
+    const hi = Math.max(1, ...all);
+    let y, ticks;
+    if (log) {
+      const dec = Math.max(1, Math.ceil(Math.log10(hi + 1)));
+      y = v => T + ph - (Math.log10(v + 1) / Math.log10(10 ** dec + 1)) * ph;
+      ticks = Array.from({ length: dec + 1 }, (_, i) => [10 ** i, (10 ** i).toLocaleString()]);
+    } else {
+      const step = 10 ** Math.floor(Math.log10(hi)) * (hi / 10 ** Math.floor(Math.log10(hi)) > 4 ? 2 : 1);
+      const top = Math.ceil(hi / step) * step;
+      y = v => T + ph - (v / top) * ph;
+      ticks = []; for (let v = 0; v <= top + 1e-9; v += step) ticks.push([v, gbp(v)]);
+    }
+    let s = "";
+    for (const [v, t] of ticks) s += `<line class="gl" x1="${L}" x2="${L + pw}" y1="${y(v)}" y2="${y(v)}"/><text class="ax" x="${L - 6}" y="${y(v) + 4}" text-anchor="end">${t}</text>`;
+    const axis = ["nil", "1k", "", "10k", "", "100k", "", "1m", "", "10m", "", "100m", "", "1bn"];
+    axis.forEach((t, i) => { if (t) s += `<text class="ax" x="${L + i * bw + bw / 2}" y="${T + ph + 16}" text-anchor="middle">${t}</text>`; });
+    s += `<text class="ax" x="${L + pw / 2}" y="${H - 4}" text-anchor="middle">exposure size band (GBP)</text>`;
+    vals.forEach((v, i) => {
+      if (v > 0) {
+        const yy = Math.min(y(v), T + ph - 2);
+        s += `<path class="bar" data-i="${i}" d="M${L + i * bw + 1},${T + ph} V${yy + 4} q0,-4 4,-4 H${L + (i + 1) * bw - 5} q4,0 4,4 V${T + ph} Z"/>`;
+      }
+    });
+    if (cmpVals) {
+      let d = "";
+      cmpVals.forEach((v, i) => { const yy = v > 0 ? y(v) : T + ph; d += `${i ? "L" : "M"}${L + i * bw},${yy} L${L + (i + 1) * bw},${yy} `; });
+      s += `<path class="cmp" d="${d}"/>`;
+    }
+    for (let i = 0; i < k; i++) s += `<rect class="hit" data-i="${i}" x="${L + i * bw}" y="${T}" width="${bw}" height="${ph}"/>`;
+    svg.innerHTML = s;
+    svg.querySelectorAll(".hit").forEach(r => {
+      r.onmousemove = e => { const i = +r.dataset.i; tip(e, i); svg.querySelectorAll(".bar").forEach(b => b.classList.toggle("hi", +b.dataset.i === i)); };
+      r.onmouseleave = () => { $("tip").style.display = "none"; svg.querySelectorAll(".bar").forEach(b => b.classList.remove("hi")); };
+    });
+  }
+
+  let cur = null;
+  function tip(e, i) {
+    const t = $("tip"), c = cur;
+    t.innerHTML = `<b>${esc(X.bands[i])}</b><br>${c.h.n[i].toLocaleString()} exposures · ${gbp(c.h.g[i])}` +
+      (c.c ? `<br><span style="color:var(--muted)">${esc(c.cl)}: ${c.c.n[i].toLocaleString()} · ${gbp(c.c.g[i])}</span>` : "");
+    t.style.display = "block"; t.style.left = (e.clientX + 14) + "px"; t.style.top = (e.clientY + 12) + "px";
+  }
+
+  function draw() {
+    const g = S().groups.filter(g => g.level === $("level").value);
+    const G = g[+$("item").value || 0];
+    const real = $("terms").value === "real" && G.overTime;
+    const lbl = $("date").value, cl = $("cmp").value;
+    const h = hist(G, lbl, real), c = cl && cl !== lbl ? hist(G, cl, real) : null;
+    cur = { h, c, cl };
+    chart($("c-n"), h.n, c && c.n, true);
+    chart($("c-g"), h.g, c && c.g, false);
+    const tg = G.tail, hh = G.hist[lbl];
+    const tot = real && hh.real != null ? hh.real : hh.total;
+    $("tiles").innerHTML = [
+      [`Total ${real ? "(real, " + X.cpiMonth + " prices)" : "(nominal)"}`, gbp(tot)],
+      ["Exposures", h.n.reduce((a, b) => a + b, 0).toLocaleString()],
+      ["Median now", gbp(tg.median)], ["Largest now", gbp(tg.max)],
+      ["Top 5% hold", pct(tg.top5)], ["Top 1% hold", pct(tg.top1)],
+      ["Largest ÷ median", times(tg.max_to_median)], ["Largest ÷ next", times(tg.max_to_next)],
+    ].map(([k, v]) => `<div class="tile"><div class="k">${k}</div><div class="v">${v}</div></div>`).join("");
+    $("leg").innerHTML = `<span><i style="background:var(--accent)"></i>${esc(lbl)}${real ? " real" : " nominal"}</span>` +
+      (c ? `<span><i style="border:2px dashed var(--ink-2);height:6px"></i>${esc(cl)}${real ? " real" : " nominal"}</span>` : "");
+    $("top-h").textContent = `Largest ${G.top.length} exposures now (${X.topRule})`;
+    $("top-p").textContent = "Nominal, as of " + X.asOf + ". '÷ next' is each exposure against the next largest in this group: one 10× any other is large by any metric.";
+    $("top").innerHTML = "<tr><th>Exposure</th><th>Holder</th><th>Counterparty</th><th>Product</th><th class='n'>£</th><th class='n'>÷ next</th></tr>" +
+      G.top.map(r => `<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td><td>${esc(r[2])}</td><td>${esc(r[3])}</td><td class="n">${gbp(r[4])}</td><td class="n">${times(r[5])}</td></tr>`).join("");
+    $("bins").innerHTML = `<tr><th>Band</th><th class='n'>Exposures</th><th class='n'>£</th>${c ? `<th class='n'>${esc(cl)} exposures</th><th class='n'>${esc(cl)} £</th>` : ""}</tr>` +
+      X.bands.map((b, i) => `<tr><td>${esc(b)}</td><td class="n">${h.n[i].toLocaleString()}</td><td class="n">${gbp(h.g[i])}</td>` +
+        (c ? `<td class="n">${c.n[i].toLocaleString()}</td><td class="n">${gbp(c.g[i])}</td>` : "") + "</tr>").join("");
+    $("note").textContent = G.overTime
+      ? `Over time: nominal or real. Real restates an earlier date in ${X.cpiMonth} prices with UK CPI (ONS D7BT): debt is nominal, so inflation whittles a large exposure down over time.`
+      : "A single product is one of many items at one date, so it is shown nominal.";
+  }
+
+  $("scope").onchange = $("level").onchange = () => { q.delete("item"); fillItems(); };
+  $("item").onchange = () => { q.delete("item"); setItem(); };
+  $("date").onchange = $("terms").onchange = draw;
+  $("cmp").onchange = () => { $("cmp").dataset.touched = 1; draw(); };
+  addEventListener("resize", draw);
+  fillItems();
+})();
+</script>
+</body>
+</html>

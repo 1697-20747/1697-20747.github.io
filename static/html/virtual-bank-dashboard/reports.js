@@ -1,0 +1,100 @@
+window.VB_REPORTS = [
+ {
+  "group": "Legal entity structure",
+  "title": "Entity tree",
+  "href": "entity_tree.html",
+  "kind": "Page",
+  "note": "ownership by level"
+ },
+ {
+  "group": "Legal entity structure",
+  "title": "Group by level",
+  "href": "radial.html",
+  "kind": "Page",
+  "note": "rings, sized by balance sheet"
+ },
+ {
+  "group": "Legal entity structure",
+  "title": "Geographic map",
+  "href": "geo.html",
+  "kind": "Page",
+  "note": "entities and exposures by location"
+ },
+ {
+  "group": "Legal entity structure",
+  "title": "Legal entities by level (diagram)",
+  "href": "rings_tree.svg",
+  "kind": "SVG",
+  "note": "static, networkx"
+ },
+ {
+  "group": "Legal entity structure",
+  "title": "Legal entities by level (image)",
+  "href": "rings_tree.png",
+  "kind": "PNG",
+  "note": ""
+ },
+ {
+  "group": "Regulatory reporting",
+  "title": "Intragroup reporting pack",
+  "href": "pack_intragroup.pdf",
+  "kind": "PDF",
+  "note": "PRA ring fence, large exposures, CRR"
+ },
+ {
+  "group": "Regulatory reporting",
+  "title": "Exposure network",
+  "href": "network.html",
+  "kind": "Page",
+  "note": "intragroup and external"
+ },
+ {
+  "group": "Regulatory reporting",
+  "title": "Regulatory disclosures (ring-fenced bank)",
+  "href": "disclosure_rfb.pdf",
+  "kind": "PDF",
+  "note": "key metrics, RWAs by risk type, exposure class by risk weight, sector, geography"
+ },
+ {
+  "group": "Financial reporting",
+  "title": "Financial statements, major legal entities",
+  "href": "financial_entities.pdf",
+  "kind": "PDF",
+  "note": "balance sheet and P&L by entity, combined, balance checks"
+ },
+ {
+  "group": "Financial reporting",
+  "title": "Financial statements extract",
+  "href": "financial_entities.csv",
+  "kind": "CSV",
+  "note": "fs_line by entity, GBP"
+ },
+ {
+  "group": "Capital reporting",
+  "title": "Capital since 2000 (ring-fenced bank, GBP)",
+  "href": "capital_rfb.pdf",
+  "kind": "PDF",
+  "note": "tier 1 and tier 2, dividends v retention, nominal and real"
+ },
+ {
+  "group": "Capital reporting",
+  "title": "Capital history extract",
+  "href": "capital_rfb.csv",
+  "kind": "CSV",
+  "note": "year ends, nominal and real"
+ },
+ {
+  "group": "Credit risk",
+  "title": "External clients reporting pack",
+  "href": "pack_external.pdf",
+  "kind": "PDF",
+  "note": "hard and soft, large exposures"
+ },
+ {
+  "group": "Credit risk",
+  "title": "Size distribution",
+  "href": "distribution.html",
+  "kind": "Page",
+  "note": "fat tails, top-N, nominal and real"
+ }
+];

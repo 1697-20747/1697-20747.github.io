@@ -1,0 +1,281 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reporting menu</title>
+<link rel="icon" href="icon.svg">
+<link rel="stylesheet" href="theme.css">
+<link rel="stylesheet" href="common.css">
+<style>
+  .wrap { max-width: 1180px; margin: 0 auto; padding: 24px 16px 48px; }
+  h1.big { font-size: 26px; margin: 4px 0 2px; font-weight: 650; }
+  .lede { color: var(--ink-2); margin: 0 0 22px; }
+  .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin-bottom: 28px; }
+  .tile { background: var(--surface); border: 1px solid var(--ring); border-radius: 10px; padding: 12px 14px; }
+  .tile .v { font-size: 22px; font-weight: 600; }
+  .tile .l { font-size: 12px; color: var(--muted); }
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; }
+  .card { background: var(--surface); border: 1px solid var(--ring); border-radius: 12px; overflow: hidden;
+    display: flex; flex-direction: column; }
+  .card .art { height: 150px; background: var(--page); border-bottom: 1px solid var(--grid); display: flex;
+    align-items: center; justify-content: center; }
+  .card .body { padding: 14px 16px 16px; display: flex; flex-direction: column; gap: 10px; flex: 1; }
+  .card h2 { font-size: 17px; margin: 0; }
+  .card p { margin: 0; color: var(--ink-2); font-size: 13px; }
+  .card .opts { display: flex; flex-wrap: wrap; gap: 10px; }
+  .card .opts select { max-width: 280px; }
+  .card .go { margin-top: auto; display: flex; justify-content: flex-end; }
+  h3.sec { font-size: 13px; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; margin: 0 0 10px; font-weight: 600; }
+  .reports { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 12px; margin-bottom: 28px; }
+  .reports section { background: var(--surface); border: 1px solid var(--ring); border-radius: 10px; padding: 12px 14px; }
+  .reports h4 { margin: 0 0 6px; font-size: 14px; }
+  .reports ul { list-style: none; margin: 0; padding: 0; }
+  .reports li { padding: 5px 0; border-top: 1px solid var(--grid); display: flex; gap: 8px; align-items: baseline; }
+  .reports li:first-child { border-top: 0; }
+  .reports .kind { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; min-width: 34px; }
+  .reports .d { color: var(--muted); font-size: 12px; }
+  .note { margin-top: 28px; font-size: 12px; color: var(--muted); }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <a class="vb-brand" href="index.html"><img src="icon.svg" alt="virtual_bank"></a>
+  <div><h1>virtual_bank · Reporting</h1><div class="sub" id="sub"></div></div>
+</header>
+<div class="wrap">
+  <h1 class="big" id="bank"></h1>
+  <p class="lede">Pick a view and its starting options. Every page has a <b>← Main menu</b> button to come back here.</p>
+  <h3 class="sec">At a glance</h3>
+  <div class="tiles" id="tiles"></div>
+  <h3 class="sec">All reports</h3>
+  <div class="reports" id="reports"></div>
+  <h3 class="sec">Views</h3>
+  <div class="cards">
+
+    <section class="card">
+      <div class="art"><svg width="260" height="120" viewBox="0 0 260 120" aria-hidden="true">
+        <g fill="none" stroke="#383835" stroke-width="1.5">
+          <path d="M52,60 C70,60 70,24 88,24"/><path d="M52,60 C70,60 70,60 88,60"/><path d="M52,60 C70,60 70,96 88,96"/>
+          <path d="M148,24 C162,24 162,12 176,12"/><path d="M148,24 C162,24 162,36 176,36"/><path d="M148,96 C162,96 162,96 176,96"/></g>
+        <g stroke="rgba(255,255,255,.1)" fill="#1a1a19">
+          <rect x="4" y="50" width="48" height="20" rx="3"/><rect x="88" y="14" width="60" height="20" rx="3"/>
+          <rect x="88" y="50" width="60" height="20" rx="3"/><rect x="88" y="86" width="60" height="20" rx="3"/>
+          <rect x="176" y="4" width="64" height="16" rx="3"/><rect x="176" y="28" width="64" height="16" rx="3"/><rect x="176" y="88" width="64" height="16" rx="3"/></g>
+        <g fill="#3987e5"><rect x="4" y="50" width="3" height="20"/><rect x="88" y="14" width="3" height="20"/><rect x="176" y="4" width="3" height="16"/><rect x="176" y="28" width="3" height="16"/></g>
+        <g fill="#199e70"><rect x="88" y="50" width="3" height="20"/><rect x="88" y="86" width="3" height="20"/><rect x="176" y="88" width="3" height="16"/></g>
+      </svg></div>
+      <div class="body">
+        <h2>Legal entity tree</h2>
+        <p>The ownership hierarchy left to right, one column per level. Each card shows the flag, ID, level and full name.
+          Click a card to reveal its subsidiaries in the next column.</p>
+        <div class="opts">
+          <label class="ctl">Open expanded to <select id="t-depth"></select></label>
+          <label class="ctl">Find entity <input id="t-find" list="ents" placeholder="optional" size="18"></label>
+        </div>
+        <div class="go"><button class="primary" id="go-tree">Open legal entity tree →</button></div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="art"><svg width="150" height="140" viewBox="-75 -70 150 140" aria-hidden="true">
+        <circle r="58" fill="none" stroke="#2c2c2a"/>
+        <g fill="none" stroke-width="1.6" stroke-opacity=".8">
+          <path d="M-50,-29 Q-10,-8 41,-41" stroke="#3987e5"/><path d="M-56,14 Q-12,4 50,29" stroke="#d95926"/>
+          <path d="M-20,54 Q-6,10 30,-50" stroke="#199e70"/><path d="M-41,41 Q-8,6 56,-14" stroke="#d95926"/>
+          <path d="M0,-58 Q4,-12 20,54" stroke="#199e70"/><path d="M-58,0 Q-12,-6 -29,-50" stroke="#3987e5"/></g>
+        <g fill="#c3c2b7"><circle cx="-50" cy="-29" r="2.5"/><circle cx="41" cy="-41" r="2.5"/><circle cx="-56" cy="14" r="2.5"/>
+          <circle cx="50" cy="29" r="2.5"/><circle cx="-20" cy="54" r="2.5"/><circle cx="30" cy="-50" r="2.5"/><circle cx="-41" cy="41" r="2.5"/>
+          <circle cx="56" cy="-14" r="2.5"/><circle cx="0" cy="-58" r="2.5"/><circle cx="20" cy="54" r="2.5"/><circle cx="-58" cy="0" r="2.5"/><circle cx="-29" cy="-50" r="2.5"/></g>
+      </svg></div>
+      <div class="body">
+        <h2>Exposure network</h2>
+        <p>Every exposure between legal entities, by product. With about 2,000 entity pairs a free force graph turns into a hairball,
+          so the default view bundles the edges through the ownership hierarchy. A matrix view shows every pair at once.</p>
+        <div class="opts">
+          <label class="ctl">View <select id="n-view"><option value="net">Bundled network</option><option value="mx">Matrix</option></select></label>
+          <label class="ctl">Counterparties <select id="n-scope"><option value="ig">Intragroup</option><option value="ext">External (by segment)</option><option value="all">Intragroup and external</option></select></label>
+          <label class="ctl">Product <select id="n-product"></select></label>
+          <label class="ctl">Tenor <select id="n-tenor"><option value="">All tenors</option><option value="G:short">Up to 1 year</option>
+            <option value="G:long">Over 1 year</option><option value="G:fixed">Fixed maturity</option></select></label>
+          <label class="ctl">Ring fence <select id="n-rf"><option value="">All intragroup</option><option value="WITHIN_RFB">Within the ring-fenced sub-group</option>
+            <option value="CROSSING_RFB">Crossing the ring fence</option><option value="OUTSIDE_RFB">Both outside</option></select></label>
+        </div>
+        <div class="go"><button class="primary" id="go-net">Open exposure network →</button></div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="art"><svg width="150" height="140" viewBox="-75 -70 150 140" aria-hidden="true">
+        <g fill="none" stroke="#2c2c2a" stroke-dasharray="3 4"><circle r="22"/><circle r="42"/><circle r="62"/></g>
+        <circle r="13" fill="#5d5c57"/>
+        <circle cx="0" cy="-22" r="10" fill="#3987e5"/><circle cx="19" cy="11" r="7" fill="#199e70"/><circle cx="-19" cy="11" r="8" fill="#199e70"/>
+        <circle cx="-14" cy="-40" r="5" fill="#3987e5"/><circle cx="14" cy="-40" r="4" fill="#3987e5"/><circle cx="40" cy="12" r="5" fill="#199e70"/>
+        <circle cx="30" cy="30" r="3" fill="#199e70"/><circle cx="-36" cy="22" r="4" fill="#199e70"/><circle cx="-26" cy="34" r="3" fill="#199e70"/>
+        <circle cx="-30" cy="-54" r="2.5" fill="#3987e5"/><circle cx="56" cy="26" r="2.5" fill="#199e70"/><circle cx="-50" cy="38" r="2.5" fill="#199e70"/>
+      </svg></div>
+      <div class="body">
+        <h2>Group by level</h2>
+        <p>Every legal entity on concentric rings: the group at the centre, level 1 on the first ring, and so on.
+          Bubble area is the entity's balance sheet.</p>
+        <div class="opts">
+          <label class="ctl">Colour by <select id="r-colour"><option value="rf">Ring fence</option><option value="region">Region</option><option value="type">Entity type</option></select></label>
+          <label class="ctl">Bubble size <select id="r-size"><option value="assets">Balance sheet</option><option value="equal">Equal</option></select></label>
+          <label class="ctl">Show <select id="r-mode"><option value="chart">Diagram</option><option value="table">Table</option></select></label>
+        </div>
+        <div class="go"><button class="primary" id="go-rad">Open group by level →</button></div>
+      </div>
+    </section>
+    <section class="card">
+      <div class="art"><svg width="220" height="130" viewBox="0 0 220 130" aria-hidden="true">
+        <rect x="4" y="8" width="212" height="114" rx="10" fill="#10151b"/>
+        <g fill="#2c2c29"><path d="M22 40 Q40 24 70 30 L78 52 Q62 70 48 64 L34 58Z"/><path d="M64 74 L82 78 L80 108 L68 112Z"/>
+          <path d="M100 30 Q118 22 136 30 L132 50 L104 52Z"/><path d="M104 56 L126 58 L122 92 L108 88Z"/>
+          <path d="M138 30 Q172 20 200 36 L190 66 L156 62 L144 48Z"/><path d="M176 88 L198 90 L194 104 L178 102Z"/></g>
+        <g fill="none" stroke-linecap="round"><path d="M112 38 Q140 14 168 50" stroke="#199e70" stroke-width="2.5"/>
+          <path d="M112 38 Q86 30 56 46" stroke="#d95926" stroke-width="1.5"/><path d="M168 50 Q186 76 188 96" stroke="#199e70" stroke-width="1.2"/>
+          <path d="M112 38 Q120 48 114 70" stroke="#3987e5" stroke-width="1.8"/></g>
+        <circle cx="112" cy="38" r="8" fill="#3987e5"/><circle cx="168" cy="50" r="7" fill="#199e70"/><circle cx="56" cy="46" r="4" fill="#199e70"/>
+        <circle cx="188" cy="96" r="3" fill="#199e70"/><circle cx="114" cy="70" r="3" fill="#199e70"/>
+      </svg></div>
+      <div class="body">
+        <h2>Geographic</h2>
+        <p>The exposure network on a world map: legal entities at their locations, bubble area by balance sheet, arcs from holder
+          to counterparty. External counterparties by country.</p>
+        <div class="opts">
+          <label class="ctl">Show <select id="g-nodes"><option value="city">Locations</option><option value="entity">Each legal entity</option></select></label>
+          <label class="ctl">Counterparties <select id="g-scope"><option value="ig">Intragroup</option><option value="ext">External (by country)</option><option value="all">Intragroup and external</option></select></label>
+          <label class="ctl">Tenor <select id="g-tenor"><option value="">All tenors</option><option value="G:short">Up to 1 year</option>
+            <option value="G:long">Over 1 year</option><option value="G:fixed">Fixed maturity</option></select></label>
+        </div>
+        <div class="go"><button class="primary" id="go-geo">Open geographic map →</button></div>
+      </div>
+    </section>
+    <section class="card">
+      <div class="art"><svg width="220" height="130" viewBox="0 0 220 130" aria-hidden="true">
+        <rect x="58" y="10" width="92" height="114" rx="6" fill="#1c1c1a" stroke="#2c2c29"/>
+        <rect x="70" y="6" width="92" height="114" rx="6" fill="#232321" stroke="#3a3a37"/>
+        <rect x="82" y="2" width="92" height="114" rx="6" fill="#2a2a27" stroke="#4a4a46"/>
+        <rect x="92" y="14" width="56" height="6" rx="2" fill="#f0efec"/>
+        <g fill="#3987e5"><rect x="92" y="30" width="34" height="5" rx="2"/><rect x="92" y="40" width="26" height="5" rx="2"/></g>
+        <g fill="#199e70"><rect x="130" y="30" width="34" height="5" rx="2"/><rect x="122" y="40" width="42" height="5" rx="2"/></g>
+        <g fill="#5c5c57"><rect x="92" y="56" width="72" height="3" rx="1"/><rect x="92" y="64" width="72" height="3" rx="1"/>
+          <rect x="92" y="72" width="72" height="3" rx="1"/><rect x="92" y="80" width="72" height="3" rx="1"/>
+          <rect x="92" y="88" width="72" height="3" rx="1"/><rect x="92" y="96" width="50" height="3" rx="1"/></g>
+      </svg></div>
+      <div class="body">
+        <h2>Reporting pack</h2>
+        <p>A PDF of up to 20 pages, aggregated by regulatory treatment: PRA ring-fence groups, large exposure treatment,
+          CRR rule; hard and soft, exposure and RWA; the book over -1M to -5Y; the ring-fenced bank's Tier 1 and large
+          exposures register; a size histogram on every table and the portfolio histogram nominal and real. Regenerated from the source systems and every exposure re-tested, with a CSV audit trail.</p>
+        <div class="opts">
+          <label class="ctl">Pack <select id="p-scope"><option value="intragroup">Intragroup</option><option value="external">Group to external clients</option></select></label>
+        </div>
+        <p class="note" id="p-note"></p>
+        <div class="go"><button id="go-audit">Audit trail (CSV)</button>&nbsp;<button class="primary" id="go-pack">Generate reporting pack →</button></div>
+      </div>
+    </section>
+    <section class="card">
+      <div class="art"><svg width="220" height="130" viewBox="0 0 220 130" aria-hidden="true">
+        <line x1="20" y1="112" x2="204" y2="112" stroke="#383835"/>
+        <g fill="#3987e5"><rect x="24" y="96" width="14" height="16" rx="2"/><rect x="40" y="62" width="14" height="50" rx="2"/>
+          <rect x="56" y="34" width="14" height="78" rx="2"/><rect x="72" y="28" width="14" height="84" rx="2"/>
+          <rect x="88" y="46" width="14" height="66" rx="2"/><rect x="104" y="70" width="14" height="42" rx="2"/>
+          <rect x="120" y="88" width="14" height="24" rx="2"/><rect x="136" y="98" width="14" height="14" rx="2"/>
+          <rect x="168" y="104" width="14" height="8" rx="2"/><rect x="188" y="106" width="14" height="6" rx="2"/></g>
+        <path d="M24 100 H40 V70 H56 V42 H72 V36 H88 V54 H104 V78 H120 V94 H136 V104 H152 V112" fill="none" stroke="#c3c2b7" stroke-width="1.6" stroke-dasharray="4 3"/>
+      </svg></div>
+      <div class="body">
+        <h2>Size distribution</h2>
+        <p>How far out the tail reaches: the size histogram of the whole portfolio, a sector, a product family or a single
+          product, with the largest exposures (top 5%, or 20 if fewer). Over time in nominal or real terms; a single
+          product nominal.</p>
+        <div class="opts">
+          <label class="ctl">Book <select id="d-scope"><option value="intragroup">Intragroup</option><option value="external">Group to external clients</option></select></label>
+          <label class="ctl">Level <select id="d-level"><option value="all">Whole portfolio</option><option value="sector">Sector</option>
+            <option value="family">Product family</option><option value="product">Single product</option></select></label>
+        </div>
+        <div class="go"><button class="primary" id="go-dist">Open size distribution →</button></div>
+      </div>
+    </section>
+  </div>
+  <datalist id="ents"></datalist>
+  <p class="note" id="note"></p>
+</div>
+<script src="data.js"></script>
+<script src="common.js"></script>
+<script src="packs.js"></script>
+<script src="reports.js"></script>
+<script>
+(function () {
+  const { D, gbp, esc } = VBU;
+  const $ = id => document.getElementById(id);
+  const root = D.entities.find(e => !e.parent);
+  $("bank").textContent = root ? root.name : D.bank;
+  $("sub").textContent = `${D.bank} · as of ${D.asOf} · ruleset ${D.ruleset}`;
+  const levels = new Set(D.entities.map(e => e.level)), countries = new Set(D.entities.map(e => e.country));
+  const ig = D.intragroup.reduce((s, r) => s + r[5], 0), ex = D.external.reduce((s, r) => s + r[4], 0);
+  const pairs = new Set(D.intragroup.map(r => r[0] + "|" + r[1])).size;
+  const rfb = D.entities.filter(e => e.rfb).length;
+  const tiles = [
+    [D.entities.length, "legal entities"], [`L0–L${Math.max(...levels)}`, "hierarchy levels"],
+    [countries.size, "countries"], [rfb, "in the ring-fenced sub-group"],
+    [gbp(ig), `intragroup · ${pairs.toLocaleString()} entity pairs`], [gbp(ex), "external exposures"],
+  ];
+  $("tiles").innerHTML = tiles.map(([v, l]) => `<div class="tile"><div class="v">${esc(v)}</div><div class="l">${esc(l)}</div></div>`).join("");
+  $("note").textContent = `Data: ${D.bank}, as of ${D.asOf}. Bubble sizes: ${D.sizeBasis}. Generated by vbank visuals.`;
+
+  const maxL = Math.max(...levels);
+  for (let l = 0; l <= maxL; l++) $("t-depth").add(new Option(l === 0 ? "Level 0 (group only)" : `Level ${l}`, l));
+  for (const e of D.entities) $("ents").appendChild(new Option(`${e.id} ${e.name}`));
+  for (const t of D.tenors || []) $("n-tenor").add(new Option(t, "T:" + t));
+  const ps = $("n-product");
+  ps.add(new Option("All products", ""));
+  const fams = {};
+  for (const p of D.products) (fams[p.family] = fams[p.family] || []).push(p);
+  for (const f of Object.keys(fams).sort()) {
+    const g = document.createElement("optgroup"); g.label = f;
+    g.appendChild(new Option(`All ${f}`, "F:" + f));
+    for (const p of fams[f]) g.appendChild(new Option(`${p.code} – ${p.name}`, "P:" + p.code));
+    ps.appendChild(g);
+  }
+  const go = (page, o) => {
+    const q = new URLSearchParams();
+    for (const [k, v] of Object.entries(o)) if (v !== "" && v != null) q.set(k, v);
+    location.href = page + (q.toString() ? "?" + q : "");
+  };
+  $("go-tree").onclick = () => go("entity_tree.html", { depth: $("t-depth").value, find: $("t-find").value });
+  $("go-net").onclick = () => go("network.html", { view: $("n-view").value, scope: $("n-scope").value, product: $("n-product").value, tenor: $("n-tenor").value, rf: $("n-rf").value });
+  $("go-geo").onclick = () => go("geo.html", { nodes: $("g-nodes").value, scope: $("g-scope").value, tenor: $("g-tenor").value });
+  for (const t of D.tenors || []) $("g-tenor").add(new Option(t, "T:" + t));
+  const R = window.VB_REPORTS || [];
+  const groups = [...new Set(R.map(r => r.group))];
+  $("reports").innerHTML = groups.map(g => `<section><h4>${esc(g)}</h4><ul>` + R.filter(r => r.group === g).map(r =>
+    `<li><span class="kind">${esc(r.kind)}</span><span><a href="${esc(r.href)}"${r.kind === "PDF" ? ' target="_blank"' : ""}>${esc(r.title)}</a>` +
+    (r.note ? ` <span class="d">${esc(r.note)}</span>` : "") + "</span></li>").join("") + "</ul></section>").join("") ||
+    '<p class="note">No report list: run vbank visuals.</p>';
+  window.VB_EXPORT_CSV = () => {      // the menu as CSV: headline figures, then every report
+    const q = v => /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v;
+    const tiles = [...document.querySelectorAll("#tiles .tile")].map(t => [t.querySelector(".l")?.innerText || "", t.querySelector(".v")?.innerText || ""]);
+    return "At a glance\nmeasure,value\n" + tiles.map(r => r.map(q).join(",")).join("\n") +
+      "\n\nAll reports\ngroup,title,kind,file,note\n" + R.map(r => [r.group, r.title, r.kind, r.href, r.note || ""].map(q).join(",")).join("\n");
+  };
+  const packs = window.VB_PACKS || {};
+  const packNote = () => {
+    const k = packs[$("p-scope").value];
+    $("p-note").textContent = k
+      ? `${k.pages} pages · generated ${k.generated} · compared with ${k.compared.join(", ") || "no earlier dates"} · ` +
+        `${k.conforming.toLocaleString()} of ${k.exposures.toLocaleString()} exposures re-tested against the PRA / CRR rules`
+      : "Not built with these pages: run vbank pack, or vbank visuals without --no-packs.";
+    $("go-pack").disabled = !k; $("go-audit").disabled = !k || !k.audit;   // blog copy: audit CSVs not published
+  };
+  $("p-scope").onchange = packNote;
+  packNote();
+  $("go-pack").onclick = () => { const k = packs[$("p-scope").value]; if (k) window.open(k.file, "_blank"); };
+  $("go-audit").onclick = () => { const k = packs[$("p-scope").value]; if (k) location.href = k.audit; };
+  $("go-dist").onclick = () => go("distribution.html", { scope: $("d-scope").value, level: $("d-level").value });
+  $("go-rad").onclick = () => go("radial.html", { colour: $("r-colour").value, size: $("r-size").value, mode: $("r-mode").value });
+})();
+</script>
+</body>
+</html>

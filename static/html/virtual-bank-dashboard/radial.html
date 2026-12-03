@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Group by level</title>
+<link rel="icon" href="icon.svg">
+<link rel="stylesheet" href="theme.css">
+<link rel="stylesheet" href="common.css">
+<style>
+  body { display: flex; flex-direction: column; height: 100vh; }
+  main { flex: 1; display: flex; min-height: 0; }
+  #stage { flex: 1; position: relative; min-width: 0; }
+  #rad { position: absolute; inset: 0; width: 100%; height: 100%; cursor: grab; }
+  #rad:active { cursor: grabbing; }
+  #tbl { position: absolute; inset: 0; overflow: auto; padding: 0 16px 16px; background: var(--surface); }
+  #panel { width: 320px; border-left: 1px solid var(--grid); background: var(--surface); overflow: auto; padding: 14px 16px; }
+  #panel h2 { font-size: 13px; margin: 14px 0 6px; color: var(--ink-2); font-weight: 600; }
+  #panel h2:first-child { margin-top: 0; }
+  #panel p { color: var(--ink-2); margin: 6px 0; font-size: 13px; }
+  .ringc { fill: none; stroke: var(--axis); stroke-width: 1.2; stroke-dasharray: 4 6; }
+  .ringl { font-size: 15px; fill: var(--muted); text-anchor: middle; }
+  .lnk { fill: none; stroke: var(--axis); stroke-width: 1; }
+  .bub circle { stroke: var(--page); stroke-width: 2; cursor: pointer; }
+  .bub:hover circle { stroke: var(--ink); }
+  .bub text { pointer-events: none; text-anchor: middle; dominant-baseline: middle; fill: #fff; font-size: 11px; font-weight: 600; }
+  .bub text.f { font-size: 15px; }
+  .dim .bub { opacity: .18; }
+  .dim .lnk { opacity: .15; }
+  .dim .bub.on { opacity: 1; }
+  .dim .lnk.on { opacity: 1; stroke: var(--ink-2); }
+  .bub.sel circle { stroke: var(--ink); stroke-width: 2.5; }
+  .hidden { display: none; }
+  @media (max-width: 900px) { main { flex-direction: column; } #panel { width: auto; height: 38%; border-left: 0; border-top: 1px solid var(--grid); } }
+</style>
+</head>
+<body>
+<div class="controls">
+  <label class="ctl">Colour by
+    <select id="colour"><option value="rf">Ring fence</option><option value="region">Region</option><option value="type">Entity type</option></select></label>
+  <label class="ctl">Bubble size
+    <select id="size"><option value="assets">Balance sheet (total assets)</option><option value="equal">Equal</option></select></label>
+  <label class="ctl">Show
+    <select id="mode"><option value="chart">Diagram</option><option value="table">Table</option></select></label>
+  <button id="reset">Reset view</button>
+  <div class="legend" id="legend" style="margin-left:auto"></div>
+</div>
+<main>
+  <div id="stage">
+    <svg id="rad" role="img" aria-label="Legal entities on concentric rings by level, sized by balance sheet"></svg>
+    <div id="tbl" class="hidden"></div>
+  </div>
+  <aside id="panel"></aside>
+</main>
+<script src="data.js"></script>
+<script src="common.js"></script>
+<script>
+(function () {
+  const { D, byId, kids, roots, flag, gbp, esc, params, ancestors, entityTip, tip, topbar, panZoom, el } = VBU;
+  topbar("Group by level");
+  const $ = id => document.getElementById(id);
+  const q = params();
+  for (const k of ["colour", "size", "mode"]) if (q.has(k)) $(k).value = q.get(k);
+  const RING = 105, maxLevel = Math.max(...D.entities.map(e => e.level));
+  const RMAX = 58, RMIN = 3.5;
+
+  // ---- colour schemes: at most three hues plus a neutral "other" (categorical slots 1-3) ----
+  const [S1, S2, S3, OTHER] = ["--rfb", "--cross", "--nrfb", "--other"].map(VBU.css);
+  const FIN = ["finance_company", "investment_firm", "asset_manager", "fund", "insurer"];
+  const regionCount = {};
+  for (const e of D.entities) regionCount[e.region || "Unknown"] = (regionCount[e.region || "Unknown"] || 0) + 1;
+  const topRegions = Object.entries(regionCount).sort((a, b) => b[1] - a[1]).slice(0, 3).map(r => r[0]);
+  const SCHEMES = {
+    rf: { f: e => e.rfb ? S1 : !e.parent ? OTHER : S3,
+          keys: [[S1, "Ring-fenced sub-group"], [S3, "Outside the ring fence"], [OTHER, "Ultimate parent"]] },
+    region: { f: e => [S1, S2, S3][topRegions.indexOf(e.region || "Unknown")] || OTHER,
+              keys: [...topRegions.map((r, i) => [[S1, S2, S3][i], r]), [OTHER, "Other regions"]] },
+    type: { f: e => e.type === "bank" ? S1 : e.type === "holding" ? S2 : FIN.includes(e.type) ? S3 : OTHER,
+            keys: [[S1, "Banks"], [S2, "Holding companies"], [S3, "Other financial (finance, funds, insurers, investment)"],
+                   [OTHER, "SPVs, nominees, property, service, dormant"]] },
+  };
+
+  // ---- layout: angle by share of leaves in each subtree, radius by level ----
+  const leaves = new Map();
+  const count = e => { const k = kids.get(e.id) || []; const n = k.length ? k.reduce((s, c) => s + count(c), 0) : 1; leaves.set(e.id, n); return n; };
+  roots.forEach(count);
+  const P = new Map();
+  const place = (e, a0, a1) => {
+    const a = (a0 + a1) / 2, r = e.level * RING;
+    P.set(e.id, { a, r, x: r * Math.sin(a), y: -r * Math.cos(a) });
+    let s = a0;
+    for (const c of kids.get(e.id) || []) { const w = (a1 - a0) * leaves.get(c.id) / leaves.get(e.id); place(c, s, s + w); s += w; }
+  };
+  const total = roots.reduce((s, e) => s + leaves.get(e.id), 0);
+  let s0 = 0;
+  for (const e of roots) { const w = 2 * Math.PI * leaves.get(e.id) / total; place(e, s0, s0 + w); s0 += w; }
+  if (roots.length === 1) P.set(roots[0].id, { a: 0, r: 0, x: 0, y: 0 });
+
+  const svg = $("rad");
+  const ext = maxLevel * RING + RMAX + 30;
+  const pz = panZoom(svg, [-ext, -ext, 2 * ext, 2 * ext]);
+  const g = el("g", {}, svg);
+  let selected = null;
+  const amax = Math.max(1, ...D.entities.map(e => e.assets || 0));
+  const radius = e => $("size").value === "equal" ? 9 : RMIN + (RMAX - RMIN) * Math.sqrt(Math.max(0, e.assets || 0) / amax);
+
+  function draw() {
+    g.innerHTML = "";
+    const sc = SCHEMES[$("colour").value];
+    $("legend").innerHTML = sc.keys.map(([c, t]) => `<span><span class="sw" style="background:${c}"></span>${esc(t)}</span>`).join("")
+      + `<span class="muted">${$("size").value === "equal" ? "Equal sizes" : "Area ∝ " + esc(D.sizeBasis)}</span>`;
+    for (let l = 1; l <= maxLevel; l++) {
+      el("circle", { class: "ringc", r: l * RING }, g);
+      const t = el("text", { class: "ringl", y: -l * RING - 6 }, g);
+      t.textContent = `Level ${l}`;
+    }
+    const t0 = el("text", { class: "ringl", y: RMAX + 16 }, g); t0.textContent = "Level 0";
+    for (const e of D.entities) {
+      if (!e.parent || !P.has(e.parent)) continue;
+      const a = P.get(e.parent), b = P.get(e.id);
+      // curve that leaves the parent outward and arrives on the child's ring
+      const rm = (a.r + b.r) / 2, mx = rm * Math.sin(b.a), my = -rm * Math.cos(b.a);
+      const p = el("path", { class: "lnk", d: `M${a.x},${a.y} Q${mx},${my} ${b.x},${b.y}` }, g);
+      p.dataset.id = e.id;
+    }
+    const sorted = [...D.entities].sort((x, y) => (y.assets || 0) - (x.assets || 0));
+    for (const e of sorted) {
+      const p = P.get(e.id), r = radius(e);
+      const b = el("g", { class: "bub", tabindex: 0 }, g);
+      b.dataset.id = e.id;
+      el("circle", { cx: p.x, cy: p.y, r, fill: sc.f(e) }, b);
+      if (r >= 17) {
+        const f = el("text", { class: "f", x: p.x, y: p.y - 7 }, b); f.textContent = flag(e.country);
+        const t = el("text", { x: p.x, y: p.y + 9 }, b); t.textContent = e.id;
+      } else if (r >= 9) {
+        const t = el("text", { class: "f", x: p.x, y: p.y + 1 }, b); t.textContent = flag(e.country);
+      }
+      b.addEventListener("mousemove", ev => tip(entityTip(e), ev));
+      b.addEventListener("mouseleave", () => tip(null));
+      b.addEventListener("click", () => { if (!svg.dataset.dragged) select(selected === e.id ? null : e.id); });
+      b.addEventListener("keydown", ev => { if (ev.key === "Enter") select(selected === e.id ? null : e.id); });
+    }
+    focus();
+  }
+
+  function subtree(id) { const out = [id]; (kids.get(id) || []).forEach(k => out.push(...subtree(k.id))); return out; }
+  function focus() {
+    g.classList.toggle("dim", !!selected);
+    const on = new Set(selected ? [...ancestors(selected), ...subtree(selected)] : []);
+    g.querySelectorAll(".bub").forEach(b => { b.classList.toggle("on", on.has(b.dataset.id)); b.classList.toggle("sel", b.dataset.id === selected); });
+    g.querySelectorAll(".lnk").forEach(l => l.classList.toggle("on", on.has(l.dataset.id) && on.has(byId.get(l.dataset.id).parent)));
+    panel();
+  }
+  function select(id) { selected = id; focus(); }
+
+  function panel() {
+    const P2 = $("panel");
+    if (selected) {
+      const e = byId.get(selected), st = subtree(selected).map(i => byId.get(i));
+      const ch = (kids.get(selected) || []).slice().sort((a, b) => (b.assets || 0) - (a.assets || 0));
+      const chain = ancestors(selected).reverse().map(i => byId.get(i));
+      P2.innerHTML = `<h2>${flag(e.country)} <span class="mono">${esc(e.id)}</span> ${esc(e.name)}</h2>
+        <p class="muted">Level ${e.level} · ${esc((e.type || "").replace(/_/g, " "))} · ${esc(e.countryName || e.country)}</p>
+        <div class="stat"><span>Balance sheet</span><span>${gbp(e.assets)}</span></div>
+        <div class="stat"><span>Entities in its branch</span><span>${st.length}</span></div>
+        <h2>Path to the group</h2>
+        <table class="data"><tbody>${chain.map(a => `<tr><td>L${a.level}</td><td>${flag(a.country)} <span class="mono">${esc(a.id)}</span> ${esc(a.name)}</td></tr>`).join("")}</tbody></table>
+        <h2>Direct subsidiaries (${ch.length})</h2>
+        <table class="data"><tbody>${ch.map(c => `<tr><td>${flag(c.country)} <span class="mono">${esc(c.id)}</span> ${esc(c.name)}</td><td class="num">${gbp(c.assets)}</td></tr>`).join("") || "<tr><td class='muted'>none</td></tr>"}</tbody></table>
+        <p><button id="clear">Clear selection</button></p>`;
+      $("clear").onclick = () => select(null);
+      return;
+    }
+    const lv = {};
+    for (const e of D.entities) { const x = lv[e.level] = lv[e.level] || { n: 0, a: 0 }; x.n++; x.a += e.assets || 0; }
+    const big = [...D.entities].sort((a, b) => (b.assets || 0) - (a.assets || 0)).slice(0, 8);
+    P2.innerHTML = `<h2>By level</h2>
+      <table class="data"><thead><tr><th>Level</th><th class="num">Entities</th><th class="num">Balance sheet</th></tr></thead><tbody>
+      ${Object.entries(lv).map(([l, x]) => `<tr><td>${l}</td><td class="num">${x.n}</td><td class="num">${gbp(x.a)}</td></tr>`).join("")}</tbody></table>
+      <h2>Largest balance sheets</h2>
+      <table class="data"><tbody>${big.map(e => `<tr><td>${flag(e.country)} <span class="mono">${esc(e.id)}</span> ${esc(e.name)}</td><td class="num">${gbp(e.assets)}</td></tr>`).join("")}</tbody></table>
+      <h2>Reading this view</h2>
+      <p>The ultimate parent is at the centre; each ring outwards is one level down the ownership hierarchy. Each entity's angle
+      is inside its parent's share of the circle, so a branch stays together. Bubble area: ${esc(D.sizeBasis)}. Entity
+      balance sheets are solo, so they overlap (a parent's assets include its investments in subsidiaries).</p>
+      <p>Click a bubble to show its path to the group and its branch.</p>`;
+  }
+
+  function table() {
+    const rows = [...D.entities].sort((a, b) => a.level - b.level || (b.assets || 0) - (a.assets || 0));
+    $("tbl").innerHTML = `<table class="data"><thead><tr><th>Level</th><th>ID</th><th>Name</th><th>Country</th><th>Type</th>
+      <th>Parent</th><th>Ring fence</th><th class="num">Balance sheet</th></tr></thead><tbody>
+      ${rows.map(e => `<tr><td>${e.level}</td><td class="mono">${esc(e.id)}</td><td>${esc(e.name)}</td>
+      <td>${flag(e.country)} ${esc(e.country)}</td><td>${esc((e.type || "").replace(/_/g, " "))}</td>
+      <td class="mono">${esc(e.parent || "")}</td><td>${e.rfb ? "RFB sub-group" : "outside"}</td>
+      <td class="num">${gbp(e.assets)}</td></tr>`).join("")}</tbody></table>`;
+  }
+
+  function show() {
+    const t = $("mode").value === "table";
+    $("rad").classList.toggle("hidden", t);
+    $("tbl").classList.toggle("hidden", !t);
+    if (t) table(); else draw();
+  }
+  $("colour").onchange = draw;
+  $("size").onchange = draw;
+  $("mode").onchange = show;
+  $("reset").onclick = () => { pz.reset(); select(null); };
+  show();
+  panel();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,435 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Geographic exposure map</title>
+<link rel="icon" href="icon.svg">
+<link rel="stylesheet" href="theme.css">
+<link rel="stylesheet" href="common.css">
+<style>
+  body { display: flex; flex-direction: column; height: 100vh; }
+  main { flex: 1; display: flex; min-height: 0; }
+  #stage { flex: 1; position: relative; min-width: 0; background: var(--page); }
+  #map { position: absolute; inset: 0; width: 100%; height: 100%; cursor: grab; }
+  #map:active { cursor: grabbing; }
+  #panel { width: 380px; border-left: 1px solid var(--grid); background: var(--surface); overflow: auto;
+    padding: 14px 16px; font-size: 13px; }
+  #panel h2 { font-size: 13px; margin: 14px 0 6px; color: var(--ink-2); font-weight: 600; }
+  #panel h2:first-child { margin-top: 0; }
+  #panel p { color: var(--ink-2); margin: 6px 0; }
+  .sea { fill: var(--sea); }
+  .grat { fill: none; stroke: var(--graticule); stroke-width: 0.5; vector-effect: non-scaling-stroke; }
+  .land { fill: var(--land); stroke: var(--land-edge); stroke-width: 0.5; vector-effect: non-scaling-stroke; }
+  .land.home { fill: var(--land-home); }
+  .edge { fill: none; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+  .edge.ext { stroke-dasharray: 3 3; }
+  .node circle { stroke: var(--page); stroke-width: 0.6; cursor: pointer; vector-effect: non-scaling-stroke; }
+  .node .xp { fill: var(--ext); stroke: var(--page); stroke-width: 0.6; cursor: pointer; vector-effect: non-scaling-stroke; }
+  .node text { fill: var(--ink-2); font-size: 7px; pointer-events: none; paint-order: stroke;
+    stroke: var(--page); stroke-width: 2px; stroke-linejoin: round; }
+  svg.dim .edge { opacity: 0.05 !important; }
+  svg.dim .edge.on { opacity: 0.95 !important; }
+  svg.dim .node { opacity: 0.3; }
+  svg.dim .node.on { opacity: 1; }
+  .node.sel circle, .node.sel .xp { stroke: var(--ink); stroke-width: 1.6; }
+  table.sne th, table.sne td { padding: 4px 5px; }
+  @media (max-width: 900px) { main { flex-direction: column; } #panel { width: auto; height: 40%; border-left: 0; border-top: 1px solid var(--grid); } }
+</style>
+</head>
+<body>
+<div class="controls">
+  <label class="ctl">Show
+    <select id="nodes"><option value="city">Locations (entities summed by city)</option><option value="entity">Each legal entity</option></select></label>
+  <label class="ctl">Counterparties
+    <select id="scope"><option value="ig">Intragroup</option><option value="ext">External (by country)</option><option value="all">Intragroup and external</option></select></label>
+  <label class="ctl">Risk type
+    <select id="risk"><option value="">Hard and soft</option><option value="HARD">Hard (credit risk)</option><option value="SOFT">Soft (settlement)</option></select></label>
+  <label class="ctl">Product <select id="product"></select></label>
+  <label class="ctl">Tenor (to maturity) <select id="tenor"></select></label>
+  <label class="ctl">Ring fence
+    <select id="rf"><option value="">All intragroup</option><option value="WITHIN_RFB">Within the ring-fenced sub-group</option>
+      <option value="CROSSING_RFB">Crossing the ring fence</option><option value="OUTSIDE_RFB">Both outside the ring fence</option></select></label>
+  <label class="ctl">Links shown
+    <select id="top"><option value="50">Largest 50</option><option value="200" selected>Largest 200</option>
+      <option value="500">Largest 500</option><option value="0">All</option></select></label>
+  <button id="reset" title="Reset zoom and selection">Reset view</button>
+  <div class="legend" style="margin-left:auto">
+    <span><span class="ln" style="border-color:var(--rfb)"></span>Within RFB</span>
+    <span><span class="ln" style="border-color:var(--cross)"></span>Crossing the ring fence</span>
+    <span><span class="ln" style="border-color:var(--nrfb)"></span>Outside RFB</span>
+    <span><span class="ln" style="border-color:var(--ext);border-top-style:dashed"></span>External</span>
+    <span class="muted">Bubble area: balance sheet</span>
+  </div>
+</div>
+<main>
+  <div id="stage">
+    <svg id="map" role="img" aria-label="World map of legal entities with exposures drawn between their locations"></svg>
+  </div>
+  <aside id="panel"></aside>
+</main>
+<script src="data.js"></script>
+<script src="world.js"></script>
+<script src="common.js"></script>
+<script>
+(function () {
+  const { D, byId, flag, gbp, esc, params, entityTip, tip, topbar, panZoom, el } = VBU;
+  topbar("Geographic exposure map");
+  const $ = id => document.getElementById(id);
+  const RF_NAME = { WITHIN_RFB: "Within the ring-fenced sub-group", CROSSING_RFB: "Crossing the ring fence",
+                    OUTSIDE_RFB: "Both outside the ring fence", EXT: "External counterparties" };
+  const RF_COL = { WITHIN_RFB: "var(--rfb)", CROSSING_RFB: "var(--cross)", OUTSIDE_RFB: "var(--nrfb)", EXT: "var(--ext)" };
+
+  // ---- projection: Natural Earth I (Šavrič et al.), map units ----------------
+  const S = 180, RAD = Math.PI / 180;
+  function project(lon, lat) {
+    const l = lon * RAD, p = lat * RAD, p2 = p * p, p4 = p2 * p2;
+    const x = l * (0.8707 - 0.131979 * p2 + p4 * (-0.013791 + p4 * (0.003971 * p2 - 0.001529 * p4)));
+    const y = p * (1.007226 + p2 * (0.015085 + p4 * (-0.044475 + 0.028874 * p2 - 0.005916 * p4)));
+    return [S * x, -S * y];
+  }
+
+  // ---- controls -----------------------------------------------------------------
+  const prodSel = $("product");
+  prodSel.add(new Option("All products", ""));
+  const fams = {};
+  for (const p of D.products) (fams[p.family] = fams[p.family] || []).push(p);
+  const fg = document.createElement("optgroup"); fg.label = "Product families";
+  for (const f of Object.keys(fams).sort()) fg.appendChild(new Option(`All ${f}`, "F:" + f));
+  prodSel.appendChild(fg);
+  for (const f of Object.keys(fams).sort()) {
+    const g = document.createElement("optgroup"); g.label = f;
+    for (const p of fams[f]) g.appendChild(new Option(`${p.code} – ${p.name}${p.risk === "SOFT" ? " (soft)" : ""}`, "P:" + p.code));
+    prodSel.appendChild(g);
+  }
+  const famOf = Object.fromEntries(D.products.map(p => [p.code, p.family]));
+  const prodName = Object.fromEntries(D.products.map(p => [p.code, p.name]));
+  const riskOf = Object.fromEntries(D.products.map(p => [p.code, p.risk]));
+  const TENORS = D.tenors || [], OPEN = TENORS[TENORS.length - 1];
+  const tenSel = $("tenor");
+  tenSel.add(new Option("All tenors", ""));
+  const tg = document.createElement("optgroup"); tg.label = "Groups";
+  tg.appendChild(new Option("Up to 1 year", "G:short"));
+  tg.appendChild(new Option("Over 1 year", "G:long"));
+  tg.appendChild(new Option("Fixed maturity (not open-ended)", "G:fixed"));
+  tenSel.appendChild(tg);
+  const tb = document.createElement("optgroup"); tb.label = "Buckets";
+  for (const t of TENORS) tb.appendChild(new Option(t, "T:" + t));
+  tenSel.appendChild(tb);
+  const SHORT = new Set(TENORS.slice(0, TENORS.indexOf("6-12M") + 1));
+  const keepTenor = (t, sel) => !sel || (sel === "G:short" ? SHORT.has(t) : sel === "G:long" ? t !== OPEN && !SHORT.has(t)
+    : sel === "G:fixed" ? t !== OPEN : t === sel.slice(2));
+  const q = params();
+  for (const k of ["nodes", "scope", "risk", "product", "tenor", "rf", "top"]) if (q.has(k)) $(k).value = q.get(k);
+
+  // ---- locations ---------------------------------------------------------------
+  const placed = D.entities.filter(e => e.lat != null);
+  const unplaced = D.entities.length - placed.length;
+  const cityKey = e => `${e.city || e.country}|${e.country}`;
+  const cities = new Map();                     // key -> {key, city, country, x, y, ents, assets}
+  for (const e of placed) {
+    const k = cityKey(e);
+    let c = cities.get(k);
+    if (!c) { const [x, y] = project(e.lon, e.lat); cities.set(k, c = { key: k, city: e.city || e.countryName, country: e.country, x, y, ents: [], assets: 0 }); }
+    c.ents.push(e); c.assets += e.assets || 0;
+  }
+  for (const c of cities.values()) c.ents.sort((a, b) => (b.assets || 0) - (a.assets || 0));
+  // entity mode: each city's entities fanned round it (phyllotaxis), largest at the centre
+  const entPos = new Map();
+  for (const c of cities.values())
+    c.ents.forEach((e, i) => {
+      const a = i * 137.508 * RAD, r = i ? 2.6 * Math.sqrt(i) : 0;
+      entPos.set(e.id, [c.x + r * Math.cos(a), c.y + r * Math.sin(a)]);
+    });
+  const centres = Object.fromEntries(Object.entries(D.centres || {}).map(([k, v]) => [k, project(v[1], v[0]).concat([v[2]])]));
+  const maxCity = Math.max(1, ...[...cities.values()].map(c => c.assets));
+  const maxEnt = Math.max(1, ...placed.map(e => e.assets || 0));
+
+  // ---- filter and aggregate ------------------------------------------------------
+  let current = [], local = { v: 0, n: 0 }, noCountry = 0, nodeIndex = new Map();
+  function nodeOf(id) {
+    if (id.startsWith("EXT:")) return id;
+    const e = byId.get(id);
+    if (!e || e.lat == null) return null;
+    return $("nodes").value === "city" ? "C:" + cityKey(e) : "E:" + id;
+  }
+  function edges() {
+    const scope = $("scope").value, prod = $("product").value, rf = $("rf").value, ten = $("tenor").value;
+    const risk = $("risk").value;
+    const keep = p => (!risk || riskOf[p] === risk) && (!prod || (prod[0] === "F" ? famOf[p] === prod.slice(2) : p === prod.slice(2)));
+    const agg = new Map();
+    local = { v: 0, n: 0 }; noCountry = 0;
+    const add = (h, c, cls, p, n, v, t, hid, cid) => {
+      if (h === c) { local.v += v; local.n += n; return; }
+      const k = h + "|" + c;
+      let e = agg.get(k);
+      if (!e) agg.set(k, e = { h, c, cls: {}, n: 0, v: 0, prods: {}, tens: {}, pairs: new Set() });
+      e.n += n; e.v += v; e.cls[cls] = (e.cls[cls] || 0) + v;
+      e.prods[p] = (e.prods[p] || 0) + v; e.tens[t] = (e.tens[t] || 0) + v; e.pairs.add(hid + ">" + cid);
+    };
+    if (scope !== "ext")
+      for (const [h, c, p, r, n, v, t] of D.intragroup) {
+        if (!(keep(p) && keepTenor(t, ten) && (!rf || r === rf) && v > 0)) continue;
+        const a = nodeOf(h), b = nodeOf(c);
+        if (a && b) add(a, b, r, p, n, v, t, h, c);
+      }
+    if (scope !== "ig")
+      for (const [h, s, p, n, v, t, ctry] of D.external) {
+        if (!(keep(p) && keepTenor(t, ten) && v > 0)) continue;
+        if (!ctry || !centres[ctry]) { noCountry += v; continue; }
+        const a = nodeOf(h);
+        if (a) add(a, "EXT:" + ctry, "EXT", p, n, v, t, h, ctry);
+      }
+    for (const e of agg.values()) e.main = Object.entries(e.cls).sort((x, y) => y[1] - x[1])[0][0];
+    return [...agg.values()].sort((a, b) => a.v - b.v);
+  }
+
+  // ---- drawing ---------------------------------------------------------------------
+  const svg = $("map");
+  const [x0] = project(-180, 0), [x1] = project(180, 0), [, yTop] = project(0, 84), [, yBot] = project(0, -58);
+  const pz = panZoom(svg, [x0 - 10, yTop - 10, x1 - x0 + 20, yBot - yTop + 20]);
+  const gWorld = el("g", {}, svg), gEdges = el("g", {}, svg), gNodes = el("g", {}, svg);
+
+  function ringPath(ring) {
+    let d = "", prev = null;
+    for (const [lon, lat] of ring) {
+      const [x, y] = project(lon, Math.max(-85, Math.min(85, lat)));
+      d += (prev === null || Math.abs(lon - prev) > 180 ? "M" : "L") + x.toFixed(1) + "," + y.toFixed(1);
+      prev = lon;
+    }
+    return d + "Z";
+  }
+  (function drawWorld() {
+    const edge = [];
+    for (let lat = -90; lat <= 90; lat += 2) edge.push(project(-180, lat));
+    for (let lat = 90; lat >= -90; lat -= 2) edge.push(project(180, lat));
+    el("path", { class: "sea", d: "M" + edge.map(p => p.map(v => v.toFixed(1)).join(",")).join("L") + "Z" }, gWorld);
+    let grat = "";
+    for (let lon = -150; lon <= 150; lon += 30) {
+      let s = ""; for (let lat = -84; lat <= 84; lat += 4) { const [x, y] = project(lon, lat); s += (s ? "L" : "M") + x.toFixed(1) + "," + y.toFixed(1); }
+      grat += s;
+    }
+    for (let lat = -60; lat <= 80; lat += 20) {
+      let s = ""; for (let lon = -180; lon <= 180; lon += 5) { const [x, y] = project(lon, lat); s += (s ? "L" : "M") + x.toFixed(1) + "," + y.toFixed(1); }
+      grat += s;
+    }
+    el("path", { class: "grat", d: grat }, gWorld);
+    const home = new Set(placed.map(e => e.countryName));
+    for (const [name, rings] of (window.VB_WORLD || [])) {
+      const p = el("path", { class: "land" + (home.has(name) ? " home" : ""), d: rings.map(ringPath).join("") }, gWorld);
+      p.appendChild(document.createElementNS("http://www.w3.org/2000/svg", "title")).textContent = name;
+    }
+  })();
+
+  function nodeXY(id) {
+    if (id.startsWith("EXT:")) return centres[id.slice(4)];
+    if (id.startsWith("C:")) { const c = cities.get(id.slice(2)); return [c.x, c.y]; }
+    return entPos.get(id.slice(2));
+  }
+  function nodeName(id) {
+    if (id.startsWith("EXT:")) { const c = id.slice(4); return `External counterparties, ${countryName(c)}`; }
+    if (id.startsWith("C:")) { const c = cities.get(id.slice(2)); return `${c.city} (${c.country}) · ${c.ents.length} entit${c.ents.length > 1 ? "ies" : "y"}`; }
+    const e = byId.get(id.slice(2)); return `${e.id} ${e.mnemonic} ${e.name}`;
+  }
+  const countryName = iso => (D.entities.find(e => e.country === iso) || {}).countryName || iso;
+
+  let selected = null, shown = [];
+  function draw() {
+    const list = edges(), top = +$("top").value;
+    current = list;
+    shown = top ? list.slice(-top) : list;
+    gEdges.innerHTML = ""; gNodes.innerHTML = "";
+    const vmax = Math.max(1, ...shown.map(e => e.v));
+    for (const e of shown) {
+      const a = nodeXY(e.h), b = nodeXY(e.c);
+      if (!a || !b) continue;
+      const dx = b[0] - a[0], dy = b[1] - a[1], len = Math.hypot(dx, dy) || 1, bend = 0.22;
+      const mx = (a[0] + b[0]) / 2 + dy * bend, my = (a[1] + b[1]) / 2 - dx * bend;  // arc to the left of travel
+      const t = Math.sqrt(e.v / vmax);
+      const p = el("path", { class: "edge" + (e.main === "EXT" ? " ext" : ""), d: `M${a[0]},${a[1]} Q${mx},${my} ${b[0]},${b[1]}`,
+        stroke: RF_COL[e.main], "stroke-width": (0.5 + 4.5 * t).toFixed(2), opacity: (0.22 + 0.55 * t).toFixed(2) }, gEdges);
+      p.__e = e;
+      p.addEventListener("mousemove", ev => tip(edgeTip(e), ev));
+      p.addEventListener("mouseleave", () => tip(null));
+    }
+    // nodes: largest first so small ones stay clickable on top
+    const mode = $("nodes").value, nodes = [];
+    if (mode === "city") for (const c of cities.values()) nodes.push({ id: "C:" + c.key, x: c.x, y: c.y, r: 2.2 + 26 * Math.sqrt(c.assets / maxCity),
+      fill: rfFill(c.ents), label: c.city, big: c.assets / maxCity > 0.02 });
+    else for (const e of placed) { const [x, y] = entPos.get(e.id); nodes.push({ id: "E:" + e.id, x, y, r: 1.2 + 14 * Math.sqrt((e.assets || 0) / maxEnt),
+      fill: e.rfb ? "var(--rfb)" : "var(--nrfb)", label: e.mnemonic, big: (e.assets || 0) / maxEnt > 0.08 }); }
+    const extUsed = new Set(list.filter(e => e.c.startsWith("EXT:")).map(e => e.c));
+    nodes.sort((a, b) => b.r - a.r);
+    for (const n of nodes) {
+      const g = el("g", { class: "node", tabindex: 0, "data-id": n.id }, gNodes);
+      el("circle", { cx: n.x, cy: n.y, r: n.r, fill: n.fill, "fill-opacity": 0.85, "data-r": n.r }, g);
+      const t = el("text", { x: n.x + n.r + 1.5, y: n.y + 2.2, "data-x": n.x, "data-y": n.y, "data-r": n.r, "data-big": n.big ? 1 : 0 }, g);
+      t.textContent = n.label;
+      bindNode(g, n.id);
+    }
+    for (const id of extUsed) {
+      const [x, y] = centres[id.slice(4)];
+      const g = el("g", { class: "node", tabindex: 0, "data-id": id }, gNodes);
+      el("path", { class: "xp", "data-x": x, "data-y": y }, g);
+      bindNode(g, id);
+    }
+    rescale(); focus(selected); panel();
+  }
+  // markers and labels keep their size on screen while the map zooms, so crowded cities separate
+  const baseW = +svg.getAttribute("viewBox").split(" ")[2];
+  let zoomed = 0;
+  function rescale() {
+    const k = +svg.getAttribute("viewBox").split(" ")[2] / baseW;
+    zoomed = k;
+    gNodes.querySelectorAll("circle").forEach(c => c.setAttribute("r", +c.dataset.r * k));
+    gNodes.querySelectorAll("text").forEach(t => {
+      t.setAttribute("x", +t.dataset.x + (+t.dataset.r + 1.5) * k); t.setAttribute("y", +t.dataset.y + 2.2 * k);
+      t.style.fontSize = (7 * k) + "px"; t.style.strokeWidth = (2 * k) + "px";
+      // when zoomed in, label every location; zoomed out, only the large ones
+      t.style.display = k < 0.6 || t.dataset.big === "1" ? "" : "none";
+    });
+    gNodes.querySelectorAll(".xp").forEach(p => {
+      const x = +p.dataset.x, y = +p.dataset.y, d = 3.2 * k;
+      p.setAttribute("d", `M${x},${y - d}L${x + d},${y}L${x},${y + d}L${x - d},${y}Z`);
+    });
+  }
+  new MutationObserver(() => { if (+svg.getAttribute("viewBox").split(" ")[2] / baseW !== zoomed) rescale(); })
+    .observe(svg, { attributes: true, attributeFilter: ["viewBox"] });
+  function rfFill(ents) {
+    let r = 0, o = 0;
+    for (const e of ents) e.rfb ? r += e.assets || 0 : o += e.assets || 0;
+    return r > o ? "var(--rfb)" : "var(--nrfb)";
+  }
+  function bindNode(g, id) {
+    g.addEventListener("mousemove", ev => { tip(nodeTip(id), ev); if (!selected) focus(id); });
+    g.addEventListener("mouseleave", () => { tip(null); if (!selected) focus(null); });
+    g.addEventListener("click", ev => { ev.stopPropagation(); if (!svg.dataset.dragged) select(selected === id ? null : id); });
+    g.addEventListener("keydown", ev => { if (ev.key === "Enter") select(selected === id ? null : id); });
+  }
+  svg.addEventListener("click", () => { if (!svg.dataset.dragged && selected) select(null); });
+
+  function nodeTip(id) {
+    if (id.startsWith("E:")) return entityTip(byId.get(id.slice(2)));
+    const held = current.filter(e => e.h === id).reduce((s, e) => s + e.v, 0);
+    const owed = current.filter(e => e.c === id).reduce((s, e) => s + e.v, 0);
+    if (id.startsWith("EXT:")) return `<b>${flag(id.slice(4))} ${esc(nodeName(id))}</b><table>
+      <tr><td class="k">Owed to the group</td><td class="num">${gbp(owed)}</td></tr></table>`;
+    const c = cities.get(id.slice(2));
+    const rows = c.ents.slice(0, 6).map(e => `<tr><td class="mono">${esc(e.id)}</td><td class="mono">${esc(e.mnemonic)}</td><td class="num">${gbp(e.assets)}</td></tr>`).join("");
+    return `<b>${flag(c.country)} ${esc(c.city)}</b><table>
+      <tr><td class="k">Entities</td><td colspan="2">${c.ents.length}</td></tr>
+      <tr><td class="k">Balance sheets</td><td colspan="2" class="num">${gbp(c.assets)}</td></tr>
+      <tr><td class="k">Held (creditor)</td><td colspan="2" class="num">${gbp(held)}</td></tr>
+      <tr><td class="k">Owed (counterparty)</td><td colspan="2" class="num">${gbp(owed)}</td></tr>
+      ${rows}${c.ents.length > 6 ? `<tr><td colspan="3" class="k">and ${c.ents.length - 6} more</td></tr>` : ""}</table>`;
+  }
+  function tenorLine(tens) { return TENORS.filter(t => tens[t]).map(t => `${esc(t)} ${gbp(tens[t])}`).join(" · "); }
+  function edgeTip(e) {
+    const ps = Object.entries(e.prods).sort((a, b) => b[1] - a[1]).slice(0, 5)
+      .map(([p, v]) => `<tr><td class="mono">${esc(p)}</td><td>${esc(prodName[p] || "")}</td><td class="num">${gbp(v)}</td></tr>`).join("");
+    const types = Object.entries(e.cls).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${RF_NAME[k]} ${gbp(v)}`).join("<br>");
+    return `<b>${esc(nodeName(e.h))}</b><br><span class="k">exposure to</span><br><b>${esc(nodeName(e.c))}</b>
+      <table><tr><td class="k">Amount</td><td colspan="2" class="num">${gbp(e.v)} · ${e.n.toLocaleString()} exposure${e.n > 1 ? "s" : ""} · ${e.pairs.size} entity pair${e.pairs.size > 1 ? "s" : ""}</td></tr>
+      <tr><td class="k">Type</td><td colspan="2">${types}</td></tr>${ps}
+      <tr><td class="k">Tenor</td><td colspan="2">${tenorLine(e.tens)}</td></tr></table>`;
+  }
+
+  function focus(id) {
+    svg.classList.toggle("dim", !!id);
+    gEdges.querySelectorAll(".edge").forEach(p => p.classList.toggle("on", !!id && (p.__e.h === id || p.__e.c === id)));
+    const linked = new Set([id]);
+    if (id) for (const e of shown) { if (e.h === id) linked.add(e.c); if (e.c === id) linked.add(e.h); }
+    gNodes.querySelectorAll(".node").forEach(n => { n.classList.toggle("on", !!id && linked.has(n.dataset.id)); n.classList.toggle("sel", n.dataset.id === id); });
+  }
+  function select(id) { selected = id; focus(id); panel(); }
+
+  // ---- side panel ---------------------------------------------------------------------
+  function riskTable(list) {
+    const by = { HARD: 0, SOFT: 0 };
+    for (const e of list) for (const [p, v] of Object.entries(e.prods)) by[riskOf[p] || "HARD"] += v;
+    const tot = by.HARD + by.SOFT || 1;
+    return `<table class="data"><thead><tr><th>Risk type</th><th class="num">£</th><th class="num">Share</th></tr></thead><tbody>
+      <tr><td>Hard (credit risk)</td><td class="num">${gbp(by.HARD)}</td><td class="num">${(100 * by.HARD / tot).toFixed(1)}%</td></tr>
+      <tr><td>Soft (settlement)</td><td class="num">${gbp(by.SOFT)}</td><td class="num">${(100 * by.SOFT / tot).toFixed(1)}%</td></tr></tbody></table>`;
+  }
+  function byTenor(list) {
+    const by = {};
+    for (const e of list) for (const [t, v] of Object.entries(e.tens)) by[t] = (by[t] || 0) + v;
+    const tot = Object.values(by).reduce((a, b) => a + b, 0) || 1;
+    return `<table class="data"><thead><tr><th>Tenor to maturity</th><th class="num">£</th><th class="num">Share</th></tr></thead><tbody>
+      ${TENORS.filter(t => by[t]).map(t => `<tr><td>${esc(t)}</td><td class="num">${gbp(by[t])}</td><td class="num">${(100 * by[t] / tot).toFixed(1)}%</td></tr>`).join("")}</tbody></table>`;
+  }
+  function corridors(list, n) {
+    return `<table class="data"><thead><tr><th>From</th><th>To</th><th class="num">£</th></tr></thead><tbody>
+      ${list.slice(-n).reverse().map(e => `<tr title="${esc(nodeName(e.h))} → ${esc(nodeName(e.c))}"><td>${place(e.h)}</td><td>${place(e.c)}</td><td class="num">${gbp(e.v)}</td></tr>`).join("")
+        || "<tr><td colspan='3' class='muted'>none in view</td></tr>"}</tbody></table>`;
+  }
+  function place(id) {
+    if (id.startsWith("EXT:")) return `${flag(id.slice(4))} External ${esc(id.slice(4))}`;
+    if (id.startsWith("C:")) { const c = cities.get(id.slice(2)); return `${flag(c.country)} ${esc(c.city)}`; }
+    const e = byId.get(id.slice(2)); return `${flag(e.country)} <span class="mono">${esc(e.mnemonic)}</span>`;
+  }
+  function panel() {
+    const P = $("panel"), list = current, tot = list.reduce((s, e) => s + e.v, 0);
+    if (selected) {
+      const out = list.filter(e => e.h === selected), inn = list.filter(e => e.c === selected);
+      const sum = a => a.reduce((s, e) => s + e.v, 0);
+      let head = `<h2>${esc(nodeName(selected))}</h2>`, ents = "";
+      if (selected.startsWith("C:")) {
+        const c = cities.get(selected.slice(2));
+        head = `<h2>${flag(c.country)} ${esc(c.city)}, ${esc(c.ents[0].countryName || c.country)}</h2>
+          <div class="stat"><span>Legal entities here</span><span>${c.ents.length}</span></div>
+          <div class="stat"><span>Balance sheets (solo, not consolidated)</span><span>${gbp(c.assets)}</span></div>`;
+        ents = `<h2>Entities</h2><table class="data sne"><thead><tr><th>ID</th><th>Mnemonic</th><th>Level</th><th class="num">Balance sheet</th></tr></thead><tbody>
+          ${c.ents.map(e => `<tr title="${esc(e.name)}"><td class="mono">${esc(e.id)}</td><td class="mono">${esc(e.mnemonic)}</td><td>L${e.level}</td><td class="num">${gbp(e.assets)}</td></tr>`).join("")}</tbody></table>`;
+      } else if (selected.startsWith("E:")) {
+        const e = byId.get(selected.slice(2));
+        head = `<h2>${flag(e.country)} <span class="mono">${esc(e.id)} · ${esc(e.mnemonic)}</span> ${esc(e.name)}</h2>
+          <p class="muted">${esc(e.city || "")} · level ${e.level} · ${e.rfb ? "ring-fenced sub-group" : "outside the ring fence"} · balance sheet ${gbp(e.assets)}</p>`;
+      }
+      P.innerHTML = `${head}
+        <div class="stat"><span>Held here (creditor)</span><span>${gbp(sum(out))}</span></div>
+        <div class="stat"><span>Owed from here (counterparty)</span><span>${gbp(sum(inn))}</span></div>
+        <h2>Held, by tenor</h2>${byTenor(out)}
+        <h2>Largest outgoing</h2>${corridors(out.sort((a, b) => a.v - b.v), 8)}
+        <h2>Largest incoming</h2>${corridors(inn.sort((a, b) => a.v - b.v), 8)}
+        ${ents}<p><button id="clear">Clear selection</button></p>`;
+      $("clear").onclick = () => select(null);
+      return;
+    }
+    const by = {};
+    for (const e of list) for (const [k, v] of Object.entries(e.cls)) by[k] = (by[k] || 0) + v;
+    const xb = list.filter(e => { const a = nodeCountry(e.h), b = nodeCountry(e.c); return a && b && a !== b; }).reduce((s, e) => s + e.v, 0);
+    P.innerHTML = `<h2>In view</h2>
+      <div class="stat"><span>Links between locations</span><span>${list.length.toLocaleString()}</span></div>
+      <div class="stat"><span>Amount on the map</span><span>${gbp(tot)}</span></div>
+      <div class="stat"><span>Cross-border share</span><span>${tot ? (100 * xb / tot).toFixed(1) + "%" : "–"}</span></div>
+      <div class="stat"><span>Within one ${$("nodes").value === "city" ? "city" : "entity"} (not drawn)</span><span>${gbp(local.v)}</span></div>
+      ${noCountry ? `<div class="stat"><span>External, no country recorded</span><span>${gbp(noCountry)}</span></div>` : ""}
+      ${unplaced ? `<div class="stat"><span>Entities with no location</span><span>${unplaced}</span></div>` : ""}
+      <h2>By type</h2>
+      <table class="data"><tbody>${Object.entries(by).map(([k, v]) => `<tr><td>${RF_NAME[k]}</td><td class="num">${gbp(v)}</td></tr>`).join("")}</tbody></table>
+      <h2>Hard and soft</h2>${riskTable(list)}
+      <h2>By tenor (residual maturity)</h2>${byTenor(list)}
+      <h2>Largest corridors</h2>${corridors(list, 10)}
+      <h2>Reading this map</h2>
+      <p>Each bubble is a location where the group has legal entities (or, with "Each legal entity", one entity, fanned out
+      round its city); its area is the balance sheet. Each arc runs from the holder (creditor) to the counterparty and bends
+      to the left of travel, so the two directions between a pair of cities are separate arcs. Width is the amount; colour is the
+      larger ring-fence type on that link. External counterparties sit at their country's main financial centre (◆).</p>
+      <p>This is the exposure network laid on geography. Exposures inside one city cannot be drawn and are counted above;
+      the bundled network and matrix show them.</p>`;
+  }
+  function nodeCountry(id) {
+    if (id.startsWith("EXT:")) return id.slice(4);
+    if (id.startsWith("C:")) return cities.get(id.slice(2)).country;
+    return byId.get(id.slice(2)).country;
+  }
+
+  for (const id of ["nodes", "scope", "risk", "product", "tenor", "rf", "top"]) $(id).addEventListener("change", () => { selected = null; draw(); });
+  $("reset").onclick = () => { pz.reset(); select(null); };
+  draw();
+})();
+</script>
+</body>
+</html>

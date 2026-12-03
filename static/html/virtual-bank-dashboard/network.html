@@ -1,0 +1,484 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Exposure network</title>
+<link rel="icon" href="icon.svg">
+<link rel="stylesheet" href="theme.css">
+<link rel="stylesheet" href="common.css">
+<style>
+  body { display: flex; flex-direction: column; height: 100vh; }
+  main { flex: 1; display: flex; min-height: 0; }
+  #stage { flex: 1; position: relative; min-width: 0; background: var(--page); }
+  #net, #mx { position: absolute; inset: 0; width: 100%; height: 100%; }
+  #net { cursor: grab; }
+  #net:active { cursor: grabbing; }
+  #panel { width: 380px; border-left: 1px solid var(--grid); background: var(--surface); overflow: auto;
+    padding: 14px 16px; font-size: 13px; }
+  #panel h2 { font-size: 13px; margin: 14px 0 6px; color: var(--ink-2); font-weight: 600; }
+  #panel h2:first-child { margin-top: 0; }
+  #panel p { color: var(--ink-2); margin: 6px 0; }
+  table.sne th, table.sne td { padding: 4px 5px; }
+  table.sne thead tr:first-child th { border-bottom: 0; padding-bottom: 0; color: var(--ink-2); }
+  table.sne thead tr:last-child th { top: 22px; }
+  .edge { fill: none; stroke-linecap: round; }
+  .edge.WITHIN_RFB { stroke: var(--rfb); }
+  .edge.CROSSING_RFB { stroke: var(--cross); }
+  .edge.OUTSIDE_RFB { stroke: var(--nrfb); }
+  .edge.EXT { stroke: var(--ext); stroke-dasharray: 4 3; }
+  #edges { opacity: 1; }
+  .dim .edge { stroke-opacity: .04 !important; }
+  .dim .edge.on { stroke-opacity: .95 !important; }
+  .node circle { stroke: var(--page); stroke-width: 1; }
+  .node.rfb circle { fill: var(--rfb); }
+  .node.nrfb circle { fill: var(--nrfb); }
+  .node.seg circle { fill: var(--ext); }
+  .node text { font-size: 8.5px; fill: var(--ink-2); dominant-baseline: middle; cursor: pointer; }
+  .node:hover text, .node.sel text { fill: var(--ink); font-weight: 700; }
+  .dim .node text { fill: var(--muted); }
+  .dim .node.on text { fill: var(--ink); font-weight: 600; }
+  .branch path { fill: none; stroke: var(--axis); stroke-width: 3; }
+  .branch text { font-size: 10px; fill: var(--muted); }
+  .hidden { display: none; }
+  @media (max-width: 900px) { main { flex-direction: column; } #panel { width: auto; height: 40%; border-left: 0; border-top: 1px solid var(--grid); } }
+</style>
+</head>
+<body>
+<div class="controls">
+  <label class="ctl">View
+    <select id="view"><option value="net">Bundled network</option><option value="mx">Matrix (holder × counterparty)</option></select></label>
+  <label class="ctl">Counterparties
+    <select id="scope"><option value="ig">Intragroup</option><option value="ext">External (by segment)</option><option value="all">Intragroup and external</option></select></label>
+  <label class="ctl">Risk type
+    <select id="risk"><option value="">Hard and soft</option><option value="HARD">Hard (credit risk)</option><option value="SOFT">Soft (settlement)</option></select></label>
+  <label class="ctl">Product <select id="product"></select></label>
+  <label class="ctl">Tenor (to maturity) <select id="tenor"></select></label>
+  <label class="ctl">Ring fence
+    <select id="rf"><option value="">All intragroup</option><option value="WITHIN_RFB">Within the ring-fenced sub-group</option>
+      <option value="CROSSING_RFB">Crossing the ring fence</option><option value="OUTSIDE_RFB">Both outside the ring fence</option></select></label>
+  <label class="ctl" id="topwrap">Edges shown
+    <select id="top"><option value="200">Largest 200</option><option value="500">Largest 500</option>
+      <option value="1000">Largest 1,000</option><option value="0" selected>All</option></select></label>
+  <button id="reset" title="Reset zoom and selection">Reset view</button>
+  <div class="legend" id="legend" style="margin-left:auto">
+    <span><span class="ln" style="border-color:var(--rfb)"></span>Within RFB</span>
+    <span><span class="ln" style="border-color:var(--cross)"></span>Crossing the ring fence</span>
+    <span><span class="ln" style="border-color:var(--nrfb)"></span>Outside RFB</span>
+    <span><span class="ln" style="border-color:var(--ext);border-top-style:dashed"></span>External</span>
+  </div>
+</div>
+<main>
+  <div id="stage">
+    <svg id="net" role="img" aria-label="Hierarchical edge bundling of exposures between legal entities"></svg>
+    <canvas id="mx" class="hidden" aria-label="Exposure matrix, holder by counterparty"></canvas>
+  </div>
+  <aside id="panel"></aside>
+</main>
+<script src="data.js"></script>
+<script src="common.js"></script>
+<script>
+(function () {
+  const { D, byId, kids, flag, gbp, esc, params, dfs, ancestors, entityTip, tip, topbar, panZoom, el } = VBU;
+  topbar("Exposure network");
+  const SEGS = ["bank", "central_bank", "fmi", "sovereign", "corporate", "nbfi", "business", "personal", "unspecified"];
+  const RF_NAME = { WITHIN_RFB: "Within the ring-fenced sub-group", CROSSING_RFB: "Crossing the ring fence",
+                    OUTSIDE_RFB: "Both outside the ring fence", EXT: "External counterparties" };
+  const order = dfs();
+  const maxLevel = Math.max(...D.entities.map(e => e.level));
+  const $ = id => document.getElementById(id);
+
+  // product dropdown: all, families, then products grouped by family
+  const prodSel = $("product");
+  prodSel.add(new Option("All products", ""));
+  const fams = {};
+  for (const p of D.products) (fams[p.family] = fams[p.family] || []).push(p);
+  const fg = document.createElement("optgroup"); fg.label = "Product families";
+  for (const f of Object.keys(fams).sort()) fg.appendChild(new Option(`All ${f}`, "F:" + f));
+  prodSel.appendChild(fg);
+  for (const f of Object.keys(fams).sort()) {
+    const g = document.createElement("optgroup"); g.label = f;
+    for (const p of fams[f]) g.appendChild(new Option(`${p.code} – ${p.name}${p.risk === "SOFT" ? " (soft)" : ""}`, "P:" + p.code));
+    prodSel.appendChild(g);
+  }
+  // tenor dropdown: residual maturity buckets, short to long
+  const TENORS = D.tenors || [];
+  const OPEN = TENORS[TENORS.length - 1];
+  const tenSel = $("tenor");
+  tenSel.add(new Option("All tenors", ""));
+  const tg = document.createElement("optgroup"); tg.label = "Groups";
+  tg.appendChild(new Option("Up to 1 year", "G:short"));
+  tg.appendChild(new Option("Over 1 year", "G:long"));
+  tg.appendChild(new Option("Fixed maturity (not open-ended)", "G:fixed"));
+  tenSel.appendChild(tg);
+  const tb = document.createElement("optgroup"); tb.label = "Buckets";
+  for (const t of TENORS) tb.appendChild(new Option(t, "T:" + t));
+  tenSel.appendChild(tb);
+  const SHORT = new Set(TENORS.slice(0, TENORS.indexOf("6-12M") + 1));
+  function keepTenor(t, sel) {
+    if (!sel) return true;
+    if (sel === "G:short") return SHORT.has(t);
+    if (sel === "G:long") return t !== OPEN && !SHORT.has(t);
+    if (sel === "G:fixed") return t !== OPEN;
+    return t === sel.slice(2);
+  }
+  const famOf = Object.fromEntries(D.products.map(p => [p.code, p.family]));
+  const prodName = Object.fromEntries(D.products.map(p => [p.code, p.name]));
+  const riskOf = Object.fromEntries(D.products.map(p => [p.code, p.risk]));
+
+  // URL options from the menu
+  const q = params();
+  for (const k of ["view", "scope", "risk", "product", "tenor", "rf", "top"]) if (q.has(k)) $(k).value = q.get(k);
+
+  // ---- filter and aggregate -------------------------------------------------
+  function edges() {
+    const scope = $("scope").value, prod = $("product").value, rf = $("rf").value, ten = $("tenor").value;
+    const risk = $("risk").value;
+    const keep = p => (!risk || riskOf[p] === risk) && (!prod || (prod[0] === "F" ? famOf[p] === prod.slice(2) : p === prod.slice(2)));
+    const agg = new Map();
+    const add = (h, c, cls, p, n, v, t) => {
+      const k = h + "|" + c;
+      let e = agg.get(k);
+      if (!e) agg.set(k, e = { h, c, cls, n: 0, v: 0, prods: {}, tens: {} });
+      e.n += n; e.v += v; e.prods[p] = (e.prods[p] || 0) + v; e.tens[t] = (e.tens[t] || 0) + v;
+    };
+    if (scope !== "ext")
+      for (const [h, c, p, r, n, v, t] of D.intragroup)
+        if (keep(p) && keepTenor(t, ten) && (!rf || r === rf) && byId.has(h) && byId.has(c) && v > 0) add(h, c, r, p, n, v, t);
+    if (scope !== "ig")
+      for (const [h, s, p, n, v, t] of D.external)
+        if (keep(p) && keepTenor(t, ten) && byId.has(h) && v > 0) add(h, "SEG:" + s, "EXT", p, n, v, t);
+    return [...agg.values()].sort((a, b) => a.v - b.v);
+  }
+
+  // ---- circular layout: entities in hierarchy order, gaps between level-1 branches ----
+  const R = 380;
+  let leaf = new Map(), inner = new Map(), segs = [];
+  function branchOf(e) { return e.level <= 1 ? e.id : e.l1; }
+  function layout(withExt) {
+    segs = withExt ? SEGS.filter(s => D.external.some(x => x[1] === s)) : [];
+    const slots = [];
+    let prev = null;
+    for (const e of order) {
+      const b = branchOf(e);
+      if (prev !== null && b !== prev) slots.push(null, null);
+      slots.push(e.id); prev = b;
+    }
+    if (segs.length) { slots.push(null, null, null); segs.forEach(s => slots.push("SEG:" + s)); }
+    slots.push(null, null);
+    const N = slots.length;
+    leaf = new Map(); inner = new Map();
+    slots.forEach((id, i) => { if (id) leaf.set(id, { a: (i / N) * 2 * Math.PI }); });
+    for (const [id, p] of leaf) { p.x = R * Math.sin(p.a); p.y = -R * Math.cos(p.a); }
+    // inner control points: mean angle of the subtree, radius by level
+    const sub = id => { const out = [id]; (kids.get(id) || []).forEach(k => out.push(...sub(k.id))); return out; };
+    for (const e of D.entities) {
+      const s = sub(e.id).map(i => leaf.get(i).a);
+      const a = s.reduce((x, y) => x + y, 0) / s.length;
+      const r = e.level === 0 && !e.parent ? 0 : R * 0.85 * e.level / (maxLevel + 1);
+      inner.set(e.id, { x: r * Math.sin(a), y: -r * Math.cos(a) });
+    }
+    if (segs.length) {
+      const a = segs.map(s => leaf.get("SEG:" + s).a).reduce((x, y) => x + y, 0) / segs.length;
+      inner.set("EXT", { x: R * .45 * Math.sin(a), y: -R * .45 * Math.cos(a) });
+    }
+  }
+
+  function chain(h, c) {
+    const A = ancestors(h);
+    if (c.startsWith("SEG:")) return [...A, "EXT", c];
+    const B = ancestors(c), Bs = new Set(B);
+    const i = A.findIndex(x => Bs.has(x)), j = B.indexOf(A[i]);
+    return [...A.slice(0, i + 1), ...B.slice(0, j).reverse()];
+  }
+  function pathD(h, c) {
+    const ids = chain(h, c);
+    const pts = ids.map((id, k) => (k === 0 || k === ids.length - 1) ? leaf.get(id) : inner.get(id));
+    const n = pts.length - 1, p0 = pts[0], pn = pts[n], beta = 0.85;
+    const P = pts.map((p, i) => [beta * p.x + (1 - beta) * (p0.x + (pn.x - p0.x) * i / n),
+                                 beta * p.y + (1 - beta) * (p0.y + (pn.y - p0.y) * i / n)]);
+    if (P.length === 2) return `M${P[0]}L${P[1]}`;
+    // uniform cubic B-spline (as d3.curveBasis)
+    let s = `M${P[0][0]},${P[0][1]}`, [x0, y0] = P[0], [x1, y1] = P[1];
+    s += `L${(5 * x0 + x1) / 6},${(5 * y0 + y1) / 6}`;
+    const bp = (x, y) => { s += `C${(2 * x0 + x1) / 3},${(2 * y0 + y1) / 3} ${(x0 + 2 * x1) / 3},${(y0 + 2 * y1) / 3} ${(x0 + 4 * x1 + x) / 6},${(y0 + 4 * y1 + y) / 6}`; };
+    for (let k = 2; k < P.length; k++) { const [x, y] = P[k]; bp(x, y); x0 = x1; y0 = y1; x1 = x; y1 = y; }
+    bp(x1, y1); s += `L${x1},${y1}`;
+    return s;
+  }
+
+  function party(id) {     // ID and mnemonic cells; an external segment has neither
+    if (id.startsWith("SEG:")) return `<td colspan="2" class="muted">External ${esc(id.slice(4))}</td>`;
+    const e = byId.get(id);
+    return `<td class="mono">${esc(id)}</td><td class="mono">${esc(e ? e.mnemonic : "")}</td>`;
+  }
+  function label(id) {
+    if (id.startsWith("SEG:")) return "External: " + id.slice(4);
+    const e = byId.get(id); return `${e.id} ${e.mnemonic} ${e.name}`;
+  }
+  function edgeTip(e) {
+    const ps = Object.entries(e.prods).sort((a, b) => b[1] - a[1]).slice(0, 6)
+      .map(([p, v]) => `<tr><td class="mono">${esc(p)}</td><td>${esc(prodName[p] || "")}</td><td class="num">${gbp(v)}</td></tr>`).join("");
+    return `<b>${esc(label(e.h))}</b><br><span class="k">exposure to</span><br><b>${esc(label(e.c))}</b>
+      <table><tr><td class="k">Type</td><td colspan="2">${RF_NAME[e.cls]}</td></tr>
+      <tr><td class="k">Amount</td><td colspan="2" class="num">${gbp(e.v)} · ${e.n.toLocaleString()} exposure${e.n > 1 ? "s" : ""}</td></tr>
+      ${ps}
+      <tr><td class="k">Tenor</td><td colspan="2">${tenorLine(e.tens)}</td></tr></table>`;
+  }
+  function tenorLine(tens) {
+    return TENORS.filter(t => tens[t]).map(t => `${esc(t)} ${gbp(tens[t])}`).join(" · ");
+  }
+  function riskTable(list) {
+    const by = { HARD: 0, SOFT: 0 };
+    for (const e of list) for (const [p, v] of Object.entries(e.prods)) by[riskOf[p] || "HARD"] += v;
+    const tot = by.HARD + by.SOFT || 1;
+    return `<table class="data"><thead><tr><th>Risk type</th><th class="num">£</th><th class="num">Share</th></tr></thead><tbody>
+      <tr><td>Hard (credit risk)</td><td class="num">${gbp(by.HARD)}</td><td class="num">${(100 * by.HARD / tot).toFixed(1)}%</td></tr>
+      <tr><td>Soft (settlement)</td><td class="num">${gbp(by.SOFT)}</td><td class="num">${(100 * by.SOFT / tot).toFixed(1)}%</td></tr></tbody></table>`;
+  }
+  function tenorTable(list) {
+    const by = {};
+    for (const e of list) for (const [t, v] of Object.entries(e.tens)) by[t] = (by[t] || 0) + v;
+    const tot = Object.values(by).reduce((a, b) => a + b, 0) || 1;
+    return `<table class="data"><thead><tr><th>Tenor to maturity</th><th class="num">£</th><th class="num">Share</th></tr></thead><tbody>
+      ${TENORS.filter(t => by[t]).map(t => `<tr><td>${esc(t)}</td><td class="num">${gbp(by[t])}</td>
+        <td class="num">${(100 * by[t] / tot).toFixed(1)}%</td></tr>`).join("")}</tbody></table>`;
+  }
+
+  // ---- network view ---------------------------------------------------------
+  const svg = $("net");
+  const pz = panZoom(svg, [-R - 190, -R - 150, 2 * R + 380, 2 * R + 300]);
+  const root = el("g", {}, svg);
+  let current = [], selected = null;
+
+  function drawNet() {
+    const scope = $("scope").value;
+    layout(scope !== "ig");
+    let list = edges();
+    const top = +$("top").value;
+    if (top && list.length > top) list = list.slice(list.length - top);
+    current = list;
+    root.innerHTML = "";
+    root.classList.remove("dim");
+    // level-1 branch arcs
+    const gb = el("g", { class: "branch" }, root);
+    const branches = new Map();
+    for (const e of order) { const b = branchOf(e); if (!branches.has(b)) branches.set(b, []); branches.get(b).push(leaf.get(e.id).a); }
+    if (segs.length) branches.set("EXT", segs.map(s => leaf.get("SEG:" + s).a));
+    const RA = R + 78, labels = [];
+    for (const [b, as] of branches) {
+      const a0 = Math.min(...as) - .006, a1 = Math.max(...as) + .006, am = (a0 + a1) / 2;
+      const P = a => `${RA * Math.sin(a)},${-RA * Math.cos(a)}`;
+      el("path", { d: `M${P(a0)}A${RA},${RA} 0 ${a1 - a0 > Math.PI ? 1 : 0} 1 ${P(a1)}` }, gb);
+      const e = byId.get(b);
+      const nm = b === "EXT" ? "External counterparties" : `${flag(e.country)} ${e.id} ${e.name.length > 26 ? e.name.slice(0, 25) + "…" : e.name}`;
+      labels.push({ nm, am, ax: RA * Math.sin(am), ay: -RA * Math.cos(am), right: Math.sin(am) >= 0, y: -(RA + 12) * Math.cos(am) });
+    }
+    // labels sit left or right of the circle, pushed apart vertically so small branches do not collide
+    for (const side of [true, false]) {
+      const L = labels.filter(l => l.right === side).sort((a, b) => a.y - b.y);
+      for (let i = 1; i < L.length; i++) if (L[i].y < L[i - 1].y + 14) L[i].y = L[i - 1].y + 14;
+      for (const l of L) {
+        const lx = (side ? 1 : -1) * Math.max(Math.abs(l.ax) + 12, Math.sqrt(Math.max(0, (RA + 12) ** 2 - l.y ** 2)) + 12);
+        el("path", { d: `M${l.ax},${l.ay}L${lx - (side ? 4 : -4)},${l.y}`, style: "stroke-width:.6;stroke:var(--axis)" }, gb);
+        const t = el("text", { x: lx, y: l.y, "text-anchor": side ? "start" : "end", "dominant-baseline": "middle" }, gb);
+        t.textContent = l.nm;
+      }
+    }
+    // edges
+    const vmax = Math.max(1, ...list.map(e => e.v));
+    const ge = el("g", { id: "edges" }, root);
+    for (const e of list) {
+      const p = el("path", { class: "edge " + e.cls, d: pathD(e.h, e.c),
+        "stroke-width": (0.4 + 3.2 * Math.sqrt(e.v / vmax)).toFixed(2), "stroke-opacity": (0.18 + 0.5 * Math.sqrt(e.v / vmax)).toFixed(2) }, ge);
+      p.__e = e;
+    }
+    ge.addEventListener("mousemove", ev => { const e = ev.target.__e; if (e) tip(edgeTip(e), ev); });
+    ge.addEventListener("mouseleave", () => tip(null));
+    // nodes
+    const tot = new Map();
+    for (const e of list) { tot.set(e.h, (tot.get(e.h) || 0) + e.v); tot.set(e.c, (tot.get(e.c) || 0) + e.v); }
+    const tmax = Math.max(1, ...tot.values());
+    const gn = el("g", {}, root);
+    for (const [id, p] of leaf) {
+      const isSeg = id.startsWith("SEG:"), e = byId.get(id);
+      const g = el("g", { class: "node " + (isSeg ? "seg" : e.rfb ? "rfb" : "nrfb") }, gn);
+      g.dataset.id = id;
+      el("circle", { cx: p.x, cy: p.y, r: (1.8 + 4 * Math.sqrt((tot.get(id) || 0) / tmax)).toFixed(2) }, g);
+      const deg = p.a * 180 / Math.PI - 90, flip = p.a > Math.PI;
+      const t = el("text", { transform: `rotate(${deg}) translate(${R + 9},0)${flip ? " rotate(180)" : ""}`,
+        "text-anchor": flip ? "end" : "start" }, g);
+      t.textContent = isSeg ? id.slice(4) : `${flag(e.country)} ${e.id}`;
+      g.addEventListener("mouseenter", ev => { if (!selected) focus(id); });
+      g.addEventListener("mousemove", ev => tip(isSeg ? `<b>External counterparties: ${esc(id.slice(4))}</b><br>${gbp(tot.get(id) || 0)} in view` :
+        entityTip(e, `<tr><td class="k">In this view</td><td class="num">${gbp(tot.get(id) || 0)}</td></tr>`), ev));
+      g.addEventListener("mouseleave", () => { tip(null); if (!selected) focus(null); });
+      g.addEventListener("click", () => { if (svg.dataset.dragged) return; select(selected === id ? null : id); });
+    }
+    if (selected && !leaf.has(selected)) selected = null;
+    focus(selected); panel();
+  }
+
+  function focus(id) {
+    root.classList.toggle("dim", !!id);
+    root.querySelectorAll(".edge").forEach(p => p.classList.toggle("on", !!id && (p.__e.h === id || p.__e.c === id)));
+    const linked = new Set([id]);
+    if (id) for (const e of current) { if (e.h === id) linked.add(e.c); if (e.c === id) linked.add(e.h); }
+    root.querySelectorAll(".node").forEach(n => { n.classList.toggle("on", !!id && linked.has(n.dataset.id)); n.classList.toggle("sel", n.dataset.id === id); });
+  }
+  function select(id) { selected = id; focus(id); panel(); }
+
+  // ---- side panel -----------------------------------------------------------
+  function panel() {
+    const P = $("panel"), list = current, tot = list.reduce((s, e) => s + e.v, 0);
+    const rows = (arr, f) => arr.map(f).join("");
+    if (selected) {
+      const out = list.filter(e => e.h === selected).sort((a, b) => b.v - a.v);
+      const inn = list.filter(e => e.c === selected).sort((a, b) => b.v - a.v);
+      const sum = a => a.reduce((s, e) => s + e.v, 0);
+      const e = byId.get(selected);
+      P.innerHTML = `<h2>${e ? `${flag(e.country)} <span class="mono">${esc(e.id)} · ${esc(e.mnemonic)}</span> ${esc(e.name)}` : esc(label(selected))}</h2>
+        ${e ? `<p class="muted">Level ${e.level} · ${esc((e.type || "").replace(/_/g, " "))} · ${e.rfb ? "ring-fenced sub-group" : "outside the ring fence"} · balance sheet ${gbp(e.assets)}</p>` : ""}
+        <div class="stat"><span>Held by this entity (it is the creditor)</span><span>${gbp(sum(out))}</span></div>
+        <div class="stat"><span>Owed by this entity (it is the counterparty)</span><span>${gbp(sum(inn))}</span></div>
+        <h2>Held, by tenor</h2>
+        ${tenorTable(out)}
+        <h2>Largest exposures held</h2>
+        <table class="data"><tbody>${rows(out.slice(0, 10), x => `<tr><td>${esc(label(x.c))}</td><td class="num">${gbp(x.v)}</td></tr>`) || "<tr><td class='muted'>none in view</td></tr>"}</tbody></table>
+        <h2>Largest exposures to this entity</h2>
+        <table class="data"><tbody>${rows(inn.slice(0, 10), x => `<tr><td>${esc(label(x.h))}</td><td class="num">${gbp(x.v)}</td></tr>`) || "<tr><td class='muted'>none in view</td></tr>"}</tbody></table>
+        <p><button id="clear">Clear selection</button></p>`;
+      $("clear").onclick = () => select(null);
+      return;
+    }
+    const by = {};
+    for (const e of list) { const b = by[e.cls] = by[e.cls] || { n: 0, v: 0, k: 0 }; b.n += e.n; b.v += e.v; b.k++; }
+    P.innerHTML = `<h2>In view</h2>
+      <div class="stat"><span>Entity pairs</span><span>${list.length.toLocaleString()}</span></div>
+      <div class="stat"><span>Exposures</span><span>${list.reduce((s, e) => s + e.n, 0).toLocaleString()}</span></div>
+      <div class="stat"><span>Amount</span><span>${gbp(tot)}</span></div>
+      <h2>By type</h2>
+      <table class="data"><thead><tr><th>Type</th><th class="num">Pairs</th><th class="num">£</th></tr></thead><tbody>
+      ${rows(Object.entries(by), ([k, b]) => `<tr><td>${RF_NAME[k]}</td><td class="num">${b.k}</td><td class="num">${gbp(b.v)}</td></tr>`)}</tbody></table>
+      <h2>Hard and soft</h2>
+      ${riskTable(list)}
+      <h2>By tenor (residual maturity)</h2>
+      ${tenorTable(list)}
+      <h2>Largest single name exposures</h2>
+      <table class="data sne"><thead>
+        <tr><th colspan="2">Holder</th><th colspan="2">Counterparty</th><th></th></tr>
+        <tr><th>ID</th><th>Mnemonic</th><th>ID</th><th>Mnemonic</th><th class="num">£</th></tr></thead><tbody>
+      ${rows(list.slice(-10).reverse(), x => `<tr title="${esc(label(x.h))} → ${esc(label(x.c))}">${party(x.h)}${party(x.c)}<td class="num">${gbp(x.v)}</td></tr>`)}</tbody></table>
+      <h2>Reading this view</h2>
+      <p>${D.entities.length} legal entities sit on the circle in hierarchy order, with a gap between level-1 branches (labelled outside). Each edge is
+      one holder → counterparty pair, summed over the products selected. Edges are bundled through the ownership hierarchy, so
+      flows between branches merge into trunks instead of crossing as a hairball. Width is the amount; colour is the ring-fence type.</p>
+      <p>Hover a label to isolate an entity; click it to keep it selected. The matrix view shows every pair at once as a grid, which
+      is the better read when thousands of pairs are in view.</p>`;
+  }
+
+  // ---- matrix view ----------------------------------------------------------
+  const cv = $("mx");
+  let mx = null;
+  function drawMatrix() {
+    const scope = $("scope").value, list = edges();
+    current = list;
+    const rowsIds = order.map(e => e.id);
+    const colIds = [...rowsIds];
+    if (scope !== "ig") SEGS.filter(s => D.external.some(x => x[1] === s)).forEach(s => colIds.push("SEG:" + s));
+    const ri = new Map(rowsIds.map((id, i) => [id, i])), ci = new Map(colIds.map((id, i) => [id, i]));
+    const box = $("stage").getBoundingClientRect(), dpr = devicePixelRatio || 1;
+    const ML = 190, MT = 150;
+    const cell = Math.max(2, Math.floor(Math.min((box.width - ML - 20) / colIds.length, (box.height - MT - 20) / rowsIds.length)));
+    cv.width = box.width * dpr; cv.height = box.height * dpr;
+    cv.style.width = box.width + "px"; cv.style.height = box.height + "px";
+    const g = cv.getContext("2d");
+    g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    g.fillStyle = VBU.css("--page"); g.fillRect(0, 0, box.width, box.height);
+    g.fillStyle = VBU.css("--surface"); g.fillRect(ML, MT, colIds.length * cell, rowsIds.length * cell);
+    const ramp = VBU.ramp();
+    const vs = list.map(e => e.v), lo = Math.log10(Math.max(1, Math.min(...vs))), hi = Math.log10(Math.max(10, ...vs));
+    const cells = new Map();
+    for (const e of list) {
+      const r = ri.get(e.h), c = ci.get(e.c);
+      if (r == null || c == null) continue;
+      const t = hi > lo ? (Math.log10(e.v) - lo) / (hi - lo) : 1;
+      g.fillStyle = ramp[Math.min(ramp.length - 1, Math.floor(t * ramp.length))];
+      g.fillRect(ML + c * cell, MT + r * cell, Math.max(1, cell - (cell > 3 ? 1 : 0)), Math.max(1, cell - (cell > 3 ? 1 : 0)));
+      cells.set(r + "," + c, e);
+    }
+    // ring-fenced sub-group block (it is one subtree, so contiguous in hierarchy order)
+    const rfbIdx = rowsIds.map((id, i) => byId.get(id).rfb ? i : -1).filter(i => i >= 0);
+    if (rfbIdx.length) {
+      const a = Math.min(...rfbIdx), b = Math.max(...rfbIdx) + 1;
+      g.strokeStyle = VBU.css("--accent"); g.lineWidth = 1.5; g.setLineDash([]);
+      g.strokeRect(ML + a * cell, MT + a * cell, (b - a) * cell, (b - a) * cell);
+      g.setLineDash([4, 3]); g.lineWidth = 1;
+      g.strokeRect(ML + a * cell, MT, (b - a) * cell, rowsIds.length * cell);
+      g.strokeRect(ML, MT + a * cell, colIds.length * cell, (b - a) * cell);
+      g.setLineDash([]);
+    }
+    // branch separators and labels
+    g.font = "10px system-ui, sans-serif"; g.textBaseline = "middle";
+    let prev = null;
+    const bounds = [];
+    rowsIds.forEach((id, i) => { const b = branchOf(byId.get(id)); if (b !== prev) { bounds.push([i, b]); prev = b; } });
+    if (colIds.length > rowsIds.length) bounds.push([rowsIds.length, "EXT"]);
+    g.strokeStyle = VBU.css("--axis"); g.lineWidth = 1;
+    bounds.forEach(([i, b], k) => {
+      const nm = b === "EXT" ? "External" : `${b} ${byId.get(b).name}`.slice(0, 30);
+      const next = k + 1 < bounds.length ? bounds[k + 1][0] : (b === "EXT" ? colIds.length : rowsIds.length);
+      g.beginPath(); g.moveTo(ML + i * cell, MT - 4); g.lineTo(ML + i * cell, MT + rowsIds.length * cell); g.stroke();
+      g.fillStyle = VBU.css("--muted");
+      if (b !== "EXT") {
+        g.beginPath(); g.moveTo(ML - 4, MT + i * cell); g.lineTo(ML + colIds.length * cell, MT + i * cell); g.stroke();
+        if ((next - i) * cell >= 9) { g.textAlign = "right"; g.fillText(nm, ML - 8, MT + (i + next) / 2 * cell); }
+      }
+      if ((next - i) * cell >= 9) {
+        g.save(); g.translate(ML + (i + next) / 2 * cell, MT - 8); g.rotate(-Math.PI / 3); g.textAlign = "left";
+        g.fillText(nm, 0, 0); g.restore();
+      }
+    });
+    g.fillStyle = VBU.css("--ink-2"); g.textAlign = "left"; g.font = "11px " + VBU.css("--font");
+    g.fillText("Holder (creditor) ↓   Counterparty →   Blue box: ring-fenced sub-group; dashed band: crossing", 12, 16);
+    // colour key
+    const kx = 12, ky = 34;
+    ramp.forEach((c, i) => { g.fillStyle = c; g.fillRect(kx + i * 12, ky, 12, 10); });
+    g.fillStyle = VBU.css("--muted"); g.font = "10px " + VBU.css("--font");
+    g.fillText(gbp(10 ** lo), kx, ky + 22); g.textAlign = "right"; g.fillText(gbp(10 ** hi) + " (log)", kx + ramp.length * 12 + 40, ky + 22);
+    mx = { ML, MT, cell, rowsIds, colIds, cells };
+    panel();
+  }
+  cv.addEventListener("mousemove", ev => {
+    if (!mx) return;
+    const r = cv.getBoundingClientRect();
+    const c = Math.floor((ev.clientX - r.left - mx.ML) / mx.cell), w = Math.floor((ev.clientY - r.top - mx.MT) / mx.cell);
+    const e = mx.cells.get(w + "," + c);
+    if (e) tip(edgeTip(e), ev);
+    else if (w >= 0 && w < mx.rowsIds.length && c >= 0 && c < mx.colIds.length)
+      tip(`<b>${esc(label(mx.rowsIds[w]))}</b><br><span class="k">to</span> ${esc(label(mx.colIds[c]))}<br><span class="k">no exposure in view</span>`, ev);
+    else tip(null);
+  });
+  cv.addEventListener("mouseleave", () => tip(null));
+  cv.addEventListener("click", ev => {
+    const r = cv.getBoundingClientRect();
+    const w = Math.floor((ev.clientY - r.top - mx.MT) / mx.cell);
+    if (w >= 0 && w < mx.rowsIds.length) { selected = mx.rowsIds[w]; panel(); }
+  });
+
+  function draw() {
+    const v = $("view").value;
+    $("net").classList.toggle("hidden", v !== "net");
+    $("mx").classList.toggle("hidden", v !== "mx");
+    $("topwrap").style.display = v === "net" ? "" : "none";
+    $("rf").disabled = $("scope").value === "ext";
+    if (v === "net") drawNet(); else drawMatrix();
+  }
+  for (const id of ["view", "scope", "risk", "product", "tenor", "rf", "top"]) $(id).addEventListener("change", draw);
+  $("reset").onclick = () => { pz.reset(); select(null); };
+  let rt; addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(() => { if ($("view").value === "mx") drawMatrix(); }, 150); });
+  draw();
+})();
+</script>
+</body>
+</html>

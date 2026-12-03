@@ -1,0 +1,46 @@
+/* Generated from config/report_style.yaml by vbank visuals (ADR 0018): edit the YAML, not this file. */
+:root {
+  color-scheme: dark;
+  --page: #0d0d0d;
+  --surface: #1a1a19;
+  --surface-2: #232321;
+  --ink: #f0efec;
+  --ink-2: #c3c2b7;
+  --muted: #898781;
+  --grid: #2c2c2a;
+  --axis: #383835;
+  --edge: #4a4a46;
+  --ring: rgba(255, 255, 255, 0.10);
+  --accent: #3987e5;
+  --accent-hover: #6aa8ef;
+  --on-accent: #ffffff;
+  --rfb: #3987e5;
+  --cross: #d95926;
+  --nrfb: #199e70;
+  --ext: #898781;
+  --other: #5d5c57;
+  --sea: #10151b;
+  --graticule: #1b2129;
+  --land: #232321;
+  --land-edge: #34342f;
+  --land-home: #2c2c29;
+  --icon-delta: #3987e5;
+  --icon-pearl: #f0efec;
+  --ramp-1: #104281;
+  --ramp-2: #184f95;
+  --ramp-3: #1c5cab;
+  --ramp-4: #256abf;
+  --ramp-5: #2a78d6;
+  --ramp-6: #3987e5;
+  --ramp-7: #5598e7;
+  --ramp-8: #6da7ec;
+  --ramp-9: #86b6ef;
+  --ramp-10: #9ec5f4;
+  --ramp-11: #b7d3f6;
+  --ramp-12: #cde2fb;
+  --ramp-n: 12;
+  --font: system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --brand-name: "virtual_bank";
+  --brand-tagline: "Fictitious bank · synthetic data for systems and reporting work";
+}

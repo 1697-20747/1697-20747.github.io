@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Legal entity tree</title>
+<link rel="icon" href="icon.svg">
+<link rel="stylesheet" href="theme.css">
+<link rel="stylesheet" href="common.css">
+<style>
+  body { display: flex; flex-direction: column; height: 100vh; }
+  #scroll { flex: 1; overflow: auto; position: relative; background: var(--page); }
+  #canvas { position: relative; }
+  #cols { position: sticky; top: 0; z-index: 5; height: 30px; background: rgba(13,13,13,.94);
+    border-bottom: 1px solid var(--grid); }
+  #cols div { position: absolute; top: 0; height: 30px; white-space: nowrap; line-height: 30px; font-size: 11px; color: var(--muted);
+    text-transform: uppercase; letter-spacing: .06em; }
+  #cols b { color: var(--ink-2); font-weight: 600; }
+  #links { position: absolute; left: 0; top: 0; pointer-events: none; }
+  #links path { fill: none; stroke: var(--axis); stroke-width: 1.5; }
+  #guides div { position: absolute; top: 0; bottom: 0; border-left: 1px dashed var(--grid); }
+  .card { position: absolute; width: 264px; height: 48px; padding: 5px 34px 5px 12px; cursor: pointer;
+    background: var(--surface); border: 1px solid var(--ring); border-left: 4px solid var(--nrfb);
+    border-radius: 6px; transition: left .25s ease, top .25s ease, opacity .25s ease; user-select: none; }
+  .card.rfb { border-left-color: var(--rfb); }
+  .card:hover { background: var(--surface-2); border-color: var(--muted); border-left-color: inherit; }
+  .card.rfb:hover { border-left-color: var(--rfb); }
+  .card.nrfb:hover { border-left-color: var(--nrfb); }
+  .card.hit { box-shadow: 0 0 0 2px var(--accent); }
+  .card .l1 { display: flex; align-items: center; gap: 6px; font-size: 12px; }
+  .card .flag { font-size: 14px; line-height: 1; }
+  .card .id { font-family: var(--mono); font-weight: 600; color: var(--ink); }
+  .card .lv { margin-left: auto; font-size: 10px; color: var(--muted); border: 1px solid var(--axis);
+    border-radius: 4px; padding: 0 4px; }
+  .card .nm { font-size: 12px; color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .card .tg { position: absolute; right: 4px; top: 50%; transform: translateY(-50%); min-width: 26px; height: 24px;
+    padding: 0 4px; font-size: 11px; border-radius: 12px; background: var(--surface-2); color: var(--ink-2); }
+  .card .tg.open { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .card.nc { border-style: dashed; border-left-style: solid; }
+  #count { font-size: 12px; color: var(--muted); align-self: center; }
+</style>
+</head>
+<body>
+<div class="controls">
+  <label class="ctl">Expand to level <select id="depth"></select></label>
+  <button id="all">Expand all</button>
+  <button id="none">Collapse to group</button>
+  <label class="ctl">Find entity <input id="find" list="ents" placeholder="ID or name" size="28"></label>
+  <datalist id="ents"></datalist>
+  <span id="count"></span>
+  <div class="legend" style="margin-left:auto">
+    <span><span class="sw" style="background:var(--rfb)"></span>Ring-fenced sub-group</span>
+    <span><span class="sw" style="background:var(--nrfb)"></span>Outside the ring fence</span>
+    <span class="muted">Dashed card: non-controlling holding · Click a card to expand, shift-click for its whole branch</span>
+  </div>
+</div>
+<div id="scroll">
+  <div id="canvas">
+    <div id="cols"></div>
+    <div id="guides"></div>
+    <svg id="links"></svg>
+  </div>
+</div>
+<script src="data.js"></script>
+<script src="common.js"></script>
+<script>
+(function () {
+  const { D, byId, kids, roots, flag, gbp, esc, params, entityTip, tip, topbar, el } = VBU;
+  topbar("Legal entity tree");
+  const COLW = 300, CARDW = 264, CARDH = 48, ROWH = 58, PADX = 16, TOP = 44;
+  const maxLevel = Math.max(...D.entities.map(e => e.level));
+  const open = new Set();
+  const canvas = document.getElementById("canvas"), links = document.getElementById("links");
+  const scroll = document.getElementById("scroll");
+  const cards = new Map(), pos = new Map();
+
+  // controls
+  const depthSel = document.getElementById("depth");
+  for (let l = 0; l <= maxLevel; l++) depthSel.add(new Option(l === 0 ? "0 (group only)" : String(l), l));
+  const dl = document.getElementById("ents");
+  for (const e of D.entities) dl.appendChild(new Option(`${e.id} ${e.name}`));
+
+  function openTo(depth) {
+    open.clear();
+    for (const e of D.entities) if (e.level < depth && kids.has(e.id)) open.add(e.id);
+    depthSel.value = depth;
+    render();
+  }
+  depthSel.onchange = () => openTo(+depthSel.value);
+  document.getElementById("all").onclick = () => openTo(maxLevel + 1);
+  document.getElementById("none").onclick = () => openTo(0);
+
+  // column headers and guides
+  const levelTotals = {};
+  for (const e of D.entities) levelTotals[e.level] = (levelTotals[e.level] || 0) + 1;
+  const cols = document.getElementById("cols"), guides = document.getElementById("guides");
+  for (let l = 0; l <= maxLevel; l++) {
+    const h = document.createElement("div");
+    h.style.left = (PADX + l * COLW) + "px";
+    h.id = "col" + l;
+    cols.appendChild(h);
+    const g = document.createElement("div");
+    g.style.left = (PADX + l * COLW - 18) + "px";
+    if (l) guides.appendChild(g);
+  }
+
+  function layout() {
+    pos.clear();
+    let row = 0;
+    const place = e => {
+      const ch = open.has(e.id) ? (kids.get(e.id) || []) : [];
+      let y;
+      if (ch.length) {
+        const ys = ch.map(place);
+        y = (ys[0] + ys[ys.length - 1]) / 2;
+      } else {
+        y = row++ * ROWH;
+      }
+      pos.set(e.id, { x: PADX + e.level * COLW, y: TOP + y });
+      return y;
+    };
+    roots.forEach(place);
+    return row;
+  }
+
+  function card(e) {
+    const d = document.createElement("div");
+    const n = (kids.get(e.id) || []).length;
+    d.className = "card " + (e.rfb ? "rfb" : "nrfb") + (e.controlling === 0 ? " nc" : "");
+    d.tabIndex = 0;
+    d.setAttribute("role", "treeitem");
+    d.innerHTML = `<div class="l1"><span class="flag" title="${esc(e.countryName || e.country)}">${flag(e.country)}</span>
+      <span class="id">${esc(e.id)}</span><span class="lv">L${e.level}</span></div>
+      <div class="nm">${esc(e.name)}</div>${n ? `<button class="tg" tabindex="-1" aria-label="Expand"></button>` : ""}`;
+    d.addEventListener("click", ev => toggle(e, ev.shiftKey));
+    d.addEventListener("keydown", ev => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); toggle(e, ev.shiftKey); } });
+    d.addEventListener("mousemove", ev => tip(entityTip(e,
+      n ? `<tr><td class="k">Children</td><td>${n} direct</td></tr>` : ""), ev));
+    d.addEventListener("mouseleave", () => tip(null));
+    return d;
+  }
+
+  function toggle(e, deep) {
+    if (!kids.has(e.id)) return;
+    if (deep) {
+      const walk = x => { if (kids.has(x.id)) { open.add(x.id); kids.get(x.id).forEach(walk); } };
+      walk(e);
+    } else if (open.has(e.id)) {
+      const walk = x => { open.delete(x.id); (kids.get(x.id) || []).forEach(walk); };
+      walk(e);
+    } else open.add(e.id);
+    render();
+  }
+
+  function render() {
+    const rows = layout();
+    const vis = new Set(pos.keys());
+    // remove hidden
+    for (const [id, d] of cards) if (!vis.has(id)) { d.remove(); cards.delete(id); }
+    // add / move visible
+    const fresh = [];
+    for (const id of vis) {
+      const e = byId.get(id), p = pos.get(id);
+      let d = cards.get(id);
+      if (!d) {
+        d = card(e);
+        const pp = e.parent && pos.get(e.parent);
+        d.style.left = (pp ? pp.x : p.x) + "px";
+        d.style.top = (pp ? pp.y : p.y) + "px";
+        d.style.opacity = 0;
+        canvas.appendChild(d);
+        cards.set(id, d);
+        fresh.push(d);
+      }
+      const t = d.querySelector(".tg");
+      if (t) {
+        const isOpen = open.has(id);
+        t.classList.toggle("open", isOpen);
+        t.textContent = isOpen ? "−" : "+" + kids.get(id).length;
+        t.setAttribute("aria-label", (isOpen ? "Collapse " : "Expand ") + id);
+        d.setAttribute("aria-expanded", isOpen);
+      }
+    }
+    void canvas.offsetWidth;  // flush so new cards animate from their parent
+    for (const id of vis) {
+      const d = cards.get(id), p = pos.get(id);
+      d.style.left = p.x + "px"; d.style.top = p.y + "px"; d.style.opacity = 1;
+    }
+    // links
+    links.innerHTML = "";
+    for (const id of vis) {
+      const e = byId.get(id);
+      if (!e.parent || !vis.has(e.parent)) continue;
+      const a = pos.get(e.parent), b = pos.get(id);
+      const x1 = a.x + CARDW, y1 = a.y + CARDH / 2, x2 = b.x, y2 = b.y + CARDH / 2, mx = (x1 + x2) / 2;
+      el("path", { d: `M${x1},${y1} C${mx},${y1} ${mx},${y2} ${x2},${y2}` }, links);
+    }
+    const deepest = Math.max(0, ...[...vis].map(id => byId.get(id).level));
+    const W = PADX * 2 + (Math.max(deepest, 1)) * COLW + CARDW + 40, H = TOP + rows * ROWH + 40;
+    canvas.style.width = W + "px"; canvas.style.height = H + "px";
+    links.setAttribute("width", W); links.setAttribute("height", H);
+    for (let l = 0; l <= maxLevel; l++) {
+      const shown = [...vis].filter(id => byId.get(id).level === l).length;
+      document.getElementById("col" + l).innerHTML =
+        l <= deepest + 1 ? `<b>Level ${l}</b> · ${shown}/${levelTotals[l] || 0}` : "";
+    }
+    document.getElementById("count").textContent = `${vis.size} of ${D.entities.length} entities shown`;
+  }
+
+  // find: open the path, scroll to the card and flash it
+  document.getElementById("find").addEventListener("change", ev => {
+    const q = ev.target.value.trim().toLowerCase();
+    if (!q) return;
+    const e = D.entities.find(x => `${x.id} ${x.name}`.toLowerCase() === q)
+           || D.entities.find(x => x.id.toLowerCase() === q.split(" ")[0])
+           || D.entities.find(x => x.name.toLowerCase().includes(q));
+    if (!e) return;
+    let p = e.parent;
+    while (p) { open.add(p); p = byId.get(p)?.parent; }
+    render();
+    const d = cards.get(e.id), xy = pos.get(e.id);
+    scroll.scrollTo({ left: Math.max(0, xy.x - 200), top: Math.max(0, xy.y - scroll.clientHeight / 2), behavior: "smooth" });
+    d.classList.add("hit");
+    setTimeout(() => d.classList.remove("hit"), 2500);
+  });
+
+  const q = params();
+  openTo(Math.min(maxLevel + 1, Math.max(0, +(q.get("depth") || 0))));
+  if (q.get("find")) { const f = document.getElementById("find"); f.value = q.get("find"); f.dispatchEvent(new Event("change")); }
+})();
+</script>
+</body>
+</html>
