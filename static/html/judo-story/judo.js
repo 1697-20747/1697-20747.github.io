@@ -14,6 +14,9 @@ const store = {
   set(k,v){ try { localStorage.setItem(k,v); } catch(e){} }
 };
 
+// Later data files (waza_text.js) may push grammar points, so rebuild the index here.
+GRAMMAR_BY_KEY = Object.fromEntries(GRAMMAR_N.map((g, i) => [g.k, {...g, n:i+1}]));
+
 // ---------- dictionary ----------
 function lex(lemma){
   if (LEXJ[lemma]) return LEXJ[lemma];
@@ -71,21 +74,29 @@ function dlgHTML(lines, tech, title){
 let html = "";
 JUDO_DOC.forEach(block => {
   if (block.h){
-    CHAPTERS.push({title: block.h, en: block.en, lv: block.lv});
+    CHAPTERS.push({title: block.h, en: block.en, lv: block.lv, part: block.part || (CHAPTERS.length ? CHAPTERS[CHAPTERS.length - 1].part : "Part 1 · Ken's story")});
     html += `<h2 class="chap" id="chap-${CHAPTERS.length - 1}"><small>${block.en} · ${block.lv}</small><span>${R(block.h)}</span></h2><div class="newg" data-chap="${CHAPTERS.length - 1}"></div>`;
     return;
   }
   if (block.tech){
     const name = plainOf(block.tech);
-    const tech = {name: block.tech, ro: block.ro, cat: block.cat, how: block.how};
+    const tech = {name: block.tech, ro: block.ro, cat: block.cat, how: block.how, n: block.n};
     const e = lex(name);
     const nameSi = parseSentence(`${block.tech}/${name}`, `${block.ro}: ${e ? e[1] : ""}`, tech);
-    const qa = [];
-    if (block.q) qa.push(["ケン", ...block.q]);
-    if (block.a) qa.push(["{山田先生|やまだせんせい}", ...block.a]);
-    html += `<article class="tech"><div class="tech-head"><span class="tech-name">${sentHTML(nameSi)}</span><span class="tech-ro">${block.ro}</span><span class="tech-cat">${R(block.cat)}</span></div>${
-      qa.length ? dlgHTML(qa, tech) : ""}${block.q && !block.a ? `<div class="answer-l">${R("{山田先生|やまだせんせい}")}</div>` : ""}<div class="para">${
-      block.p.map(([src, en]) => sentBlock(parseSentence(src, en, tech))).join("")}</div></article>`;
+    let inner;
+    if (block.body){
+      // body: [{d:[[who, src, en], …]} | {s:"section label", en:"English label", p:[[src, en], …]}]
+      inner = block.body.map(b => b.d ? dlgHTML(b.d, tech)
+        : `${b.s ? `<div class="tech-sec">${R(b.s)}${b.en ? ` <small>${b.en}</small>` : ""}</div>` : ""}<div class="para">${
+            b.p.map(([src, en]) => sentBlock(parseSentence(src, en, tech))).join("")}</div>`).join("");
+    } else {
+      const qa = [];
+      if (block.q) qa.push(["ケン", ...block.q]);
+      if (block.a) qa.push(["{山田先生|やまだせんせい}", ...block.a]);
+      inner = `${qa.length ? dlgHTML(qa, tech) : ""}${block.q && !block.a ? `<div class="answer-l">${R("{山田先生|やまだせんせい}")}</div>` : ""}<div class="para">${
+        block.p.map(([src, en]) => sentBlock(parseSentence(src, en, tech))).join("")}</div>`;
+    }
+    html += `<article class="tech${block.body ? " full" : ""}"><div class="tech-head">${block.n ? `<span class="tech-no">${block.n}<small>/100</small></span>` : ""}<span class="tech-name">${sentHTML(nameSi)}</span><span class="tech-ro">${block.ro}</span><span class="tech-cat">${R(block.cat)}</span></div>${inner}</article>`;
     return;
   }
   if (block.dlg){ html += dlgHTML(block.dlg, null, block.title); return; }
@@ -93,6 +104,33 @@ JUDO_DOC.forEach(block => {
 });
 $("reader").innerHTML = html;
 const tokEls = [...document.querySelectorAll(".reader .tok")];
+
+// ---------- chapter navigation ----------
+(function chapterNav(){
+  const sel = $("p-chap");
+  if (!sel) return;
+  let out = "", part = null;
+  CHAPTERS.forEach((c, i) => {
+    if (c.part !== part){ if (part !== null) out += "</optgroup>"; part = c.part; out += `<optgroup label="${part}">`; }
+    out += `<option value="${i}">${c.en}</option>`;
+  });
+  sel.innerHTML = out + "</optgroup>";
+  const heads = CHAPTERS.map((c, i) => document.getElementById(`chap-${i}`));
+  let jumping = false;
+  const current = () => heads.findLastIndex(h => h.getBoundingClientRect().top < innerHeight * 0.4);
+  const sync = () => { if (jumping) return; const i = current(); if (i >= 0 && String(i) !== sel.value) sel.value = i; };
+  const go = i => {
+    sel.value = i;
+    jumping = true;
+    heads[i].scrollIntoView({block:"start", behavior:"smooth"});
+    setTimeout(() => { jumping = false; }, 900);
+  };
+  sel.onchange = () => go(+sel.value);
+  document.addEventListener("scroll", sync, {capture:true, passive:true});
+  $("p-prev").onclick = () => go(Math.max(0, +sel.value - 1));
+  $("p-next").onclick = () => go(Math.min(CHAPTERS.length - 1, +sel.value + 1));
+  sync();
+})();
 
 // grammar keys used by each token (its own tags + its word's grammar)
 function grammarOf(t){

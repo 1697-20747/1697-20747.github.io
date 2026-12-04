@@ -422,4 +422,4 @@ const GRAMMAR_N = [
   e:"A classical proverb Kanō used for judo. 制す is the classical form of 制する; よく means “is able to”. Learn it as a set phrase.",
   ex:[["{柔|じゅう}よく{剛|ごう}を{制|せい}す。","The supple overcomes the rigid."]]}
 ];
-const GRAMMAR_BY_KEY = Object.fromEntries(GRAMMAR_N.map((g, i) => [g.k, {...g, n:i+1}]));
+let GRAMMAR_BY_KEY = Object.fromEntries(GRAMMAR_N.map((g, i) => [g.k, {...g, n:i+1}]));

@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-04 (Judo reader Part 2: the Kodokan's 100 techniques)
+- `static/html/judo-story/`: 18 new chapters (14–31, "Part 2 · The Kodokan's 100 techniques"). Yamada-sensei teaches Ken all 100 Kodokan techniques in the official order: te-waza 1–16, koshi-waza 17–26, ashi-waza 27–47, ma-sutemi-waza 48–52, yoko-sutemi-waza 53–68, osaekomi-waza 69–78, shime-waza 79–90, kansetsu-waza 91–100. Each technique is a numbered card with its name, category, an English description and kuzushi/tsukuri/kake steps naming the body parts, plus Ken's questions and Sensei's answers. The four prohibited techniques are explained in outline only, with safety notes for strangles and locks.
+- One new N4/N3 grammar point per chapter (〜たほうがいい through the volitional), with new verb forms, vocabulary and kanji cards. The chapter text lives in `data/waza_text.js`, built from the source project's `data/waza/*.js`.
+- New chapter navigation (‹ / chapter drop-down grouped by part / ›). Technique cards show their number out of 100.
+- Phone layout: dialogue lines and the word panel no longer run past the screen edge.
+- `sw.js` VERSION bumped to `judo-v4`.
+- Post `judo-story-n5-reader.md`: describes Part 2 and the chapter menu, and adds a note to practise only under a qualified instructor.
+
 ## 2026-11-29 (Judo reader: Pause, Continue, Return to beginning)
 - `static/html/judo-story/`: new player buttons. **Pause** stops speech and remembers the sentence (Read story) or word (Word by word) being read; **Continue** (shown in Pause's place while paused) restarts from there; **Return to beginning** stops and selects the first word. Space toggles Pause/Continue while reading. Pause cancels and restarts rather than using `speechSynthesis.pause()`, which is unreliable on iPhone.
 - `sw.js` VERSION bumped to `judo-v2`.

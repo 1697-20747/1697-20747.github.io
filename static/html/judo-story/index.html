@@ -24,6 +24,11 @@
     <h1><ruby>柔道<rt>じゅうどう</rt></ruby>の<ruby>物語<rt>ものがたり</rt></ruby> <small>Graded N5 reader · Ken's judo story</small></h1>
   </div>
   <div class="controls">
+    <div class="chapnav" role="navigation" aria-label="Chapters">
+      <button class="tog" id="p-prev" aria-label="Previous chapter" title="Previous chapter">‹</button>
+      <select id="p-chap" aria-label="Go to chapter"></select>
+      <button class="tog" id="p-next" aria-label="Next chapter" title="Next chapter">›</button>
+    </div>
     <button class="tog" id="t-furi" aria-pressed="true">Furigana</button>
     <button class="tog" id="t-en" aria-pressed="false">English lines</button>
     <button class="tog" id="t-size">文字 A</button>
@@ -60,6 +65,7 @@
 <script src="data/judo_text.js"></script>
 <script src="data/judo_lex.js"></script>
 <script src="data/kanji_extra.js"></script>
+<script src="data/waza_text.js"></script>
 <script src="judo.js"></script>
 <script>
 if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
