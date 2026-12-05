@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Stand-Up: Five Outcomes (workshop by Gabriel Rainho, GFTeam)</title>
+<style>
+  :root{
+    --ink:#111; --blue:#1d4e9e; --blue-dk:#0f2f66; --red:#c62828; --green:#1b7f3a;
+    --gi-blue:#2459b8; --gi-white:#fafafa; --mat:#e9edf3;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:#2b2b2b;font-family:"Helvetica Neue",Arial,sans-serif;color:var(--ink)}
+  .deck{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:22px;padding:22px;max-width:1700px;margin:0 auto}
+  .card{background:#fff;border:3px solid #111;border-radius:22px;padding:14px;position:relative;display:flex;flex-direction:column}
+  .card::before{content:"";position:absolute;inset:6px;border:1.5px solid #111;border-radius:16px;pointer-events:none}
+  .inner{padding:10px 14px 6px;display:flex;flex-direction:column;flex:1}
+  .num{position:absolute;top:14px;left:14px;background:var(--blue-dk);color:#fff;font-weight:800;font-size:22px;
+       padding:6px 12px 6px 14px;border-radius:14px 0 14px 0}
+  h2{font-family:"Arial Narrow","Helvetica Neue Condensed","Roboto Condensed",Arial,sans-serif;font-stretch:condensed;
+     font-weight:800;font-size:34px;line-height:1.0;text-align:center;margin:8px 0 2px;letter-spacing:-.5px}
+  .pt{text-align:center;font-size:18px;margin:4px 0 0}
+  .gloss{text-align:center;font-size:13px;letter-spacing:3px;color:#666;font-weight:700;text-transform:uppercase;margin:4px 0 6px}
+  svg.strip{width:100%;height:auto;display:block;margin:4px 0 2px}
+  hr{border:0;border-top:1.5px solid #111;margin:8px 0}
+  h3{color:var(--blue);font-family:"Arial Narrow",Arial,sans-serif;font-stretch:condensed;font-size:18px;margin:6px 0 3px;text-transform:uppercase;letter-spacing:.3px}
+  p{margin:0 0 4px;font-size:14px;line-height:1.42}
+  ul{margin:0;padding-left:18px}
+  li{font-size:13.5px;line-height:1.42;margin:1px 0}
+  li b{font-weight:700}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .two h3.a{color:var(--gi-blue)} .two h3.b{color:#555}
+  .foot{margin-top:auto;padding-top:8px}
+  .footrow{display:grid;grid-template-columns:auto 1fr auto;align-items:center;border-top:1.5px solid #111;padding-top:8px}
+  .footrow img{height:52px;display:block}
+  .footrow .cat{text-align:center;font-weight:800;font-family:"Arial Narrow",Arial,sans-serif;font-stretch:condensed;font-size:20px;
+     border-left:1.5px solid #111;border-right:1.5px solid #111;margin:0 12px;padding:6px 4px;letter-spacing:.5px}
+  .score{text-align:center;min-width:92px}
+  .score .big{font-size:22px;font-weight:800}
+  .score .small{font-size:12px}
+  .ack{text-align:center;font-size:11px;color:#444;margin-top:6px}
+  .credit{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:8px}
+  .credit img{width:46px;height:46px;border-radius:50%;border:1.5px solid #111;background:#fff;object-fit:cover;flex:none}
+  .credit .ack{margin:0;text-align:left;line-height:1.35}
+  .credit .ack b{color:#111}
+  .good{color:var(--green)} .bad{color:var(--red)}
+  .legend{display:flex;justify-content:center;gap:14px;font-size:12px;color:#444;margin:0 0 2px}
+  .sw{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:4px;border:1.5px solid #111}
+  /* overview card */
+  .overview{grid-column:1/-1}
+  .overview .tree{width:100%;height:auto;display:block}
+  .overview .cols{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+  @media (max-width:760px){.overview .cols{grid-template-columns:1fr}}
+  @media print{
+    body{background:#fff}
+    .deck{display:block;padding:0}
+    .card{break-inside:avoid;page-break-after:always;max-width:560px;margin:0 auto 20px}
+  }
+</style>
+</head>
+<body>
+<div class="deck" id="deck"></div>
+
+<script>
+/* ---------- pictograms ----------
+   Each pose is a list of polylines in local coords (ground y = 0, facing right / +x).
+   Joints are [x,y]; first element "head" is a circle centre. */
+const POSES = {
+  stand:   {head:[2,-64], lines:[[[0,-54],[0,-24]], [[0,-24],[-6,-12],[-10,0]], [[0,-24],[6,-12],[11,0]],
+            [[0,-50],[10,-40],[19,-44]], [[0,-50],[7,-36],[17,-38]]]},
+  shoot:   {head:[22,-30], lines:[[[12,-34],[-12,-26]], [[-12,-26],[-24,-14],[-34,0]], [[-12,-26],[0,-6],[-8,0]],
+            [[12,-34],[24,-26],[32,-18]], [[12,-34],[22,-20],[30,-12]]]},
+  sprawl:  {head:[16,-36], lines:[[[8,-34],[-14,-18]], [[-14,-18],[-30,-8],[-46,-2]], [[-14,-18],[-28,-12],[-42,-4]],
+            [[8,-34],[16,-22],[22,-14]], [[8,-34],[12,-20],[18,-12]]]},
+  belly:   {head:[34,-12], lines:[[[24,-12],[0,-8]], [[0,-8],[-16,-4],[-30,-1]], [[0,-8],[-14,-8],[-28,-4]],
+            [[24,-12],[28,-4],[34,-2]]]},
+  sit:     {head:[-10,-48], lines:[[[-8,-38],[0,-8]], [[0,-8],[14,-22],[24,-8]], [[0,-8],[16,-10],[28,-4]],
+            [[-6,-34],[8,-36],[18,-42]], [[-6,-34],[6,-30],[16,-34]]]},
+  guard:   {head:[-38,-10], lines:[[[-28,-8],[0,-10]], [[0,-10],[12,-28],[24,-34]], [[0,-10],[16,-22],[28,-18]],
+            [[-24,-8],[-10,-22],[6,-32]]]},
+  knelt:   {head:[6,-62], lines:[[[4,-52],[0,-22]], [[0,-22],[12,-2],[-6,-1]], [[0,-22],[-6,-10],[-16,0]],
+            [[4,-48],[14,-36],[22,-30]], [[4,-48],[12,-32],[20,-26]]]},
+  passer:  {head:[10,-66], lines:[[[7,-56],[0,-30]], [[0,-30],[10,-16],[12,0]], [[0,-30],[-6,-14],[-12,0]],
+            [[7,-52],[16,-42],[24,-40]], [[7,-52],[14,-38],[22,-34]]]},
+  flat:    {head:[-38,-8], lines:[[[-28,-6],[0,-6]], [[0,-6],[14,-6],[28,-2]], [[0,-6],[12,-10],[26,-8]],
+            [[-24,-6],[-14,-16],[-4,-12]]]},
+  side:    {head:[20,-24], lines:[[[10,-22],[-14,-18]], [[-14,-18],[-18,-2],[-32,0]], [[-14,-18],[-4,-2],[-14,0]],
+            [[10,-22],[16,-10],[10,-6]], [[10,-22],[4,-10],[-2,-6]]]},
+  turtleB: {head:[30,-16], lines:[[[22,-20],[-2,-22]], [[-2,-22],[0,-6],[-14,-2]], [[22,-20],[24,-4]]]}
+};
+
+function fig(pose, x, ground, facing, who, dy=0){
+  ground += dy;
+  const p = POSES[pose], s = facing; // s = +1 faces right, -1 faces left
+  const col = who==='A' ? 'var(--gi-blue)' : 'var(--gi-white)';
+  const pt = ([px,py]) => `${x + s*px},${ground + py}`;
+  let out = '';
+  for (const pass of [['#111',11],[col,7]]){
+    for (const l of p.lines) out += `<polyline points="${l.map(pt).join(' ')}" fill="none" stroke="${pass[0]}" stroke-width="${pass[1]}" stroke-linecap="round" stroke-linejoin="round"/>`;
+  }
+  const [hx,hy] = p.head;
+  out += `<circle cx="${x+s*hx}" cy="${ground+hy}" r="8.5" fill="#e8c4a0" stroke="#111" stroke-width="2"/>`;
+  return out;
+}
+
+/* panel: {label, figs:[[pose,x,facing,who]...], note, tone} — 3 panels per strip, each 170 wide */
+function strip(panels){
+  const W=170, H=128, G=100;
+  let s = `<svg class="strip" viewBox="0 0 ${W*3+40} ${H+22}" xmlns="http://www.w3.org/2000/svg" role="img">`;
+  s += `<defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#c62828"/></marker></defs>`;
+  panels.forEach((pn,i)=>{
+    const ox = i*(W+20);
+    s += `<g transform="translate(${ox},0)">`;
+    s += `<rect x="1" y="1" width="${W-2}" height="${H-2}" rx="10" fill="var(--mat)" stroke="#111" stroke-width="1.5"/>`;
+    s += `<line x1="8" y1="${G}" x2="${W-8}" y2="${G}" stroke="#9aa6b8" stroke-width="2" stroke-dasharray="4 4"/>`;
+    s += `<text x="10" y="18" font-size="11" font-weight="800" fill="#0f2f66" letter-spacing="1">${pn.label}</text>`;
+    for (const f of pn.figs) s += fig(f[0], f[1], G, f[2], f[3], f[4]||0);
+    if (pn.note) s += `<text x="${W/2}" y="${H-10}" text-anchor="middle" font-size="11.5" font-weight="700" fill="${pn.tone==='bad'?'#c62828':pn.tone==='good'?'#1b7f3a':'#333'}">${pn.note}</text>`;
+    s += `</g>`;
+    if (i<2) s += `<line x1="${ox+W+2}" y1="${H/2}" x2="${ox+W+17}" y2="${H/2}" stroke="#c62828" stroke-width="3" marker-end="url(#ah)"/>`;
+  });
+  s += `<text x="${(W*3+40)/2}" y="${H+17}" text-anchor="middle" font-size="11" fill="#555">Blue = Athlete A (initiates) · White = Athlete B</text>`;
+  return s + `</svg>`;
+}
+
+const START = {label:'START', figs:[['stand',62,1,'A'],['stand',108,-1,'B']], note:'Both standing, gripping'};
+
+const CARDS = [
+ { n:'01', title:'Takedown — Successful', pt:'Queda', gloss:'A takes B down and lands on top',
+   strip:[START,
+     {label:'ENTRY', figs:[['shoot',60,1,'A'],['stand',112,-1,'B']], note:'A shoots / throws'},
+     {label:'RESULT', figs:[['flat',100,-1,'B'],['side',104,1,'A',-10]], note:'A on top: +2', tone:'good'}],
+   what:`Athlete A commits to a takedown or throw, B goes to the mat, and A lands on top and holds the position. This is the cleanest start a match can have: A is ahead on points and is already in the top game, passing or holding a dominant position.`,
+   a:['<b>Commit</b> — a half-shot just gives B your head.','<b>Follow them down</b> — land chest to chest, not in their guard.','<b>Stabilise</b> — hold the top position for 3 seconds to score.','<b>Keep going</b> — move straight to the pass while B is still reacting.'],
+   b:['<b>Don\'t turtle and wait</b> — frame and get a knee or foot in.','<b>Re-guard early</b> — before A settles their weight.','<b>Get up if you can</b> — a technical stand-up resets the exchange.'],
+   cat:'TAKEDOWN', big:'+2', small:'to A (takedown)', tone:'good' },
+
+ { n:'02', title:'Takedown — Countered', pt:'Defesa de queda', gloss:'B stops the shot and wins the scramble',
+   strip:[START,
+     {label:'ENTRY', figs:[['shoot',60,1,'A'],['stand',112,-1,'B']], note:'A shoots'},
+     {label:'RESULT', figs:[['belly',40,1,'A'],['sprawl',92,-1,'B',-6]], note:'B sprawls on top', tone:'bad'}],
+   what:`A shoots but B sees it coming: sprawl, whizzer, snap-down or guillotine. A ends up flat or turtled under B's weight, with the head exposed. Nothing has been scored yet, but B now has the front headlock, a go-behind or a choke.`,
+   a:['<b>Set up the shot</b> — never shoot from too far out.','<b>Head up, hips under you</b> — a low head feeds the guillotine.','<b>Have a plan B</b> — if it fails, sit to guard or come up; don\'t stay turtled.','<b>Protect the neck</b> before anything else.'],
+   b:['<b>Sprawl hips heavy</b> — drive them down to the mat.','<b>Clear the grips</b> — win the head and arm position.','<b>Attack</b> — go behind, take the back or finish the guillotine.','<b>Don\'t chase</b> into their guard if they sit.'],
+   cat:'COUNTER', big:'0', small:'yet — scramble decides', tone:'bad' },
+
+ { n:'03', title:'Guard Pull — Passed', pt:'Passagem de guarda', gloss:'A pulls guard, B passes before it is built',
+   strip:[START,
+     {label:'PULL', figs:[['sit',52,1,'A'],['passer',112,-1,'B']], note:'A sits to guard'},
+     {label:'RESULT', figs:[['flat',70,1,'A'],['side',66,-1,'B',-10]], note:'B passes: +3', tone:'bad'}],
+   what:`A pulls guard but the guard never gets built. B keeps posture, steps away from the legs and passes straight away, ending in side control or knee-on-belly. A has given up position <i>and</i> three points without a single exchange from the bottom.`,
+   a:['<b>Pull with grips</b> — collar and sleeve, or a leg; no empty-handed sit.','<b>Feet in immediately</b> — hooks on hips or biceps as you land.','<b>Hip escape and frame</b> the moment B steps around.','<b>Never land flat</b> — stay on a hip, facing B.'],
+   b:['<b>Posture first</b> — kill the collar grip before they sit.','<b>Step back as they pull</b> — don\'t fall into the guard.','<b>Pass in the transition</b> — before the hooks connect.','<b>Hold it 3 s</b> — the pass only counts once stable.'],
+   cat:'GUARD PASS', big:'+3', small:'to B (pass)', tone:'bad' },
+
+ { n:'04', title:'Guard Pull — Successful', pt:'Puxar para a guarda', gloss:'A pulls and establishes guard',
+   strip:[START,
+     {label:'PULL', figs:[['sit',52,1,'A'],['passer',112,-1,'B']], note:'A sits to guard'},
+     {label:'RESULT', figs:[['guard',70,1,'A'],['knelt',104,-1,'B']], note:'A sets the guard', tone:'good'}],
+   what:`A pulls with grips, connects the feet and lands in a guard they like: closed, De La Riva, spider and so on. Nothing is scored yet, but A has picked where the fight happens and can start sweeping (+2) or attacking submissions from there.`,
+   a:['<b>Grip, then pull</b> — pulling with no grip is penalised (IBJJF).','<b>Pull into your best guard</b>, not a random one.','<b>Break posture</b> — head and elbows forward of B\'s hips.','<b>Off-balance and sweep</b> — the guard isn\'t there to rest in.'],
+   b:['<b>Posture and grips</b> — break the collar grip, control the sleeves.','<b>Stay square</b> — elbows in, base wide.','<b>Open and pass</b> before the guard player settles.'],
+   cat:'GUARD', big:'0', small:'A sets the game', tone:'good' },
+
+ { n:'05', title:'Double Guard Pull', pt:'Dupla puxada de guarda', gloss:'Both pull — who comes up first?',
+   strip:[START,
+     {label:'PULL', figs:[['sit',52,1,'A'],['sit',118,-1,'B']], note:'Both sit at once'},
+     {label:'RESULT', figs:[['sit',120,-1,'B'],['passer',64,1,'A']], note:'First up takes top', tone:'good'}],
+   what:`Both athletes sit to guard at the same time. Neither is on top, so it turns into a race to come up. Under IBJJF rules the referee starts a count and penalises both for stalling if neither moves; whoever gets up and takes top first is given an advantage and then has to pass.`,
+   a:['<b>Come up first</b> — technical stand-up or come up into their legs.','<b>Or win the leg exchange</b> — attack the ankle or berimbolo if your rules and belt allow it.','<b>Don\'t wait</b> — the count is a stalling clock for both of you.'],
+   b:['<b>Same race</b> — the first to top gets the advantage.','<b>If they stand, it becomes card 04</b> — have your guard ready.','<b>Know the ruleset</b> — double-pull rules vary by organisation.'],
+   cat:'SCRAMBLE', big:'Adv', small:'to first on top (IBJJF)', tone:'good' }
+];
+
+function card(c){
+  return `<article class="card"><span class="num">${c.n}</span><div class="inner">
+    <h2>${c.title}</h2>
+    <div class="pt"><i>${c.pt}</i></div>
+    <div class="gloss">${c.gloss}</div>
+    ${strip(c.strip)}
+    <hr>
+    <h3>What happens</h3>
+    <p>${c.what}</p>
+    <div class="two">
+      <div><h3 class="a">If you are A (blue)</h3><ul>${c.a.map(x=>`<li>${x}</li>`).join('')}</ul></div>
+      <div><h3 class="b">If you are B (white)</h3><ul>${c.b.map(x=>`<li>${x}</li>`).join('')}</ul></div>
+    </div>
+    <div class="foot">
+      <div class="footrow">
+        <img src="gft-logo.png" alt="GFT – Grappling Fight Team logo">
+        <div class="cat">${c.cat}</div>
+        <div class="score"><div class="big ${c.tone}">${c.big}</div><div class="small">${c.small}</div></div>
+      </div>
+      <div class="credit"><img src="gabriel-rainho-sketch.png" alt="Sketch of Gabriel Rainho"><div class="ack">Lesson taught with acknowledgement to <b>Gabriel Rainho</b>, Head Coach of GFTeam Europe.<br>Wandsworth BJJ workshop, 4 Dec 2026 · Scenario ${c.n} of 5.</div></div>
+    </div></div></article>`;
+}
+
+/* ---------- overview card: decision tree ---------- */
+function overview(){
+  const box=(x,y,w,h,t1,t2,fill,stroke)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="10" fill="${fill}" stroke="${stroke||'#111'}" stroke-width="2"/>
+     <text x="${x+w/2}" y="${y+(t2?h/2-3:h/2+5)}" text-anchor="middle" font-size="15" font-weight="800">${t1}</text>
+     ${t2?`<text x="${x+w/2}" y="${y+h/2+15}" text-anchor="middle" font-size="12" fill="#333">${t2}</text>`:''}`;
+  const ln=(x1,y1,x2,y2)=>`<path d="M${x1},${y1} C${x1},${(y1+y2)/2} ${x2},${(y1+y2)/2} ${x2},${y2}" fill="none" stroke="#111" stroke-width="2"/>`;
+  const leaf=(cx,n,t,sub,col)=>`<g>${box(cx-99,250,198,62,'',null,'#fff')}
+     <circle cx="${cx-80}" cy="281" r="14" fill="#0f2f66"/><text x="${cx-80}" y="286" text-anchor="middle" fill="#fff" font-size="13" font-weight="800">${n}</text>
+     <text x="${cx+14}" y="276" text-anchor="middle" font-size="12.5" font-weight="800">${t}</text>
+     <text x="${cx+14}" y="296" text-anchor="middle" font-size="12" font-weight="700" fill="${col}">${sub}</text></g>`;
+  const xs=[110,320,530,740,950];
+  let s=`<svg class="tree" viewBox="0 0 1060 330" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Decision tree of the five stand-up outcomes">`;
+  s+=box(430,10,200,52,'BOTH STANDING','the first exchange of the match','#e9edf3');
+  s+=ln(530,62,215,120)+ln(530,62,635,120)+ln(530,62,950,120);
+  s+=box(115,120,200,52,'A shoots / throws','takedown attempt','#dbe6f8');
+  s+=box(535,120,200,52,'A sits to guard','guard pull','#dbe6f8');
+  s+=box(850,120,200,52,'A and B both sit','simultaneous pull','#dbe6f8');
+  s+=ln(215,172,xs[0],250)+ln(215,172,xs[1],250)+ln(635,172,xs[2],250)+ln(635,172,xs[3],250)+ln(950,172,xs[4],250);
+  s+=`<text x="150" y="212" text-anchor="end" font-size="12" font-weight="700" fill="#1b7f3a">lands</text>`;
+  s+=`<text x="282" y="212" font-size="12" font-weight="700" fill="#c62828">stuffed</text>`;
+  s+=`<text x="570" y="212" text-anchor="end" font-size="12" font-weight="700" fill="#c62828">no guard</text>`;
+  s+=`<text x="700" y="212" font-size="12" font-weight="700" fill="#1b7f3a">guard set</text>`;
+  s+=leaf(xs[0],1,'Takedown — Successful','A on top · +2 A','#1b7f3a');
+  s+=leaf(xs[1],2,'Takedown — Countered','B sprawls · scramble','#c62828');
+  s+=leaf(xs[2],3,'Guard Pull — Passed','B passes · +3 B','#c62828');
+  s+=leaf(xs[3],4,'Guard Pull — Successful','A plays guard','#1b7f3a');
+  s+=leaf(xs[4],5,'Double Guard Pull','race to top · Adv','#555');
+  return s+`</svg>`;
+}
+
+const deck=document.getElementById('deck');
+deck.insertAdjacentHTML('beforeend',`<article class="card overview"><span class="num">00</span><div class="inner">
+  <h2>The Stand-Up: Five Outcomes</h2>
+  <div class="pt"><i>Em pé</i></div>
+  <div class="gloss">Every match starts standing. It ends up in one of five places.</div>
+  ${overview()}
+  <hr>
+  <div class="cols">
+    <div><h3>Two decisions</h3><p>Before the first grip, each athlete has decided whether they are going for a <b>takedown</b> or a <b>guard pull</b>. Those two choices, plus whether they work, give the five outcomes. Whatever else happens in the exchange ends up as one of them.</p></div>
+    <div><h3>Have a plan for all five</h3><p>Each outcome has a follow-up: pass after the takedown, protect the neck when the shot is stuffed, frame and re-guard when the pull is passed, sweep from the guard you chose, and come up first after a double pull. Go in with a plan for each one, not just the one you want.</p></div>
+    <div><h3>Scoring at a glance (IBJJF)</h3><p>Takedown <b>+2</b> · Guard pass <b>+3</b> · Sweep <b>+2</b>. A guard pull scores nothing, and pulling with no grip is penalised. In a double pull, whoever comes up on top first gets an advantage. Other rulesets differ, so check yours.</p></div>
+  </div>
+  <div class="foot"><div class="footrow">
+    <img src="gft-logo.png" alt="GFT – Grappling Fight Team logo">
+    <div class="cat">OVERVIEW</div>
+    <div class="score"><div class="big">5</div><div class="small">outcomes</div></div>
+  </div>
+  <div class="credit"><img src="gabriel-rainho-sketch.png" alt="Sketch of Gabriel Rainho"><div class="ack">Framework from a workshop led by <b>Gabriel Rainho</b>, Head Coach of GFTeam Europe (Wandsworth BJJ, 4 Dec 2026).<br>Diagrams and notes written up afterwards; any errors are mine.</div></div></div>
+</div></article>`);
+CARDS.forEach(c=>deck.insertAdjacentHTML('beforeend',card(c)));
+</script>
+</body>
+</html>

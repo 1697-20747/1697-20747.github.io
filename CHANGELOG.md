@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-05 (BJJ: The Stand-Up, five outcomes)
+- New post `content/blog/bjj/stand-up-five-outcomes.md`, the first in the BJJ category. It covers Gabriel Rainho's (Head Coach, GFTeam Europe) Wandsworth BJJ workshop on 4 Dec 2026, with a summary and an outcome table. Published with his permission.
+- `static/html/bjj-standup/`: six cards in the style of the earlier technique cards: a decision-tree overview plus one card per outcome (takedown successful or countered, guard pull passed or successful, double guard pull). Each card has a Start → Entry → Result pictogram strip, tips for both athletes, IBJJF scoring, the GFT logo and a credit line with a pen-sketch portrait of Gabriel (`gabriel-rainho-sketch.png`, made with `~/Documents/projects/bjj_technique_cards/make_sketch.py`).
+
 ## 2026-12-04 (Judo reader Part 2: the Kodokan's 100 techniques)
 - `static/html/judo-story/`: 18 new chapters (14–31, "Part 2 · The Kodokan's 100 techniques"). Yamada-sensei teaches Ken all 100 Kodokan techniques in the official order: te-waza 1–16, koshi-waza 17–26, ashi-waza 27–47, ma-sutemi-waza 48–52, yoko-sutemi-waza 53–68, osaekomi-waza 69–78, shime-waza 79–90, kansetsu-waza 91–100. Each technique is a numbered card with its name, category, an English description and kuzushi/tsukuri/kake steps naming the body parts, plus Ken's questions and Sensei's answers. The four prohibited techniques are explained in outline only, with safety notes for strangles and locks.
 - One new N4/N3 grammar point per chapter (〜たほうがいい through the volitional), with new verb forms, vocabulary and kanji cards. The chapter text lives in `data/waza_text.js`, built from the source project's `data/waza/*.js`.
