@@ -54,11 +54,13 @@ body.no-furi .reader rt{visibility:hidden}
 .story-sum p+p{margin-top:8px}
 .story-sum .sum-note{color:var(--muted);font-size:13px}
 .sent{border-radius:6px;transition:background .15s}
-.sent.speaking{background:var(--tatami-soft)}
+.sent.speaking{background:var(--tatami-soft);padding:.62em 0 .08em}
 .en-line{display:none;font-size:14px;line-height:1.5;color:var(--muted);margin:-2px 0 10px}
 body.show-en .en-line{display:block}
 body.show-en .sent{display:block}
-.tok{cursor:pointer;border-radius:4px;padding:0 1px;outline-offset:1px}
+body.show-en .sent.speaking{padding:0}
+.tok{cursor:pointer;border-radius:4px;padding:.62em 1px .08em;outline-offset:1px}
+/* Vertical padding on an inline box grows its background without changing line spacing, so the highlight reaches over the furigana. */
 .tok:hover{background:var(--accent-soft)}
 .tok.part-of-speech-p{color:var(--mark)}
 .tok.sel{background:var(--accent);color:var(--card)}
