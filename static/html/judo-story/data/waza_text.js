@@ -6,6 +6,8 @@
 // left lapel (釣手), left hand on uke's right sleeve (引手).
 
 const K = "{康生|こうせい}", S = "{山田先生|やまだせんせい}";
+// Adds dictionary entries without overwriting ones an earlier chapter already defined.
+function addLex(o){ Object.entries(o).forEach(([k, v]) => { if (!(k in LEXJ)) LEXJ[k] = v; }); }
 function addKanji(src){
   src.trim().split("\n").forEach(l => {
     const [k, on, kun, m, lv] = l.split("|");
@@ -59,6 +61,12 @@ GRAMMAR_N.push(
  {k:"baai", lv:"N4", t:"〜場合(は)", g:"in the case of … / if …",
   e:"Noun + の場合, or a plain-form verb + 場合: 試合の場合 = in a match; 相手が逃げた場合 = if the opponent escapes. A little more formal than 〜とき.",
   ex:[["{試合|しあい}の{場合|ばあい}は、この{技|わざ}を{使|つか}ってはいけません。","In a match, you must not use this technique."]]},
+ {k:"densou", lv:"N4", t:"〜そうです (hearsay)", g:"I hear that … / they say …",
+  e:"Plain form + そうです passes on something you heard or read: 弱かったそうです = I hear he was weak. Don't mix it up with stem + そう (looks like): 倒れそうです = looks about to fall; 倒れるそうです = I hear it will fall. 〜と言われています (it is said that …) is similar.",
+  ex:[["{嘉納|かのう}{先生|せんせい}は{体|からだ}が{小|ちい}さかったそうです。","They say Kanō-sensei was small."],["{明日|あした}は{雨|あめ}だそうです。","I hear it will rain tomorrow."]]},
+ {k:"youninaru", lv:"N4", t:"〜ようになる", g:"come to … / become able to …",
+  e:"Dictionary form (often a potential verb or できる) + ようになる describes a change that happened over time: 寝技ができるようになりました = I became able to do groundwork. For a change to “not”, use 〜なくなる.",
+  ex:[["{毎日|まいにち}{練習|れんしゅう}して、{寝技|ねわざ}ができるようになりました。","I practised every day and became able to do groundwork."],["{日本語|にほんご}が{読|よ}めるようになりたいです。","I want to become able to read Japanese."]]},
  {k:"teoku", lv:"N4", t:"〜ておく", g:"do … in advance / leave … as it is",
   e:"て-form + おく (おく in hiragana): 準備しておく = prepare beforehand; 腕を伸ばしておく = keep the arm straight.",
   ex:[["{先|さき}に{帯|おび}を{持|も}っておきます。","Take hold of the belt first (in advance)."]]},
@@ -1885,7 +1893,261 @@ JUDO_DOC.push(
  ]}
 );
 
-// ---------- Chapter 25 · 抑込技 69–73 · grammar: 〜ておく ----------
+// ---------- Chapter 25 · history: how Kanō Jigorō built judo · grammar: hearsay 〜そうです ----------
+// Real people and events. Where accounts differ, Sensei uses 〜そうです / 〜と言われています (it is said).
+addLex({
+ "そう:hearsay":["","I hear that …, they say …","aux","Plain form + そうです: you are passing on something you heard or read.",["densou"]],
+ "寝技":["ねわざ","ne-waza — groundwork","n","Techniques done on the mat: pins, strangles and joint locks. Kodokan uses 固技 for the group; 寝技 is the everyday word.",[]],
+ "かっこいい":["","cool, good-looking","i-adj","",[]],
+ "休む":["やすむ","to rest; to skip, be absent","v5","",[]],
+ "いけない":["","won't do, mustn't","exp","それはいけません = that won't do.",[]],
+ "柔道家":["じゅうどうか","judoka","n","",[]],
+ "半分":["はんぶん","half","n","",[]],
+ "寝る":["ねる","to lie down; to sleep","v1","",[]],
+ "戦う":["たたかう","to fight","v5","",[]],
+ "そんなに":["","so (much), that (much)","adv","",[]],
+ "どうやって":["","how, in what way","adv","",[]],
+ "神戸":["こうべ","Kobe","name","Kanō was born in Mikage, now part of Kobe.",[]],
+ "子供":["こども","child","n","",[]],
+ "弱い":["よわい","weak","i-adj","",[]],
+ "いじめる":["","to bully","v1","",[]],
+ "嘉納":["かのう","Kanō (family name)","name","",[]],
+ "柔術":["じゅうじゅつ","jūjutsu","n","",[]],
+ "天神真楊流":["てんじんしんようりゅう","Tenjin Shin'yō-ryū (a jujutsu school)","name","Known for atemi (strikes) and katame-waza (grappling). Kanō's first school.",[]],
+ "福田八之助":["ふくだはちのすけ","Fukuda Hachinosuke (1828–1879), Kanō's first jujutsu teacher","name","",[]],
+ "福田":["ふくだ","Fukuda (family name)","name","",[]],
+ "流派":["りゅうは","school, style (of a martial art)","n","",[]],
+ "基本":["きほん","basics, foundation","n","",[]],
+ "亡くなる":["なくなる","to pass away","v5","Polite way to say 死ぬ.",[]],
+ "磯正智":["いそまさとも","Iso Masatomo (d. 1881), Tenjin Shin'yō-ryū teacher","name","",[]],
+ "起倒流":["きとうりゅう","Kitō-ryū (a jujutsu school)","name","Known for throws. Kodokan's 古式の形 comes from it.",[]],
+ "飯久保恒年":["いいくぼつねとし","Iikubo Tsunetoshi (1835–1889), Kitō-ryū teacher","name","",[]],
+ "飯久保":["いいくぼ","Iikubo (family name)","name","",[]],
+ "何度":["なんど","how many times; (+も) again and again","n","",[]],
+ "発見":["はっけん","discovery","n","",[]],
+ "集める":["あつめる","to collect, gather","v1","",[]],
+ "安全":["あんぜん","safe; safety","na-adj","",[]],
+ "全力":["ぜんりょく","all one's strength","n","",[]],
+ "乱取":["らんどり","randori — free practice","n","Both people attack and defend freely, at full strength but safely.",[]],
+ "永昌寺":["えいしょうじ","Eishō-ji, the Tokyo temple where the Kodokan began","name","",[]],
+ "お寺":["おてら","Buddhist temple","n","",[]],
+ "講道館":["こうどうかん","the Kodokan","name","講 = study, 道 = the way, 館 = hall: a place to study the way.",[]],
+ "枚":["まい","counter for flat things (mats, paper)","counter","",[]],
+ "弟子":["でし","student, disciple","n","",[]],
+ "有名":["ゆうめい","famous","na-adj","",[]],
+ "西郷四郎":["さいごうしろう","Saigō Shirō (1866–1922)","name","One of the Four Guardians; famous for 山嵐.",[]],
+ "富田常次郎":["とみたつねじろう","Tomita Tsunejirō (1865–1937)","name","One of the Four Guardians; Kanō's first student.",[]],
+ "横山作次郎":["よこやまさくじろう","Yokoyama Sakujirō (1864–1912)","name","One of the Four Guardians.",[]],
+ "山下義韶":["やましたよしつぐ","Yamashita Yoshitsugu (1865–1935)","name","One of the Four Guardians; taught judo in the USA.",[]],
+ "四天王":["してんのう","the Four Heavenly Kings; the big four","n","講道館の四天王 = the Four Guardians of the Kodokan.",[]],
+ "呼ぶ":["よぶ","to call","v5","",[]],
+ "警視庁":["けいしちょう","Tokyo Metropolitan Police","name","",[]],
+ "大会":["たいかい","tournament","n","",[]],
+ "日本中":["にほんじゅう","all over Japan","n","",[]],
+ "広がる":["ひろがる","to spread","v5","",[]],
+ "ばかり":["","nothing but, only","particle","",[]],
+ "質問":["しつもん","question","n","",[]],
+ "負ける":["まける","to lose","v1","",[]],
+ "戻る":["もどる","to go back, return","v5","",[]]
+});
+FORMS_J.passpast = "passive, plain past (was …ed)";
+addKanji(`
+寝|シン|ね.る|lie down, sleep|N4
+弱|ジャク|よわ.い|weak|N4
+福|フク|—|fortune|N3
+助|ジョ|たす.ける|help|N4
+楊|ヨウ|やなぎ|willow|N1
+亡|ボウ|な.くなる|die, pass away|N3
+磯|キ|いそ|seashore|N1
+智|チ|—|wisdom|N1
+倒|トウ|たお.れる|fall over|N3
+飯|ハン|めし|cooked rice, meal|N4
+恒|コウ|—|constant|N1
+発|ハツ|—|emit, start|N4
+永|エイ|なが.い|eternal|N3
+昌|ショウ|—|prosperous|N1
+寺|ジ|てら|temple|N4
+枚|マイ|—|counter for flat things|N3
+弟|テイ|おとうと|younger brother|N4
+郷|ゴウ|—|home town|N2
+常|ジョウ|つね|usual, always|N3
+横|オウ|よこ|side|N3
+作|サク|つく.る|make|N4
+韶|ショウ|—|harmony (in names)|N1
+警|ケイ|—|warn, guard|N3
+視|シ|—|look at|N2
+庁|チョウ|—|government office|N2
+広|コウ|ひろ.い|wide|N4
+質|シツ|—|quality; question|N4
+負|フ|ま.ける|lose|N3
+供|キョウ|とも|companion; offer (子供 = child)|N3
+基|キ|もと|base, foundation|N3
+保|ホ|たも.つ|keep, protect|N3
+集|シュウ|あつ.める|gather|N4
+乱|ラン|みだ.れる|disorder; free (乱取)|N2
+富|フ|とみ|wealth|N2
+義|ギ|—|righteousness|N3
+王|オウ|—|king|N3
+問|モン|と.う|question|N4
+戻|—|もど.る|return|N3
+`);
+
+JUDO_DOC.push(
+ {h:"{第二十五章|だいにじゅうごしょう}　{嘉納治五郎|かのうじごろう}の{柔道|じゅうどう}", en:"Chapter 25 · How Kanō Jigorō built judo", lv:"N4 · hearsay 〜そうです"},
+ {p:[
+  ["{今日|きょう} も {道場|どうじょう} で {練習|れんしゅう} が ありました/ある/pp 。","Today there was practice at the dōjō again."],
+  ["{投技|なげわざ} の {練習|れんしゅう} の {後|あと}/後//atode 、 {寝技|ねわざ} の {練習|れんしゅう} が {始|はじ}まりました/始まる/pp 。","After throwing practice, groundwork practice began."],
+  ["でも 、 わたし は {道場|どうじょう} の {隅|すみ} で {水|みず} を {飲|の}んでいました/飲む/teita 。","But I was in the corner of the dōjō, drinking water."]
+ ]},
+ {dlg:[
+  [S,"{康生|こうせい} 、 {何|なに}/何 を しています/する/teiru か 。 {寝技|ねわざ} の {時間|じかん} です よ 。","Kōsei, what are you doing? It's groundwork time."],
+  [K,"{先生|せんせい} 、 {寝技|ねわざ} は あまり {好|す}き じゃありません/です/jaarimasen 。 {投技|なげわざ} の ほう が かっこいい です 。","Sensei, I don't really like groundwork. Throws are cooler."],
+  [K,"{先週|せんしゅう} も {寝技|ねわざ} の {練習|れんしゅう} を {休|やす}んで/休む/te/teshimau しまいました/しまう/pp 。","I ended up skipping groundwork practice last week too."],
+  [S,"{康生|こうせい} ! それ は いけません/いけない/pr 。 {寝技|ねわざ} を {練習|れんしゅう}しないと/練習する/naito/naito 、 {本当|ほんとう} の {柔道家|じゅうどうか} に は なれません/なる/potprn 。","Kōsei! That won't do. If you don't practise groundwork, you can't become a real judoka."],
+  [S,"{柔道|じゅうどう} の {半分|はんぶん} は 、 {畳|たたみ} の {上|うえ} で {寝|ね}て/寝る/te/te_seq {戦|たたか}う/戦う/dict/clause {技|わざ} です 。","Half of judo is techniques you fight lying on the mat."],
+  [K,"すみません 。 でも 、 どうして {寝技|ねわざ} は そんなに {大切|たいせつ} です か 。","I'm sorry. But why is groundwork so important?"],
+  [S,"では 、 {座|すわ}ってください/座る/tekudasai/tekudasai 。 {柔道|じゅうどう} が どうやって できた/できる/past か 、 {話|はな}しましょう/話す/mashou 。","Then sit down. Let me tell you how judo came to be."]
+ ]},
+ {dlg:[
+  [S,"{嘉納|かのう}{治五郎|じごろう}/嘉納治五郎 {先生|せんせい} は {1860年|せんはっぴゃくろくじゅうねん}/年 に 、 {今|いま} の {神戸|こうべ} で {生|う}まれました/生まれる/pp 。","Kanō Jigorō was born in 1860, in what is now Kobe."],
+  [S,"{子供|こども} の とき は 、 {体|からだ} が {小|ちい}さくて/小さい/kute/kute {弱|よわ}かった/弱い/katta そう/そう:hearsay です 。","They say that as a child he was small and weak."],
+  [S,"{学校|がっこう} で は 、 {大|おお}きい {学生|がくせい} に よく いじめられた/いじめる/passpast/passive そう/そう:hearsay です 。","I hear he was often bullied by bigger students at school."],
+  [K,"{嘉納|かのう} {先生|せんせい} も {弱|よわ}かった/弱い/katta です か 。","Kanō-sensei was weak too?"],
+  [S,"はい 。 だから 、 {強|つよ}く/強い/ku/naru なる/なる/dict ために 、 {柔術|じゅうじゅつ} を {習|なら}いたい/習う/tai と {思|おも}いました/思う/pp/to_omou 。","Yes. So, to become strong, he wanted to learn jujutsu."],
+  [S,"{1877年|せんはっぴゃくななじゅうしちねん}/年 に {東京|とうきょう} の {大学|だいがく} に {入|はい}って/入る/te/te_seq 、 {天神真楊流|てんじんしんようりゅう} の {福田八之助|ふくだはちのすけ} {先生|せんせい} に {習|なら}いました/習う/pp 。","In 1877 he entered university in Tokyo, and learned from Fukuda Hachinosuke of Tenjin Shin'yō-ryū."],
+  [S,"{天神真楊流|てんじんしんようりゅう} は {固技|かためわざ} が {強|つよ}い {流派|りゅうは} でした/です/cpast 。 {柔道|じゅうどう} の {寝技|ねわざ} の {基本|きほん} も 、 ここ から {来|き}ています/来る/teiru 。","Tenjin Shin'yō-ryū was a school strong in grappling. The basics of judo groundwork come from here too."],
+  [S,"{福田|ふくだ} {先生|せんせい} が {亡|な}くなった/亡くなる/past/atode {後|あと}/後//atode 、 {磯正智|いそまさとも} {先生|せんせい} に {習|なら}いました/習う/pp 。","After Fukuda-sensei died, he learned from Iso Masatomo."],
+  [S,"その {後|あと}/後 、 {起倒流|きとうりゅう} の {飯久保恒年|いいくぼつねとし} {先生|せんせい} に も {習|なら}いました/習う/pp 。 {起倒流|きとうりゅう} は {投技|なげわざ} が {強|つよ}い {流派|りゅうは} です 。","After that he also learned from Iikubo Tsunetoshi of Kitō-ryū. Kitō-ryū is a school strong in throws."],
+  [K,"{崩|くず}し も {飯久保|いいくぼ} {先生|せんせい} から {習|なら}いました/習う/pp か 。","Did he learn kuzushi from Iikubo-sensei too?"],
+  [S,"そう {言|い}われています/言う/passte/passive 。 ある {日|ひ} 、 {嘉納|かのう} {先生|せんせい} は {飯久保|いいくぼ} {先生|せんせい} を {何度|なんど} も {投|な}げる/投げる/dict/kotogadekiru こと が できた/できる/past そう/そう:hearsay です 。","So it is said. One day, they say, Kanō was able to throw Iikubo-sensei again and again."],
+  [S,"{飯久保|いいくぼ} {先生|せんせい} は 「 もう {教|おし}える/教える/dict/clause こと は ありません/ある/pn 」 と {言|い}った/言う/past そう/そう:hearsay です 。","I hear Iikubo-sensei said, “I have nothing more to teach you.”"],
+  [S,"{先|さき} に {崩|くず}す/崩す/dict と/と:if 、 {大|おお}きい {人|ひと} も {小|ちい}さい {力|ちから} で {投|な}げられます/投げる/potpr/potential 。 これ が {大|おお}きい {発見|はっけん} でした/です/cpast 。","If you break balance first, you can throw even a big person with little strength. That was the big discovery."],
+  [K,"{嘉納|かのう} {先生|せんせい} は {柔術|じゅうじゅつ} を そのまま {教|おし}えました/教える/pp か 。","Did Kanō-sensei teach jujutsu just as it was?"],
+  [S,"いいえ 。 いろいろ な/な/na {流派|りゅうは} の いい ところ を {集|あつ}めました/集める/pp 。 {危|あぶ}ない {技|わざ} は {乱取|らんどり} で {使|つか}わない/使う/nai ように しました/する/pp 。","No. He gathered the good parts of many schools. He made sure dangerous techniques were not used in randori."],
+  [S,"そして 、 {安全|あんぜん} に/に:adv {全力|ぜんりょく} で {練習|れんしゅう} できる/できる/dict {乱取|らんどり} を {作|つく}りました/作る/pp 。","And he created randori, where you can practise at full strength, safely."],
+  [S,"{1882年|せんはっぴゃくはちじゅうにねん}/年 、 {東京|とうきょう} の {永昌寺|えいしょうじ} と いう/言う/dict/toiu お{寺|てら}/お寺 で 、 {講道館|こうどうかん} が {始|はじ}まりました/始まる/pp 。","In 1882 the Kodokan began, at a Tokyo temple called Eishō-ji."],
+  [K,"お{寺|てら}/お寺 です か 。 {道場|どうじょう} は {大|おお}きかった/大きい/katta です か 。","A temple? Was the dōjō big?"],
+  [S,"いいえ 。 {畳|たたみ} は {十二枚|じゅうにまい}/枚 だけ でした/です/cpast 。 {弟子|でし} は {九人|きゅうにん}/人:counter だった/だ/past そう/そう:hearsay です 。","No. It had only twelve mats. They say there were nine students."],
+  [K,"{弟子|でし} に は {有名|ゆうめい} な/な/na {人|ひと} が いました/いる/pp か 。","Were any of the students famous?"],
+  [S,"はい 。 {西郷四郎|さいごうしろう} 、 {富田常次郎|とみたつねじろう} 、 {横山作次郎|よこやまさくじろう} 、 {山下義韶|やましたよしつぐ} は 「 {講道館|こうどうかん} の {四天王|してんのう} 」 と {呼|よ}ばれました/呼ぶ/pass/passive 。","Yes. Saigō Shirō, Tomita Tsunejirō, Yokoyama Sakujirō and Yamashita Yoshitsugu were called “the Four Guardians of the Kodokan”."],
+  [S,"{西郷四郎|さいごうしろう} は {体|からだ} が {小|ちい}さかった/小さい/katta です が/が:but 、 {山嵐|やまあらし} と いう/言う/dict/toiu {技|わざ} で {有名|ゆうめい} です 。","Saigō Shirō was small, but he is famous for a technique called yama-arashi."],
+  [S,"{1886年|せんはっぴゃくはちじゅうろくねん}/年 ごろ 、 {警視庁|けいしちょう} の {大会|たいかい} で 、 {講道館|こうどうかん} の {選手|せんしゅ} は {柔術|じゅうじゅつ} の {選手|せんしゅ} に たくさん {勝|か}った/勝つ/past そう/そう:hearsay です 。","They say that around 1886, at a Tokyo police tournament, the Kodokan's fighters won many matches against jujutsu fighters."],
+  [S,"それから 、 {柔道|じゅうどう} は {日本中|にほんじゅう} に {広|ひろ}がりました/広がる/pp 。","After that, judo spread all over Japan."],
+  [K,"{先生|せんせい} 、 {投技|なげわざ} の {話|はなし} ばかり です ね 。 {寝技|ねわざ} は ?","Sensei, it's all about throws. What about groundwork?"],
+  [S,"いい {質問|しつもん} です 。 {講道館|こうどうかん} は {投技|なげわざ} が {強|つよ}かった/強い/katta です 。 でも 、 {寝技|ねわざ} で {負|ま}けた/負ける/past/takotogaaru こと も あります/ある/pr/takotogaaru 。","Good question. The Kodokan was strong at throwing. But it has lost on the ground, too."],
+  [S,"その {話|はなし} は {明日|あした} しましょう/する/mashou 。 {今日|きょう} は {寝技|ねわざ} の {練習|れんしゅう} に {戻|もど}ってください/戻る/tekudasai/tekudasai !","We'll have that story tomorrow. Today, get back to groundwork practice!"]
+ ]}
+);
+
+// ---------- Chapter 26 · history: Fusen-ryū, Kōsen judo and why groundwork matters · grammar: 〜ようになる ----------
+// Real people and events. Dates and details vary between accounts, so Sensei says 〜そうです / 〜と言われています.
+addLex({
+ "ように:naru":["","(so that) … → ようになる: come to …, become able to …","particle","Dictionary form + ようになる describes a change over time: できるようになる = become able to.",["youninaru"]],
+ "続き":["つづき","continuation, the rest (of a story)","n","",[]],
+ "明治":["めいじ","the Meiji era (1868–1912)","name","",[]],
+ "時代":["じだい","era, period","n","",[]],
+ "不遷流":["ふせんりゅう","Fusen-ryū (a jujutsu school)","name","A jujutsu school known for its groundwork.",[]],
+ "田辺又右衛門":["たなべまたえもん","Tanabe Mataemon (1869–1942), Fusen-ryū master","name","Known as a groundwork expert; often called 「寝技の田辺」.",[]],
+ "田辺":["たなべ","Tanabe (family name)","name","",[]],
+ "引き込む":["ひきこむ","to pull in; (judo) to pull the opponent down into groundwork","v5","Noun: 引き込み (hiki-komi).",[]],
+ "引き込み":["ひきこみ","hiki-komi — pulling the opponent down into groundwork","n","",[]],
+ "上手":["じょうず","good at, skilful","na-adj","",[]],
+ "1890年代":["せんはっぴゃくきゅうじゅうねんだい","the 1890s","n","年代 = decade.",[]],
+ "戸張滝三郎":["とばりたきさぶろう","Tobari Takisaburō, a Kodokan judoka","name","Accounts say he lost to Tanabe Mataemon on the ground.",[]],
+ "など":["","and so on, such as","particle","",[]],
+ "怒る":["おこる","to get angry","v5","",[]],
+ "理由":["りゆう","reason","n","",[]],
+ "研究する":["けんきゅうする","to study, research","vs","",[]],
+ "影響":["えいきょう","influence","n","影響を与える = to influence.",[]],
+ "与える":["あたえる","to give","v1","",[]],
+ "高専":["こうせん","kōsen — the pre-war higher schools and specialist colleges","n","Short for 高等学校 and 専門学校 (in the old school system).",[]],
+ "高専柔道":["こうせんじゅうどう","Kōsen judo","n","Judo of the pre-war higher schools and colleges, famous for its groundwork.",[]],
+ "高等学校":["こうとうがっこう","(pre-war) higher school","n","Today 高等学校 means high school; before 1950 it was a school for students of university age.",[]],
+ "専門学校":["せんもんがっこう","specialist college","n","",[]],
+ "京都":["きょうと","Kyoto","name","",[]],
+ "若い":["わかい","young","i-adj","",[]],
+ "ルール":["","rule(s)","n","",[]],
+ "何時間":["なんじかん","how many hours; (+も) for hours","n","",[]],
+ "立ち技":["たちわざ","tachi-waza — standing techniques","n","",[]],
+ "難しい":["むずかしい","difficult","i-adj","",[]],
+ "変える":["かえる","to change","v1","",[]],
+ "自分たち":["じぶんたち","themselves, ourselves","pron","",[]],
+ "続く":["つづく","to continue","v5","",[]],
+ "何年":["なんねん","how many years; (+も) for years","n","",[]],
+ "七帝柔道":["ななていじゅうどう","Nanatei judo","n","Judo of the seven former imperial universities, which still keeps Kōsen-style rules.",[]],
+ "名前":["なまえ","name","n","",[]],
+ "わかる":["","to understand","v5","",[]],
+ "教える":["おしえる","to teach","v1","",[]],
+ "最初":["さいしょ","first, the beginning","n","",[]]
+});
+addKanji(`
+遷|セン|うつ.る|move, shift|N1
+辺|ヘン|あた.り|vicinity|N2
+又|ユウ|また|again|N1
+衛|エイ|—|guard|N2
+込|—|こ.む|go into, crowd|N3
+戸|コ|と|door|N3
+張|チョウ|は.る|stretch|N3
+滝|—|たき|waterfall|N1
+怒|ド|おこ.る|anger|N3
+由|ユ|よし|reason|N3
+研|ケン|と.ぐ|polish, sharpen|N3
+究|キュウ|きわ.める|research|N3
+影|エイ|かげ|shadow|N2
+響|キョウ|ひび.く|echo|N2
+与|ヨ|あた.える|give|N2
+専|セン|もっぱ.ら|specialty|N3
+都|ト|みやこ|capital|N4
+難|ナン|むずか.しい|difficult|N3
+変|ヘン|か.える|change|N4
+続|ゾク|つづ.く|continue|N3
+帝|テイ|—|emperor|N1
+最|サイ|もっと.も|most|N3
+初|ショ|はじ.め|first|N3
+不|フ|—|not, un-|N3
+理|リ|—|reason, logic|N4
+等|トウ|ひと.しい|equal; grade|N3
+若|ジャク|わか.い|young|N3
+知|チ|し.る|know|N4
+治|ジ|なお.る|govern; heal|N3
+`);
+
+JUDO_DOC.push(
+ {h:"{第二十六章|だいにじゅうろくしょう}　{寝技|ねわざ}と {高専柔道|こうせんじゅうどう}", en:"Chapter 26 · Groundwork and the Kōsen story", lv:"N4 · 〜ようになる"},
+ {p:[
+  ["{次|つぎ} の {日|ひ} 、 わたし は {早|はや}く/早い/ku {道場|どうじょう} に {行|い}きました/行く/pp 。","The next day I went to the dōjō early."],
+  ["{先生|せんせい} は もう {畳|たたみ} の {上|うえ} に {座|すわ}っていました/座る/teita 。","Sensei was already sitting on the mat."]
+ ]},
+ {dlg:[
+  [S,"{昨日|きのう} の {話|はなし} の {続|つづ}き です 。 {明治|めいじ} の {時代|じだい} に 、 {不遷流|ふせんりゅう} と いう/言う/dict/toiu {柔術|じゅうじゅつ} の {流派|りゅうは} が ありました/ある/pp 。","Here's the rest of yesterday's story. In the Meiji era there was a jujutsu school called Fusen-ryū."],
+  [S,"{不遷流|ふせんりゅう} の {田辺又右衛門|たなべまたえもん} は {寝技|ねわざ} が とても {強|つよ}くて/強い/kute/kute 、 「 {寝技|ねわざ} の {田辺|たなべ} 」 と {呼|よ}ばれました/呼ぶ/pass/passive 。","Tanabe Mataemon of Fusen-ryū was very strong at groundwork, and was called “Groundwork Tanabe”."],
+  [S,"{田辺|たなべ} は {試合|しあい} が {始|はじ}まる/始まる/dict と/と:if 、 すぐ {相手|あいて} を {畳|たたみ} の {上|うえ} に {引|ひ}き{込|こ}みました/引き込む/pp 。","As soon as a match began, Tanabe would pull his opponent down onto the mat."],
+  [S,"{講道館|こうどうかん} の {選手|せんしゅ} は {立|た}ち{技|わざ}/立ち技 が {上手|じょうず} でした/です/cpast 。 でも 、 {寝技|ねわざ} に なる/なる/dict と/と:if 、 {逃|に}げる/逃げる/dict/kotogadekiru こと が できませんでした/できる/ppn 。","The Kodokan's fighters were good at standing techniques. But once it went to the ground, they couldn't escape."],
+  [S,"{1890年代|せんはっぴゃくきゅうじゅうねんだい} に 、 {田辺|たなべ} は {講道館|こうどうかん} の {戸張滝三郎|とばりたきさぶろう} など に {寝技|ねわざ} で {勝|か}った/勝つ/past そう/そう:hearsay です 。","They say that in the 1890s Tanabe beat Kodokan judoka such as Tobari Takisaburō with groundwork."],
+  [K,"{講道館|こうどうかん} が {負|ま}けました/負ける/pp か ! {嘉納|かのう} {先生|せんせい} は {怒|おこ}りました/怒る/pp か 。","The Kodokan lost?! Did Kanō-sensei get angry?"],
+  [S,"いいえ 。 {嘉納|かのう} {先生|せんせい} は {負|ま}けた/負ける/past/clause {理由|りゆう} を よく {考|かんが}えました/考える/pp 。 そして 、 {寝技|ねわざ} を もっと {研究|けんきゅう}しました/研究する/pp 。","No. Kanō-sensei thought hard about why they had lost. Then he studied groundwork much more."],
+  [S,"{講道館|こうどうかん} の {選手|せんしゅ} も 、 {寝技|ねわざ} が {上手|じょうず} に/に:adv できる/できる/dict ように/ように:naru なりました/なる/pp 。","The Kodokan's fighters became good at groundwork too."],
+  [S,"{不遷流|ふせんりゅう} の {寝技|ねわざ} は 、 {講道館|こうどうかん} の {固技|かためわざ} に も {影響|えいきょう} を {与|あた}えた/与える/past と {言|い}われています/言う/passte/passive 。","It is said that Fusen-ryū groundwork also influenced the Kodokan's grappling techniques."],
+  [K,"{先生|せんせい} 、 「 {高専柔道|こうせんじゅうどう} 」 と いう/言う/dict/toiu {言葉|ことば} を {聞|き}いた/聞く/past/takotogaaru こと が あります/ある/pr/takotogaaru 。 それ も {寝技|ねわざ} の {話|はなし} です か 。","Sensei, I've heard the words “Kōsen judo”. Is that a groundwork story too?"],
+  [S,"そう です 。 {高専|こうせん} は 、 {昔|むかし} の 「 {高等学校|こうとうがっこう} 」 と 「 {専門学校|せんもんがっこう} 」 の こと です 。 {今|いま} の {大学生|だいがくせい} ぐらい の {若|わか}い {人|ひと} たち でした/です/cpast 。","Yes. Kōsen means the old higher schools and specialist colleges. Their students were young people about the age of today's university students."],
+  [S,"{1914年|せんきゅうひゃくじゅうよねん}/年 から 、 {京都|きょうと} の {大学|だいがく} で {高専|こうせん} の {柔道|じゅうどう} の {大会|たいかい} が {始|はじ}まりました/始まる/pp 。","From 1914, a judo tournament for these schools began at a university in Kyoto."],
+  [S,"その {大会|たいかい} の ルール で は 、 {投|な}げないで/投げる/naidew 、 すぐ {寝技|ねわざ} に {引|ひ}き{込|こ}んでも/引き込む/temoii/temoii いい でした/です/cpast 。","Under that tournament's rules, you were allowed to pull straight down into groundwork without throwing."],
+  [S,"だから 、 {高専|こうせん} の {学生|がくせい} は {毎日|まいにち} {何時間|なんじかん} も {寝技|ねわざ} を {練習|れんしゅう}しました/練習する/pp 。","So Kōsen students practised groundwork for hours every day."],
+  [S,"{立|た}ち{技|わざ}/立ち技 の {強|つよ}い {選手|せんしゅ} も 、 {高専|こうせん} の {選手|せんしゅ} に {寝技|ねわざ} で {勝|か}つ/勝つ/dict の は {難|むずか}しかった/難しい/katta そう/そう:hearsay です 。","They say even strong standing fighters found it hard to beat Kōsen fighters on the ground."],
+  [K,"{寝技|ねわざ} だけ で {勝|か}ちました/勝つ/pp か 。 すごい です ね 。","They won with groundwork alone? That's amazing."],
+  [S,"{寝技|ねわざ} が あまり {強|つよ}かった/強い/katta から/から:because 、 {講道館|こうどうかん} は {1925年|せんきゅうひゃくにじゅうごねん}/年 に ルール を {変|か}えました/変える/pp 。","Because their groundwork was so strong, the Kodokan changed its rules in 1925."],
+  [S,"{投|な}げないで/投げる/naidew {寝技|ねわざ} に {引|ひ}き{込|こ}む/引き込む/dict の は 、 {難|むずか}しく/難しい/ku/naru なりました/なる/pp 。","Pulling down into groundwork without a throw became harder."],
+  [S,"でも 、 {高専|こうせん} の {大会|たいかい} は {自分|じぶん}たち/自分たち の ルール で {続|つづ}きました/続く/pp 。","But the Kōsen tournaments carried on with their own rules."],
+  [S,"{今|いま} も 、 その ルール は 「 {七帝柔道|ななていじゅうどう} 」 と いう/言う/dict/toiu {名前|なまえ} で {続|つづ}いています/続く/teiru 。","Even now, those rules live on under the name “Nanatei judo”."],
+  [K,"{先生|せんせい} 、 わかりました/わかる/pp 。 {投技|なげわざ} だけ で は 、 {柔道|じゅうどう} の {半分|はんぶん} です ね 。","Sensei, I understand. With throws alone, you only have half of judo."],
+  [S,"そう です 。 {試合|しあい} が {寝技|ねわざ} に なった/なる/past {場合|ばあい} 、 {寝技|ねわざ} を {知|し}らない/知る/nai と/と:if 、 {何|なに}/何 も できません/できる/pn よ 。","That's right. If a match goes to the ground and you don't know groundwork, you can't do anything."],
+  [S,"{田辺|たなべ} も {高専|こうせん} の {学生|がくせい} も 、 {毎日|まいにち} {練習|れんしゅう}した/練習する/past から/から:because {強|つよ}く/強い/ku/naru なりました/なる/pp 。","Tanabe and the Kōsen students got strong because they practised every day."],
+  [K,"はい 。 もう {寝技|ねわざ} の {練習|れんしゅう} を {休|やす}みません/休む/pn 。 {寝技|ねわざ} も {上手|じょうず} に/に:adv できる/できる/dict ように/ように:naru なりたい/なる/tai です 。","Yes. I won't skip groundwork practice any more. I want to become good at groundwork too."],
+  [S,"よし 。 {明日|あした} から 、 {固技|かためわざ} を {一|ひと}つ/一つ ずつ {教|おし}えます/教える/pr 。 {最初|さいしょ} は {抑込技|おさえこみわざ} です 。","Good. From tomorrow I'll teach you the grappling techniques one at a time. Pins come first."]
+ ]}
+);
+
+// ---------- Chapter 27 · 抑込技 69–73 · grammar: 〜ておく ----------
 Object.assign(LEXJ, {
  "おく":["","do in advance; keep as it is (after a て-form)","aux-v5","〜ておく: 腕を伸ばしておく = keep the arm straight. Written in hiragana.",["teoku"]],
  "崩袈裟固":["くずれけさがため","modified scarf hold","technique","崩れ = broken, modified.",[]],
@@ -1950,7 +2212,7 @@ addKanji(`
 `);
 
 JUDO_DOC.push(
- {h:"{第二十五章|だいにじゅうごしょう}　{抑込技|おさえこみわざ}（{一|いち}）", en:"Chapter 25 · Pins (1)", lv:"N4 · 〜ておく"},
+ {h:"{第二十七章|だいにじゅうななしょう}　{抑込技|おさえこみわざ}（{一|いち}）", en:"Chapter 27 · Pins (1)", lv:"N4 · 〜ておく"},
  {dlg:[
   [S,"{今日|きょう} から {固技|かためわざ} です 。 {固技|かためわざ} に は {抑込技|おさえこみわざ} 、 {絞技|しめわざ} 、 {関節技|かんせつわざ} が あります/ある/pr 。","From today, katame-waza. Katame-waza has pins, strangles and joint locks."],
   [K,"{抑込技|おさえこみわざ} は いくつ あります/ある/pr か 。","How many pins are there?"],
@@ -2024,7 +2286,7 @@ JUDO_DOC.push(
  ]}
 );
 
-// ---------- Chapter 26 · 抑込技 74–78 · grammar: causative ----------
+// ---------- Chapter 28 · 抑込技 74–78 · grammar: causative ----------
 Object.assign(LEXJ, {
  "崩上四方固":["くずれかみしほうがため","modified upper four-quarter hold","technique","",[]],
  "浮固":["うきがため","floating hold","technique","Added to the Kodokan list in 2017.",[]],
@@ -2051,7 +2313,7 @@ addKanji(`
 `);
 
 JUDO_DOC.push(
- {h:"{第二十六章|だいにじゅうろくしょう}　{抑込技|おさえこみわざ}（{二|に}）", en:"Chapter 26 · Pins (2)", lv:"N4 · causative 〜せる・〜させる"},
+ {h:"{第二十八章|だいにじゅうはっしょう}　{抑込技|おさえこみわざ}（{二|に}）", en:"Chapter 28 · Pins (2)", lv:"N4 · causative 〜せる・〜させる"},
  {dlg:[
   [S,"{抑込技|おさえこみわざ} で {一番|いちばん} {大切|たいせつ} な こと は 、 {受|うけ}/受 を {動|うご}かせない/動く/caus/causative こと です 。","The most important thing in a pin is not letting uke move."],
   [K,"「 {動|うご}かせない/動く/caus 」 は 「 {動|うご}く/動く/dict こと を させない/する/caus 」 と いう/言う/dict {意味|いみ} です か 。","Does ugokasenai mean “not let them move”?"],
@@ -2118,7 +2380,7 @@ JUDO_DOC.push(
  ]}
 );
 
-// ---------- Chapter 27 · 絞技 79–84 · grammar: 〜のに ----------
+// ---------- Chapter 29 · 絞技 79–84 · grammar: 〜のに ----------
 Object.assign(LEXJ, {
  "のに":["","although, even though","particle","Plain form + のに (だ → な): 小さいのに強い = strong though small.",["noni"]],
  "絞技":["しめわざ","strangles, chokes","n","",[]],
@@ -2175,7 +2437,7 @@ addKanji(`
 `);
 
 JUDO_DOC.push(
- {h:"{第二十七章|だいにじゅうななしょう}　{絞技|しめわざ}（{一|いち}）", en:"Chapter 27 · Strangles (1)", lv:"N4 · 〜のに"},
+ {h:"{第二十九章|だいにじゅうきゅうしょう}　{絞技|しめわざ}（{一|いち}）", en:"Chapter 29 · Strangles (1)", lv:"N4 · 〜のに"},
  {dlg:[
   [S,"{絞技|しめわざ} の {前|まえ} に 、 {規則|きそく} を {覚|おぼ}えて/覚える/te/tekudasai ください 。","Before strangles, learn the rules."],
   [S,"{一|ひと}つ/一つ 、 {苦|くる}しい とき は 、 {手|て} か {足|あし} で {二回|にかい} {叩|たた}きます/叩く/pr 。 これ が {参|まい}った です 。","One: when it's too much, tap twice with a hand or foot. That's the submission."],
@@ -2259,7 +2521,7 @@ JUDO_DOC.push(
  ]}
 );
 
-// ---------- Chapter 28 · 絞技 85–90 · grammar: 〜ずに ----------
+// ---------- Chapter 30 · 絞技 85–90 · grammar: 〜ずに ----------
 Object.assign(LEXJ, {
  "片手絞":["かたてじめ","one-hand strangle","technique","",[]],
  "両手絞":["りょうてじめ","two-hand strangle","technique","",[]],
@@ -2295,7 +2557,7 @@ addKanji(`
 `);
 
 JUDO_DOC.push(
- {h:"{第二十八章|だいにじゅうはっしょう}　{絞技|しめわざ}（{二|に}）", en:"Chapter 28 · Strangles (2)", lv:"N3 · 〜ずに"},
+ {h:"{第三十章|だいさんじっしょう}　{絞技|しめわざ}（{二|に}）", en:"Chapter 30 · Strangles (2)", lv:"N3 · 〜ずに"},
  {dlg:[
   [K,"{先生|せんせい} 、 {昨日|きのう} {寝|ね}ずに/寝る/zuni/zuni {絞技|しめわざ} の {本|ほん} を {読|よ}みました/読む/pp 。","Sensei, last night I read a book on strangles without sleeping."],
   [S,"{寝|ね}ないと/寝る/naito/naito 、 {覚|おぼ}えられません/覚える/potprn よ 。 {今日|きょう} は {残|のこ}り の {六|むっ}つ/六つ です 。","If you don't sleep, you can't remember. Today, the remaining six."]
@@ -2369,7 +2631,7 @@ JUDO_DOC.push(
  ]}
 );
 
-// ---------- Chapter 29 · 関節技 91–95 · grammar: 〜ば〜ほど ----------
+// ---------- Chapter 31 · 関節技 91–95 · grammar: 〜ば〜ほど ----------
 Object.assign(LEXJ, {
  "ほど":["","the more … (in 〜ば〜ほど); about, to the extent","particle","ば form + dictionary form + ほど = the more …, the more ….",["ba_hodo"]],
  "関節技":["かんせつわざ","joint locks","n","In judo, only the elbow joint may be attacked.",[]],
@@ -2412,7 +2674,7 @@ addKanji(`
 `);
 
 JUDO_DOC.push(
- {h:"{第二十九章|だいにじゅうきゅうしょう}　{関節技|かんせつわざ}（{一|いち}）", en:"Chapter 29 · Joint locks (1)", lv:"N3 · 〜ば〜ほど"},
+ {h:"{第三十一章|だいさんじゅういっしょう}　{関節技|かんせつわざ}（{一|いち}）", en:"Chapter 31 · Joint locks (1)", lv:"N3 · 〜ば〜ほど"},
  {dlg:[
   [S,"{柔道|じゅうどう} の {関節技|かんせつわざ} は 、 {肘関節|ひじかんせつ} だけ です 。 {肩|かた} や {手首|てくび} や {膝|ひざ} は {攻|せ}めて/攻める/te/tewaikenai は いけません 。","Judo joint locks are on the elbow joint only. You must not attack the shoulder, wrist or knee."],
   [K,"{強|つよ}く/強い/ku/adverb {掛|か}ければ/掛ける/ba/ba_hodo {掛|か}ける/掛ける/dict ほど 、 いい です か 。","Is it better the harder you apply it?"],
@@ -2481,7 +2743,7 @@ JUDO_DOC.push(
  ]}
 );
 
-// ---------- Chapter 30 · 関節技 96–100 · grammar: 〜はず ----------
+// ---------- Chapter 32 · 関節技 96–100 · grammar: 〜はず ----------
 Object.assign(LEXJ, {
  "はず":["","should be, is expected to","n","Plain form + はずです: 痛いはずです = it ought to hurt.",["hazu"]],
  "腕挫腹固":["うでひしぎはらがため","stomach armlock","technique","",[]],
@@ -2513,7 +2775,7 @@ addKanji(`
 `);
 
 JUDO_DOC.push(
- {h:"{第三十章|だいさんじっしょう}　{関節技|かんせつわざ}（{二|に}）", en:"Chapter 30 · Joint locks (2)", lv:"N4 · 〜はず"},
+ {h:"{第三十二章|だいさんじゅうにしょう}　{関節技|かんせつわざ}（{二|に}）", en:"Chapter 32 · Joint locks (2)", lv:"N4 · 〜はず"},
  {dlg:[
   [K,"{先生|せんせい} 、 {今日|きょう} で {百|ひゃく} の {技|わざ} が {全部|ぜんぶ} {終|お}わる/終わる/dict はず です 。","Sensei, today we should finish all hundred techniques."],
   [S,"そう です 。 {残|のこ}り は {五|いつ}つ/五つ です 。 {全部|ぜんぶ} {腕挫|うでひしぎ} と 、 {最後|さいご} に {禁止技|きんしわざ} が {一|ひと}つ/一つ です 。","That's right. Five left. Four more straight-arm locks, and finally one prohibited technique."]
@@ -2572,7 +2834,7 @@ JUDO_DOC.push(
  ]}
 );
 
-// ---------- Chapter 31 · ending · grammar: volitional ----------
+// ---------- Chapter 33 · ending · grammar: volitional ----------
 Object.assign(LEXJ, {
  "考え":["かんがえ","idea, thought","n","",[]],
  "僕":["ぼく","I (boys, men)","pron","",[]],
@@ -2607,7 +2869,7 @@ addKanji(`
 `);
 
 JUDO_DOC.push(
- {h:"{第三十一章|だいさんじゅういっしょう}　{百|ひゃく}の{技|わざ}の あと", en:"Chapter 31 · After the hundred techniques", lv:"N4 · volitional 〜(よ)う"},
+ {h:"{第三十三章|だいさんじゅうさんしょう}　{百|ひゃく}の{技|わざ}の あと", en:"Chapter 33 · After the hundred techniques", lv:"N4 · volitional 〜(よ)う"},
  {dlg:[
   [K,"{先生|せんせい} 、 {百|ひゃく} の {技|わざ} を {全部|ぜんぶ} {習|なら}いました/習う/pp 。","Sensei, I've learned all hundred techniques."],
   [S,"よく {頑張|がんば}りました/頑張る/pp 。 でも 、 {習|なら}う/習う/dict こと と できる/できる/dict こと は {違|ちが}います/違う/pr よ 。","Well done. But learning a technique and being able to do it are different things."],
