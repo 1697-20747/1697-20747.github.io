@@ -2,3 +2,7 @@ public/
 resources/_gen/
 .hugo_build.lock
 .DS_Store
+
+# BJJ stand-up cards: private for now (kept locally, not deployed). Remove these lines to publish.
+content/blog/bjj/stand-up-five-outcomes.md
+static/html/bjj-standup/
