@@ -211,6 +211,9 @@ function setState(){
   $("p-stop").disabled = !(playing || paused);
   $("p-pause").hidden = paused;
   $("p-cont").hidden = !paused;
+  $("fab").hidden = !(playing || paused);
+  $("f-pause").hidden = paused;
+  $("f-cont").hidden = !paused;
 }
 function setPlaying(on){ playing = on; if (on) paused = false; setState(); }
 function stop(){
@@ -483,6 +486,9 @@ $("p-words").onclick = () => readWords();
 $("p-pause").onclick = pause;
 $("p-cont").onclick = resume;
 $("p-stop").onclick = stop;
+$("f-pause").onclick = pause;
+$("f-cont").onclick = resume;
+$("f-stop").onclick = stop;
 $("p-start").onclick = toStart;
 setState();
 
