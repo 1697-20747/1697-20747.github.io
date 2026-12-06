@@ -45,9 +45,10 @@
   <label class="field">Speed <input type="range" id="p-rate" min="0.5" max="1.3" step="0.05" value="0.85"><span id="p-rate-v">0.85</span></label>
   <label class="field">Voice <select id="p-voice"></select></label>
   <label class="field">Read as <select id="p-mode"><option value="kana">kana (exact readings)</option><option value="kanji">kanji (natural)</option></select></label>
+  <button class="btn" id="p-save" hidden title="Download all recorded audio so read-aloud works with no connection">⤓ Save audio offline</button><span class="small" id="p-save-st"></span>
   <button class="tog" id="t-say" aria-pressed="true" title="Say each word as you move to it">Say on select</button>
   <span class="warn" id="p-warn" hidden></span>
-  <p class="tts-note">Note: reading aloud uses your own device's speech voices, so it depends on your device and browser. Voice quality, the voices on offer and whether it works at all will vary; some devices need a Japanese voice installed first.</p>
+  <p class="tts-note">Note: “Recorded” voices (when shown) are natural neural voices made once with Microsoft Azure and stored with the reader, so they sound the same on every device and work offline; speed 0.5 plays a genuine slow recording. Voices marked (device) are your phone or computer's own, so their quality varies and some devices need a Japanese voice installed first.</p>
 </div>
 
 <div class="fab" id="fab" role="toolbar" aria-label="Reading controls" hidden>
@@ -72,6 +73,7 @@
 <script src="data/judo_lex.js"></script>
 <script src="data/kanji_extra.js"></script>
 <script src="data/waza_text.js"></script>
+<script src="data/audio_index.js"></script>
 <script src="judo.js"></script>
 <script>
 if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));

@@ -1,10 +1,11 @@
 // Offline support for the judo reader. Same-origin files: network first, cached copy when offline,
 // so updates pushed to the blog show up on the next online launch. Google Fonts: cached after first use.
 // Bump VERSION when the file list changes.
-const VERSION = "judo-v8";
+const VERSION = "judo-v9";
+const AUDIO_CACHE = "audio-judo-v1";   // recorded clips: names are content hashes, so they never change; kept across versions
 const FILES = [
   "./", "index.html", "judo.css", "judo.js",
-  "data/n5.js", "data/judo_text.js", "data/judo_lex.js", "data/kanji_extra.js", "data/waza_text.js",
+  "data/n5.js", "data/judo_text.js", "data/judo_lex.js", "data/kanji_extra.js", "data/waza_text.js", "data/audio_index.js",
   "manifest.webmanifest", "icon-180.png", "icon-192.png", "icon-512.png"
 ];
 
@@ -33,6 +34,30 @@ self.addEventListener("fetch", e => {
   }
 
   if (url.origin !== location.origin) return;
+
+  // Recorded clips: cache first. Safari asks for audio in byte ranges, so answer Range requests from the
+  // whole cached file with a 206 (a plain 200 from a service worker makes iPhone audio fail).
+  if (url.pathname.includes("/judo-story/audio/")) {
+    e.respondWith((async () => {
+      const c = await caches.open(AUDIO_CACHE);
+      const key = url.origin + url.pathname;
+      let r = await c.match(key);
+      if (!r) {
+        r = await fetch(key);
+        if (!r.ok) return r;
+        await c.put(key, r.clone());
+      }
+      const range = req.headers.get("range");
+      if (!range) return r;
+      const buf = await r.arrayBuffer();
+      const m = /bytes=(\d*)-(\d*)/.exec(range) || [];
+      const start = m[1] ? +m[1] : 0, end = m[2] ? Math.min(+m[2], buf.byteLength - 1) : buf.byteLength - 1;
+      return new Response(buf.slice(start, end + 1), { status: 206, headers: {
+        "Content-Type": r.headers.get("Content-Type") || "audio/mpeg",
+        "Content-Range": `bytes ${start}-${end}/${buf.byteLength}`, "Content-Length": String(end - start + 1), "Accept-Ranges": "bytes" } });
+    })());
+    return;
+  }
   e.respondWith(
     fetch(req).then(r => {
       if (r.ok) { const copy = r.clone(); caches.open(VERSION).then(c => c.put(req, copy)); }

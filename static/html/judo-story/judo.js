@@ -162,6 +162,35 @@ document.addEventListener("click", ev => {
 
 // ---------- speech ----------
 const hasTTS = "speechSynthesis" in window;
+// Recorded audio (data/audio_index.js, made by tools/build_audio.mjs): every sentence and word at natural pace
+// and at Azure's own slow pace (REC.slow, e.g. 0.5). The speed slider picks the nearer recording and only nudges
+// its playback rate, so slow speech still sounds natural. Anything without a clip falls back to the device voice.
+const REC = typeof AUDIO !== "undefined" && AUDIO ? AUDIO : null;
+const REC_VOICE = "__recorded";
+const player = new Audio();
+player.preload = "auto";
+function useRec(){ return REC && $("p-voice").value === REC_VOICE; }
+function clipFor(kind, key){
+  const e = REC && REC[kind][key];
+  if (!e) return null;
+  const rate = +$("p-rate").value;
+  // Use the slow clip below the geometric midpoint of the two paces (0.71 for a 0.5 slow clip).
+  let i = rate < Math.sqrt(REC.slow) ? 1 : 0;
+  if (!e[i]) i = 1 - i;
+  return {src: `audio/${e[i]}.${REC.ext}`, rate: rate / (i ? REC.slow : 1)};
+}
+function playClip(clip, text, done){
+  let finished = false;
+  const fin = () => { if (finished) return; finished = true; player.onended = player.onerror = null; if (done) done(); };
+  player.onended = fin;
+  player.onerror = () => { player.onerror = null; player.onended = null; finished = true; sayDevice(text, done); };
+  player.src = clip.src;
+  player.preservesPitch = true;
+  player.playbackRate = Math.min(4, Math.max(0.25, clip.rate));
+  const pr = player.play();
+  if (pr) pr.catch(() => { if (!finished){ finished = true; player.onended = player.onerror = null; sayDevice(text, done); } });
+}
+function hush(){ if (hasTTS) speechSynthesis.cancel(); player.onended = player.onerror = null; player.pause(); }
 let voices = [];
 let runId = 0;
 function loadVoices(){
@@ -169,31 +198,43 @@ function loadVoices(){
   voices = speechSynthesis.getVoices().filter(v => /^ja/i.test(v.lang));
   const sel = $("p-voice");
   const saved = store.get("voice");
-  sel.innerHTML = voices.map(v => `<option value="${v.name}"${v.name === saved ? " selected" : ""}>${v.name}</option>`).join("");
+  sel.innerHTML = (REC ? `<option value="${REC_VOICE}">Recorded (natural voices, works offline)</option>` : "") +
+    voices.map(v => `<option value="${v.name}"${v.name === saved ? " selected" : ""}>${v.name} (device)</option>`).join("");
   const w = $("p-warn");
-  if (!voices.length){
+  if (REC) w.hidden = true;
+  else if (!voices.length){
     w.hidden = false;
     w.textContent = "No Japanese voice found. On a Mac: System Settings › Accessibility › Spoken Content › System Voice › Manage Voices, add a Japanese voice (e.g. Kyoko), then reload.";
   } else w.hidden = true;
 }
 if (hasTTS){ loadVoices(); speechSynthesis.onvoiceschanged = loadVoices; }
+else if (REC) loadVoices();
 else { $("p-warn").hidden = false; $("p-warn").textContent = "This browser has no speech support."; }
 
-function speechText(ti){
+function speechText(ti, kana){
   const t = TOKS[ti];
-  if ($("p-mode").value === "kanji") return t.plain;
+  if (!kana && $("p-mode").value === "kanji") return t.plain;
   if (t.lemma === "は") return "わ";
   if (t.lemma === "へ") return "え";
   return kanaOf(t.surf);
 }
-function sentenceText(si){
-  return SENTS[si].parts.map(p => p.p ? (p.p === "「" || p.p === "」" ? "" : p.p) : speechText(p.t)).join("");
+function sentenceText(si, kana){
+  return SENTS[si].parts.map(p => p.p ? (p.p === "「" || p.p === "」" ? "" : p.p) : speechText(p.t, kana)).join("");
 }
-function say(text, done){
+// Speak one sentence / one word: the recording if there is one, otherwise the device voice.
+function sayS(si, done){
+  const c = useRec() && clipFor("s", sentenceText(si, true));
+  if (c) playClip(c, sentenceText(si), done); else sayDevice(sentenceText(si), done);
+}
+function sayW(ti, done){
+  const c = useRec() && clipFor("w", TOKS[ti].plain + "|" + speechText(ti, true));
+  if (c) playClip(c, speechText(ti), done); else sayDevice(speechText(ti), done);
+}
+function sayDevice(text, done){
   if (!hasTTS || !text) { if (done) setTimeout(done, 300); return; }
   const u = new SpeechSynthesisUtterance(text);
   u.lang = "ja-JP";
-  const v = voices.find(v => v.name === $("p-voice").value) || voices[0];
+  const v = voices.find(v => v.name === $("p-voice").value) || voices.find(v => /kyoko|otoya|o-ren/i.test(v.name)) || voices[0];
   if (v) u.voice = v;
   u.rate = +$("p-rate").value;
   if (done){ u.onend = done; u.onerror = done; }
@@ -206,7 +247,7 @@ let mode = null;      // "story" | "words" while playing or paused
 let pos = 0;          // sentence index (story) or token index (words) currently being read
 let paused = false;
 function clearSpeaking(){ document.querySelectorAll(".sent.speaking").forEach(e => e.classList.remove("speaking")); }
-function halt(){ runId++; if (hasTTS) speechSynthesis.cancel(); }
+function halt(){ runId++; hush(); }
 function setState(){
   $("p-story").disabled = playing;
   $("p-words").disabled = playing;
@@ -257,9 +298,9 @@ function readStory(from){
     const el = document.querySelector(`.sent[data-s="${si}"]`);
     if (el) el.classList.add("speaking");
     select(SENTS[si].toks[0], {quiet:true, scroll:true});
-    const text = sentenceText(si);
+    const cur = si;
     si++;
-    say(text, () => setTimeout(next, 250));
+    sayS(cur, () => setTimeout(next, 250));
   };
   next();
 }
@@ -274,9 +315,9 @@ function readWords(from){
     if (ti >= TOKS.length){ stop(); return; }
     pos = ti;
     select(ti, {quiet:true, scroll:true});
-    const text = speechText(ti);
+    const cur = ti;
     ti++;
-    say(text, () => setTimeout(next, 350));
+    sayW(cur, () => setTimeout(next, 350));
   };
   next();
 }
@@ -295,7 +336,7 @@ function select(ti, opts = {}){
   if (opts.focus && document.activeElement !== el) el.focus({preventScroll:true});
   if (opts.scroll) el.scrollIntoView({block:"center", behavior:"smooth"});
   showWord(ti);
-  if (!opts.quiet && $("t-say").getAttribute("aria-pressed") === "true"){ if (hasTTS) speechSynthesis.cancel(); say(speechText(ti)); }
+  if (!opts.quiet && $("t-say").getAttribute("aria-pressed") === "true"){ hush(); sayW(ti); }
 }
 
 function lvBadge(lv){ return `<span class="lv lv-${lv.replace("+","p")}">${lv}</span>`; }
@@ -379,8 +420,8 @@ function showWord(ti){
     ${gs.length ? `<div class="sub">Grammar in this sentence</div>${gs.map(k => gsWord.includes(k) ? grammarCard(k).replace('class="g"', 'class="g mine"') : grammarCard(k)).join("")}` : ""}
     ${otherK.length ? `<div class="sub">Other kanji in this sentence</div><div class="kx">${otherK.map(k => kanjiCard(k, false)).join("")}</div>` : ""}
     <p class="small"><a class="link" href="${jisho}" target="_blank" rel="noopener">Look up ${lemmaLabel} on Jisho ↗</a></p>`;
-  $("say-w").onclick = () => { if (hasTTS) speechSynthesis.cancel(); say(speechText(ti)); };
-  $("say-s").onclick = () => { if (hasTTS) speechSynthesis.cancel(); say(sentenceText(t.sent)); };
+  $("say-w").onclick = () => { hush(); sayW(ti); };
+  $("say-s").onclick = () => { hush(); sayS(t.sent); };
   pane.parentElement.scrollTop = 0;
 }
 
@@ -483,6 +524,34 @@ setSize(sizeIdx);
 $("p-rate").oninput = e => { $("p-rate-v").textContent = (+e.target.value).toFixed(2); store.set("j-rate", e.target.value); };
 const r = store.get("j-rate"); if (r){ $("p-rate").value = r; $("p-rate-v").textContent = (+r).toFixed(2); }
 $("p-voice").onchange = e => store.set("voice", e.target.value);
+
+// "Save audio offline": fetches every recorded clip into the audio cache (the service worker serves it from there).
+// Clips you have already played are cached anyway.
+const AUDIO_CACHE = "audio-judo-v1";
+if (REC && "caches" in window){
+  const b = $("p-save"), st = $("p-save-st");
+  const files = [...new Set([...Object.values(REC.s), ...Object.values(REC.w)].flat().filter(Boolean))].map(h => `audio/${h}.${REC.ext}`);
+  b.hidden = false;
+  b.onclick = async () => {
+    b.disabled = true;
+    const c = await caches.open(AUDIO_CACHE);
+    const have = new Set((await c.keys()).map(r => new URL(r.url).pathname.split("/").pop()));
+    const todo = files.filter(f => !have.has(f.split("/").pop()));
+    let n = files.length - todo.length, failed = 0;
+    const show = () => { st.textContent = `Saved ${n} of ${files.length} clips${failed ? ` (${failed} failed: try again online)` : ""}`; };
+    show();
+    const worker = async () => { while (todo.length){ const f = todo.shift();
+      try { const r = await fetch(f); if (r.ok){ await c.put(f, r); n++; } else failed++; } catch(e){ failed++; }
+      if (n % 25 === 0) show(); } };
+    await Promise.all(Array.from({length: 6}, worker));
+    show();
+    if (!failed){ st.textContent = `All ${files.length} clips saved. Read-aloud now works offline.`; store.set("audio-saved", REC.v || files.length); }
+    b.disabled = false;
+  };
+  // Installed on the home screen: save all the audio automatically the first time it opens online.
+  const installed = matchMedia("(display-mode: standalone)").matches || navigator.standalone;
+  if (installed && navigator.onLine && store.get("audio-saved") != (REC.v || files.length)) setTimeout(() => b.click(), 3000);
+}
 $("p-mode").onchange = e => store.set("j-mode", e.target.value);
 const m = store.get("j-mode"); if (m) $("p-mode").value = m;
 $("p-story").onclick = () => readStory();
