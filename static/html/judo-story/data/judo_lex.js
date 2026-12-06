@@ -73,8 +73,8 @@ const LEXJ = {
  "この":["","this (+ noun)","pre-noun","",["kosoado"]],
  "その":["","that (+ noun)","pre-noun","",["kosoado"]],
  // names & story nouns
- "ケン":["","Ken (the narrator)","name","",[]],
- "ユキ":["","Yuki (Ken's friend)","name","",[]],
+ "康生":["こうせい","Kōsei (the narrator; named after the judo champion Inoue Kōsei)","name","",[]],
+ "ユキ":["","Yuki (Kōsei's friend)","name","",[]],
  "山田":["やまだ","Yamada (the sensei)","name","",[]],
  "十五":["じゅうご","fifteen","number","",["counters"]],
  "四十":["よんじゅう","forty","number","",["counters"]],

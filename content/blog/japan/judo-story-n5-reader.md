@@ -5,7 +5,7 @@ draft: false
 aliases: ["/blog/other/judo-story-n5-reader/"]
 categories: ["japan"]
 tags: ["japanese", "jlpt", "judo", "language-learning"]
-description: "An original simple-Japanese story that goes from jujutsu to judo, then has Sensei teach Ken all 100 Kodokan techniques one at a time. Every word is clickable, and the page can read the story aloud."
+description: "An original simple-Japanese story that goes from jujutsu to judo, then has Sensei teach Kōsei all 100 Kodokan techniques one at a time. Every word is clickable, and the page can read the story aloud."
 showToc: false
 tocopen: false
 cover:
@@ -14,9 +14,9 @@ cover:
   caption: ""
 ---
 
-**柔道の物語** (*jūdō no monogatari*, "the judo story") is a graded reader for JLPT N5 learners. It follows Ken from the history of jujutsu into judo, and then through the core throws, pins, chokes and armlocks. The chapters start with AはBです and add grammar a step at a time.
+**柔道の物語** (*jūdō no monogatari*, "the judo story") is a graded reader for JLPT N5 learners. It follows Kōsei, a high-school beginner named after the Olympic champion Inoue Kōsei, from the history of jujutsu into judo, and then through the core throws, pins, chokes and armlocks. The chapters start with AはBです and add grammar a step at a time.
 
-**Part 2** (chapters 14–31) moves up to N4. Yamada-sensei teaches Ken all **100 techniques of the Kodokan list**, one at a time and in the official order: 68 throws (te-waza, koshi-waza, ashi-waza, ma-sutemi-waza, yoko-sutemi-waza) and 32 grappling techniques (osaekomi-waza, shime-waza, kansetsu-waza). Each technique has a numbered card with its Japanese name, its category, a detailed English description and step-by-step Japanese for kuzushi, tsukuri and kake, using the correct terms for the grips and body parts. Ken asks questions and Sensei answers them. Each chapter adds one new N4 grammar point (〜ように, 〜てみる, 〜てしまう, the causative and so on). Use the chapter menu (‹ › and the drop-down) at the top to jump between chapters.
+**Part 2** (chapters 14–31) moves up to N4. Yamada-sensei teaches Kōsei all **100 techniques of the Kodokan list**, one at a time and in the official order: 68 throws (te-waza, koshi-waza, ashi-waza, ma-sutemi-waza, yoko-sutemi-waza) and 32 grappling techniques (osaekomi-waza, shime-waza, kansetsu-waza). Each technique has a numbered card with its Japanese name, its category, a detailed English description and step-by-step Japanese for kuzushi, tsukuri and kake, using the correct terms for the grips and body parts. Kōsei asks questions and Sensei answers them. Each chapter adds one new N4 grammar point (〜ように, 〜てみる, 〜てしまう, the causative and so on). Use the chapter menu (‹ › and the drop-down) at the top to jump between chapters.
 
 The four prohibited techniques (kani-basami, kawazu-gake, dō-jime, ashi-garami) are named and explained only in outline. The descriptions are for language practice, not instruction: learn and practise techniques, especially strangles and joint locks, only under a qualified instructor.
 

@@ -71,10 +71,14 @@ function dlgHTML(lines, tech, title){
     return `<div class="line ${k ? "q" : "a"}"><span class="who">${R(who)}</span><div class="said">${sentBlock(si)}</div></div>`;
   }).join("")}</div>`;
 }
-let html = "";
+// English summary shown above Chapter 1.
+let html = `<section class="story-sum" aria-label="Story summary"><h2>The story</h2>
+<p>Kōsei is a first-year high-school student in Tokyo who has just started judo at Yamada-sensei's dōjō. In Part 1 (chapters 1–13) we follow his days at home, at school and on the mat. He gets his first judo uniform and learns how jujutsu became judo through Kanō Jigorō. He meets the main throws and grappling techniques, and fights his first tournament. He wins one match with seoi-nage, loses the next to uchi-mata, and promises to be stronger next year.</p>
+<p>In Part 2 (chapters 14–31) Yamada-sensei teaches Kōsei all 100 techniques of the Kodokan list, one at a time. These are the 68 throws and then the pins, strangles and joint locks. Kōsei asks questions as he goes, and Sensei answers them. At the end Kōsei has learned every technique on the list, but Sensei reminds him that knowing a technique is not the same as being able to do it. Kōsei sets his sights on a black belt.</p>
+<p class="sum-note">Kōsei is named after Inoue Kōsei, the Olympic judo champion.</p></section>`;
 JUDO_DOC.forEach(block => {
   if (block.h){
-    CHAPTERS.push({title: block.h, en: block.en, lv: block.lv, part: block.part || (CHAPTERS.length ? CHAPTERS[CHAPTERS.length - 1].part : "Part 1 · Ken's story")});
+    CHAPTERS.push({title: block.h, en: block.en, lv: block.lv, part: block.part || (CHAPTERS.length ? CHAPTERS[CHAPTERS.length - 1].part : "Part 1 · Kōsei's story")});
     html += `<h2 class="chap" id="chap-${CHAPTERS.length - 1}"><small>${block.en} · ${block.lv}</small><span>${R(block.h)}</span></h2><div class="newg" data-chap="${CHAPTERS.length - 1}"></div>`;
     return;
   }
@@ -91,7 +95,7 @@ JUDO_DOC.forEach(block => {
             b.p.map(([src, en]) => sentBlock(parseSentence(src, en, tech))).join("")}</div>`).join("");
     } else {
       const qa = [];
-      if (block.q) qa.push(["ケン", ...block.q]);
+      if (block.q) qa.push(["{康生|こうせい}", ...block.q]);
       if (block.a) qa.push(["{山田先生|やまだせんせい}", ...block.a]);
       inner = `${qa.length ? dlgHTML(qa, tech) : ""}${block.q && !block.a ? `<div class="answer-l">${R("{山田先生|やまだせんせい}")}</div>` : ""}<div class="para">${
         block.p.map(([src, en]) => sentBlock(parseSentence(src, en, tech))).join("")}</div>`;

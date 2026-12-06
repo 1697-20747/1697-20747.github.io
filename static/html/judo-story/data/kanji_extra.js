@@ -300,6 +300,7 @@ const KANJI_EXTRA_SRC = `
 再|サイ|ふたた.び|again|N3
 石|セキ|いし|stone|N3
 鹼|ケン|—|soap (石鹼)|judo
+康|コウ|—|health, peace (健康); in the name 康生|N3
 吸|キュウ|す.う|suck, smoke|N2
 灰|カイ|はい|ash|N1
 弾|ダン|ひ.く・たま|play (instrument); bullet|N2

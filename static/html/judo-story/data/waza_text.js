@@ -5,7 +5,7 @@
 // All techniques are described for a right-handed grip (右組み): tori's right hand on uke's
 // left lapel (釣手), left hand on uke's right sleeve (引手).
 
-const K = "ケン", S = "{山田先生|やまだせんせい}";
+const K = "{康生|こうせい}", S = "{山田先生|やまだせんせい}";
 function addKanji(src){
   src.trim().split("\n").forEach(l => {
     const [k, on, kun, m, lv] = l.split("|");
@@ -196,7 +196,7 @@ JUDO_DOC.push(
   [S,"{技|わざ} を {掛|か}ける/掛ける/dict/clause {人|ひと} を 「 {取|とり}/取 」 と {言|い}います/言う/pr/toiu 。","The person who applies the technique is called tori."],
   [S,"{技|わざ} を {受|う}ける/受ける/dict/clause {人|ひと} を 「 {受|うけ}/受 」 と {言|い}います/言う/pr/toiu 。","The person who receives the technique is called uke."],
   [K,"わたし は いつも {受|うけ}/受 でした/です/cpast ね 。","I've always been uke, haven't I."],
-  [S,"{今日|きょう} から は ケン も {取|とり}/取 です よ 。","From today, you're tori too."]
+  [S,"{今日|きょう} から は {康生|こうせい} も {取|とり}/取 です よ 。","From today, you're tori too."]
  ]},
  {title:"{組|く}み{方|かた} · How to grip", dlg:[
   [K,"{相手|あいて} の どこ を {持|も}ちます/持つ/pr か 。","Where do I hold my opponent?"],

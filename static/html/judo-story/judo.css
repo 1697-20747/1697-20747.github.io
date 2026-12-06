@@ -49,6 +49,10 @@ body.no-furi .reader rt{visibility:hidden}
 .chap small,.part small{font-family:var(--mono);font-size:11px;letter-spacing:.08em;color:var(--tatami);text-transform:uppercase;font-weight:500}
 .part{font-size:calc(var(--text-size)*1.4);margin:56px 0 16px;padding-top:24px;border-top:6px double var(--line);display:grid;gap:4px;max-width:30em}
 .para{font-size:var(--text-size);line-height:2.35;max-width:30em}
+.story-sum{max-width:40em;margin:0 0 1.6em;padding:14px 18px;border:1px solid var(--line);border-left:4px solid var(--tatami);border-radius:8px;background:var(--card);font-size:15px;line-height:1.65}
+.story-sum h2{font-size:18px;margin-bottom:6px}
+.story-sum p+p{margin-top:8px}
+.story-sum .sum-note{color:var(--muted);font-size:13px}
 .sent{border-radius:6px;transition:background .15s}
 .sent.speaking{background:var(--tatami-soft)}
 .en-line{display:none;font-size:14px;line-height:1.5;color:var(--muted);margin:-2px 0 10px}
