@@ -216,3 +216,4 @@ td.c{font:500 12px var(--mono);color:var(--muted);text-align:right}
 .sumcard.full .x-gram{margin-top:8px;font-size:15px;line-height:1.5}
 .sumcard.full .x-gram p{margin:4px 0}
 .sumcard .now{background:var(--mark,rgba(255,200,0,.25));border-radius:4px;outline:2px solid var(--accent);outline-offset:1px}
+.sumcard.full .x-gram p.x-gh{font-weight:700;margin-top:10px}

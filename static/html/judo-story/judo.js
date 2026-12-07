@@ -297,9 +297,9 @@ function showSum(si, full){
   document.getElementById("sumcard")?.remove();
   let body = `<div class="x-en" data-x="en">${s.en}</div>`, x = null;
   if (full){
-    x = explainSentence(s.toks.map(j => TOKS[j]), s.en);
+    x = explainSentence(s.toks.map(j => TOKS[j]), s.en, s.who);
     body += `<ol class="x-words">${x.words.map(w => `<li data-x="w${w.i}">${w.text}</li>`).join("")}</ol>` +
-      (x.grammar.length ? `<div class="x-gram">${x.grammar.map((g, n) => `<p data-x="g${n}">${g.text}</p>`).join("")}</div>` : "");
+      (x.grammar.length ? `<div class="x-gram">${x.grammar.map((g, n) => `<p data-x="g${n}"${n ? "" : ' class="x-gh"'}>${g.text}</p>`).join("")}</div>` : "");
   }
   const pane = $("pane-word");
   pane.insertAdjacentHTML("afterbegin", `<div class="sumcard${full ? " full" : ""}" id="sumcard"><span class="label">${sumLabel(s)}</span>${body}</div>`);
@@ -319,21 +319,21 @@ function markLine(id){
 // Speak one explanation line: its recording, else the device's English voice, else just wait while it is read.
 function sayX(text, done){
   const h = typeof EXPLAIN_AUDIO !== "undefined" && useRec() && EXPLAIN_AUDIO[explainKey(text)];
-  if (h){ playClip({src:`audio/${h}.${REC.ext}`, rate:1, times:null}, text, done, null, true); return; }
+  if (h){ playClip({src:`audio/${h}.${REC.ext}`, rate:+$("p-rate-en").value, times:null}, text, done, null, true); return; }
   sayEnglish(text, done);
 }
 function sayEnglish(text, done){
   const v = hasTTS && speechSynthesis.getVoices().find(v => /^en-GB/i.test(v.lang)) || hasTTS && speechSynthesis.getVoices().find(v => /^en/i.test(v.lang));
   if (!v){ setTimeout(done, 1200 + text.length * 60); return; }
   const u = new SpeechSynthesisUtterance(text);
-  u.voice = v; u.lang = v.lang;
+  u.voice = v; u.lang = v.lang; u.rate = +$("p-rate-en").value;
   u.onend = u.onerror = () => done();
   speechSynthesis.speak(u);
 }
 // Explain sentence si, line by line, then call done. Words are highlighted in the story as they are explained.
 function explainRun(si, id, done){
   const x = showSum(si, true);
-  const steps = [["en", x.en, null], ...x.words.map(w => ["w" + w.i, w.text, SENTS[si].toks[w.i]]), ...x.grammar.map((g, n) => ["g" + n, g.text, null])];
+  const steps = [["en", x.intro, null], ["en", x.en, null], ...x.words.map(w => ["w" + w.i, w.text, SENTS[si].toks[w.i]]), ...x.grammar.map((g, n) => ["g" + n, g.text, null])];
   let k = 0;
   const step = () => {
     if (id !== runId) return;
@@ -659,6 +659,9 @@ setSize(sizeIdx);
 
 $("p-rate").oninput = e => { $("p-rate-v").textContent = (+e.target.value).toFixed(2); store.set("j-rate", e.target.value); };
 const r = store.get("j-rate"); if (r){ $("p-rate").value = r; $("p-rate-v").textContent = (+r).toFixed(2); }
+// English explanation speed: separate from the Japanese, so learners can keep the Japanese slow and the English brisk.
+$("p-rate-en").oninput = e => { $("p-rate-en-v").textContent = (+e.target.value).toFixed(2); store.set("j-rate-en", e.target.value); };
+{ const v = store.get("j-rate-en"); if (v){ $("p-rate-en").value = v; $("p-rate-en-v").textContent = (+v).toFixed(2); } }
 $("p-voice").onchange = e => store.set("voice", e.target.value);
 
 // "Save audio offline": fetches every recorded clip into the audio cache (the service worker serves it from there).
