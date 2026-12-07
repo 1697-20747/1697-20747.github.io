@@ -201,16 +201,17 @@ function followClip(times, nWords, weights, follow){
   };
   followRaf = requestAnimationFrame(tick);
 }
-function playClip(clip, text, done, track){
+function playClip(clip, text, done, track, english){
+  const fallback = () => english ? sayEnglish(text, done) : sayDevice(text, done, track);
   let finished = false;
   const fin = () => { if (finished) return; finished = true; stopFollow(); player.onended = player.onerror = null; if (done) done(); };
   player.onended = fin;
-  player.onerror = () => { player.onerror = null; player.onended = null; finished = true; stopFollow(); sayDevice(text, done, track); };
+  player.onerror = () => { player.onerror = null; player.onended = null; finished = true; stopFollow(); fallback(); };
   player.src = clip.src;
   player.preservesPitch = true;
   player.playbackRate = Math.min(4, Math.max(0.25, clip.rate));
   const pr = player.play();
-  if (pr) pr.catch(() => { if (!finished){ finished = true; stopFollow(); player.onended = player.onerror = null; sayDevice(text, done, track); } });
+  if (pr) pr.catch(() => { if (!finished){ finished = true; stopFollow(); player.onended = player.onerror = null; fallback(); } });
   if (track) followClip(clip.times, track.n, track.weights, track.follow);
 }
 function hush(){ stopFollow(); if (hasTTS) speechSynthesis.cancel(); player.onended = player.onerror = null; player.pause(); }
@@ -285,15 +286,64 @@ function clearSpeaking(){
   document.querySelectorAll(".en-line.en-now").forEach(e => e.classList.remove("en-now"));
   document.getElementById("sumcard")?.remove();
 }
-// The sentence's English meaning: under the sentence in the story, and at the top of the word panel.
-function showSum(si){
+// Play mode: "story" (Japanese only), "meaning" (pause on the English meaning), "explain" (written and spoken
+// explanation in one English voice: the meaning, every word with its meaning, then the grammar).
+const playMode = () => $("p-play").value;
+function sumLabel(s){ return s.who ? R(s.who) + (s.asks ? " asks" : " says") : "In English"; }
+function showSum(si, full){
   const s = SENTS[si];
   const line = document.querySelector(`.sent[data-s="${si}"]`)?.nextElementSibling;
   if (line && line.classList.contains("en-line")){ line.classList.add("en-now"); ensureVisible(line); }
   document.getElementById("sumcard")?.remove();
+  let body = `<div class="x-en" data-x="en">${s.en}</div>`, x = null;
+  if (full){
+    x = explainSentence(s.toks.map(j => TOKS[j]), s.en);
+    body += `<ol class="x-words">${x.words.map(w => `<li data-x="w${w.i}">${w.text}</li>`).join("")}</ol>` +
+      (x.grammar.length ? `<div class="x-gram">${x.grammar.map((g, n) => `<p data-x="g${n}">${g.text}</p>`).join("")}</div>` : "");
+  }
   const pane = $("pane-word");
-  pane.insertAdjacentHTML("afterbegin", `<div class="sumcard" id="sumcard"><span class="label">${s.who ? R(s.who) + (s.asks ? " asks" : " says") : "In English"}</span><div>${s.en}</div></div>`);
+  pane.insertAdjacentHTML("afterbegin", `<div class="sumcard${full ? " full" : ""}" id="sumcard"><span class="label">${sumLabel(s)}</span>${body}</div>`);
   pane.parentElement.scrollTop = 0;
+  return x;
+}
+// Mark the explanation line being spoken and keep it in view inside the word panel.
+function markLine(id){
+  const card = document.getElementById("sumcard"); if (!card) return;
+  card.querySelectorAll(".now").forEach(e => e.classList.remove("now"));
+  const el = card.querySelector(`[data-x="${id}"]`); if (!el) return;
+  el.classList.add("now");
+  const box = card.closest(".panel") || card.parentElement.parentElement;
+  const r = el.getBoundingClientRect(), b = box.getBoundingClientRect();
+  if (r.top < b.top + 8 || r.bottom > b.bottom - 8) box.scrollTop += r.top - b.top - 40;
+}
+// Speak one explanation line: its recording, else the device's English voice, else just wait while it is read.
+function sayX(text, done){
+  const h = typeof EXPLAIN_AUDIO !== "undefined" && useRec() && EXPLAIN_AUDIO[explainKey(text)];
+  if (h){ playClip({src:`audio/${h}.${REC.ext}`, rate:1, times:null}, text, done, null, true); return; }
+  sayEnglish(text, done);
+}
+function sayEnglish(text, done){
+  const v = hasTTS && speechSynthesis.getVoices().find(v => /^en-GB/i.test(v.lang)) || hasTTS && speechSynthesis.getVoices().find(v => /^en/i.test(v.lang));
+  if (!v){ setTimeout(done, 1200 + text.length * 60); return; }
+  const u = new SpeechSynthesisUtterance(text);
+  u.voice = v; u.lang = v.lang;
+  u.onend = u.onerror = () => done();
+  speechSynthesis.speak(u);
+}
+// Explain sentence si, line by line, then call done. Words are highlighted in the story as they are explained.
+function explainRun(si, id, done){
+  const x = showSum(si, true);
+  const steps = [["en", x.en, null], ...x.words.map(w => ["w" + w.i, w.text, SENTS[si].toks[w.i]]), ...x.grammar.map((g, n) => ["g" + n, g.text, null])];
+  let k = 0;
+  const step = () => {
+    if (id !== runId) return;
+    if (k >= steps.length){ done(); return; }
+    const [lid, text, ti] = steps[k++];
+    markLine(lid);
+    if (ti != null) select(ti, {quiet:true, scroll:true, noPanel:true});
+    sayX(text, () => setTimeout(step, 300));
+  };
+  step();
 }
 function halt(){ runId++; hush(); }
 function setState(){
@@ -323,8 +373,9 @@ function pause(){
 }
 function resume(){
   if (!paused) return;
-  if (mode === "story") readStory(pos); else readWords(pos);
+  if (mode === "story") readStory(pos, posExplain); else readWords(pos);
 }
+let posExplain = false;   // paused during an explanation: Continue repeats that explanation
 function toStart(){
   stop();
   select(0, {quiet:true});
@@ -332,7 +383,7 @@ function toStart(){
   window.scrollTo({top:0, behavior:"smooth"});
 }
 
-function readStory(from){
+function readStory(from, explainFirst){
   stop();
   const id = ++runId;
   mode = "story";
@@ -342,22 +393,26 @@ function readStory(from){
     if (id !== runId) return;
     clearSpeaking();
     if (si >= SENTS.length){ stop(); return; }
-    pos = si;
+    pos = si; posExplain = false;
     const el = document.querySelector(`.sent[data-s="${si}"]`);
     if (el) el.classList.add("speaking");
     select(SENTS[si].toks[0], {quiet:true, scroll:true});
     const cur = si;
     si++;
-    sayS(cur, () => {
+    const after = () => {
       if (id !== runId) return;
-      if ($("t-sum").getAttribute("aria-pressed") !== "true" || !SENTS[cur].en){ setTimeout(next, 250); return; }
+      const m = playMode();
+      if (m === "story" || !SENTS[cur].en){ setTimeout(next, 250); return; }
+      if (m === "explain"){ pos = cur; posExplain = true; explainRun(cur, id, () => setTimeout(next, 500)); return; }
       // Pause on the English meaning of the sentence before going on (Continue after a pause here goes to the next sentence).
       pos = si;
       showSum(cur);
       const en = SENTS[cur].en;
       const ms = Math.min(8000, Math.max(2200, 1000 + en.length * 55)) * Math.max(1, 0.85 / +$("p-rate").value);
       setTimeout(next, ms);
-    }, ti => { if (id === runId) select(ti, {quiet:true, scroll:true}); });
+    };
+    if (explainFirst && Number.isInteger(from) && cur === from){ explainFirst = false; el?.classList.add("speaking"); after(); return; }
+    sayS(cur, after, ti => { if (id === runId) select(ti, {quiet:true, scroll:true}); });
   };
   next();
 }
@@ -412,7 +467,7 @@ function select(ti, opts = {}){
   if (!/^particle/.test((lex(lemma) || [])[2] || "")) TOKS.forEach((t, j) => { if (j !== ti && t.lemma === lemma) tokEls[j].classList.add("same"); });
   if (opts.focus && document.activeElement !== el) el.focus({preventScroll:true});
   if (opts.scroll) ensureVisible(el);
-  showWord(ti);
+  if (!opts.noPanel) showWord(ti);
   if (!opts.quiet && $("t-say").getAttribute("aria-pressed") === "true"){ hush(); sayW(ti); }
 }
 
@@ -591,7 +646,10 @@ function bindToggle(id, key, def, apply){
 bindToggle("t-furi", "j-furi", true, on => document.body.classList.toggle("no-furi", !on));
 bindToggle("t-en", "j-en", false, on => document.body.classList.toggle("show-en", on));
 bindToggle("t-say", "j-say", true, () => {});
-bindToggle("t-sum", "j-sum", true, () => {});
+// Play mode choice is remembered; the old "English after each sentence" switch maps onto it.
+{ const pm = $("p-play"), v = store.get("j-play") || (store.get("j-sum") === "0" ? "story" : "meaning");
+  pm.value = v; if (!pm.value) pm.value = "meaning";
+  pm.onchange = () => store.set("j-play", pm.value); }
 
 const SIZES = ["20px","24px","30px"];
 let sizeIdx = +(store.get("j-size") ?? 1) || 1;
@@ -611,7 +669,7 @@ const AUDIO_CACHE = "audio-judo-v2";   // v2: clips re-recorded with word timing
 if ("caches" in window) ["audio-judo-v1"].forEach(n => caches.delete(n));
 if (REC && "caches" in window){
   const b = $("p-save"), st = $("p-save-st");
-  const files = [...new Set([...Object.values(REC.s), ...Object.values(REC.w)].flat().filter(h => typeof h === "string"))].map(h => `audio/${h}.${REC.ext}`);
+  const files = [...new Set([...Object.values(REC.s), ...Object.values(REC.w), ...(typeof EXPLAIN_AUDIO !== "undefined" ? Object.values(EXPLAIN_AUDIO) : [])].flat().filter(h => typeof h === "string"))].map(h => `audio/${h}.${REC.ext}`);
   b.hidden = false;
   b.onclick = async () => {
     b.disabled = true;

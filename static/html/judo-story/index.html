@@ -38,6 +38,7 @@
 <div class="player" role="toolbar" aria-label="Read aloud">
   <button class="btn primary" id="p-story">▶ Read story</button>
   <button class="btn" id="p-words">▶ Word by word</button>
+  <label class="field">Play mode <select id="p-play" title="What happens after each sentence when reading the story"><option value="story">Story only</option><option value="meaning">Story + English meaning</option><option value="explain">Story + English explanation (spoken)</option></select></label>
   <button class="btn" id="p-pause" disabled title="Pause (Space)" aria-label="Pause">❚❚ Pause</button>
   <button class="btn primary" id="p-cont" disabled hidden title="Continue from where you paused (Space)" aria-label="Continue">▶ Continue</button>
   <button class="btn" id="p-stop" disabled>■ Stop</button>
@@ -47,7 +48,6 @@
   <label class="field">Read as <select id="p-mode"><option value="kana">kana (exact readings)</option><option value="kanji">kanji (natural)</option></select></label>
   <button class="btn" id="p-save" hidden title="Download all recorded audio so read-aloud works with no connection">⤓ Save audio offline</button><span class="small" id="p-save-st"></span>
   <button class="tog" id="t-say" aria-pressed="true" title="Say each word as you move to it">Say on select</button>
-  <button class="tog" id="t-sum" aria-pressed="true" title="After each sentence, pause and show what it means in English">English after each sentence</button>
   <span class="warn" id="p-warn" hidden></span>
   <p class="tts-note">Note: “Recorded” voices (when shown) are natural neural voices made once with Microsoft Azure and stored with the reader, so they sound the same on every device and work offline; speed 0.5 plays a genuine slow recording. Voices marked (device) are your phone or computer's own, so their quality varies and some devices need a Japanese voice installed first.</p>
 </div>
@@ -75,6 +75,8 @@
 <script src="data/kanji_extra.js"></script>
 <script src="data/waza_text.js"></script>
 <script src="data/audio_index.js"></script>
+<script src="data/explain.js"></script>
+<script src="data/explain_audio.js"></script>
 <script src="judo.js"></script>
 <script>
 if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));

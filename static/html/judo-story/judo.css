@@ -211,3 +211,8 @@ td.c{font:500 12px var(--mono);color:var(--muted);text-align:right}
 .en-line.en-now{display:block;color:var(--ink,inherit);background:var(--paper);border-left:4px solid var(--accent);border-radius:6px;padding:4px 10px;margin:4px 0 10px;font-size:15px}
 .sumcard{border:2px solid var(--accent);border-radius:12px;padding:10px 14px;margin:0 0 12px;background:var(--paper);font-size:17px;line-height:1.45}
 .sumcard .label{display:block;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--accent);margin-bottom:2px}
+.sumcard .x-en{font-weight:600}
+.sumcard.full ol.x-words{margin:8px 0 0;padding-left:1.3em;font-size:15px;line-height:1.5}
+.sumcard.full .x-gram{margin-top:8px;font-size:15px;line-height:1.5}
+.sumcard.full .x-gram p{margin:4px 0}
+.sumcard .now{background:var(--mark,rgba(255,200,0,.25));border-radius:4px;outline:2px solid var(--accent);outline-offset:1px}
