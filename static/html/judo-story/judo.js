@@ -280,7 +280,21 @@ let playing = false;
 let mode = null;      // "story" | "words" while playing or paused
 let pos = 0;          // sentence index (story) or token index (words) currently being read
 let paused = false;
-function clearSpeaking(){ document.querySelectorAll(".sent.speaking").forEach(e => e.classList.remove("speaking")); }
+function clearSpeaking(){
+  document.querySelectorAll(".sent.speaking").forEach(e => e.classList.remove("speaking"));
+  document.querySelectorAll(".en-line.en-now").forEach(e => e.classList.remove("en-now"));
+  document.getElementById("sumcard")?.remove();
+}
+// The sentence's English meaning: under the sentence in the story, and at the top of the word panel.
+function showSum(si){
+  const s = SENTS[si];
+  const line = document.querySelector(`.sent[data-s="${si}"]`)?.nextElementSibling;
+  if (line && line.classList.contains("en-line")){ line.classList.add("en-now"); ensureVisible(line); }
+  document.getElementById("sumcard")?.remove();
+  const pane = $("pane-word");
+  pane.insertAdjacentHTML("afterbegin", `<div class="sumcard" id="sumcard"><span class="label">${s.who ? R(s.who) + (s.asks ? " asks" : " says") : "In English"}</span><div>${s.en}</div></div>`);
+  pane.parentElement.scrollTop = 0;
+}
 function halt(){ runId++; hush(); }
 function setState(){
   $("p-story").disabled = playing;
@@ -334,7 +348,16 @@ function readStory(from){
     select(SENTS[si].toks[0], {quiet:true, scroll:true});
     const cur = si;
     si++;
-    sayS(cur, () => setTimeout(next, 250), ti => { if (id === runId) select(ti, {quiet:true, scroll:true}); });
+    sayS(cur, () => {
+      if (id !== runId) return;
+      if ($("t-sum").getAttribute("aria-pressed") !== "true" || !SENTS[cur].en){ setTimeout(next, 250); return; }
+      // Pause on the English meaning of the sentence before going on (Continue after a pause here goes to the next sentence).
+      pos = si;
+      showSum(cur);
+      const en = SENTS[cur].en;
+      const ms = Math.min(8000, Math.max(2200, 1000 + en.length * 55)) * Math.max(1, 0.85 / +$("p-rate").value);
+      setTimeout(next, ms);
+    }, ti => { if (id === runId) select(ti, {quiet:true, scroll:true}); });
   };
   next();
 }
@@ -568,6 +591,7 @@ function bindToggle(id, key, def, apply){
 bindToggle("t-furi", "j-furi", true, on => document.body.classList.toggle("no-furi", !on));
 bindToggle("t-en", "j-en", false, on => document.body.classList.toggle("show-en", on));
 bindToggle("t-say", "j-say", true, () => {});
+bindToggle("t-sum", "j-sum", true, () => {});
 
 const SIZES = ["20px","24px","30px"];
 let sizeIdx = +(store.get("j-size") ?? 1) || 1;
