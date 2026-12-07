@@ -1,7 +1,7 @@
 // Offline support for the judo reader. Same-origin files: network first, cached copy when offline,
 // so updates pushed to the blog show up on the next online launch. Google Fonts: cached after first use.
 // Bump VERSION when the file list changes, and the ?v= tag on the data files (here and in index.html) when they change.
-const VERSION = "judo-v15";
+const VERSION = "judo-v16";
 const AUDIO_CACHE = "audio-judo-v2";   // recorded clips, kept across app versions; bump only when clips are re-recorded under the same names
 const FILES = [
   "./", "index.html", "judo.css", "judo.js",

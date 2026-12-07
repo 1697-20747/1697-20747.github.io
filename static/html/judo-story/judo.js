@@ -377,7 +377,28 @@ function setState(){
   $("f-pause").hidden = paused;
   $("f-cont").hidden = !paused;
 }
-function setPlaying(on){ playing = on; if (on) paused = false; setState(); }
+function setPlaying(on){ playing = on; if (on){ paused = false; sleepStart(); } setState(); }
+
+// Sleep timer: counts down from when it is chosen (or from when play starts), then pauses at the end of the sentence.
+// If one long explanation runs on past the time, it pauses anyway 90 seconds later.
+let sleepAt = 0, sleepDue = false;
+function sleepStart(){ const m = +$("p-sleep").value; if (m && !sleepAt){ sleepAt = Date.now() + m * 60000; sleepDue = false; } sleepShow(); }
+function sleepShow(){
+  const v = $("p-sleep-v");
+  v.textContent = sleepAt ? `${Math.max(1, Math.ceil((sleepAt - Date.now()) / 60000))} min left` : "";
+}
+function sleepNow(){
+  sleepAt = 0; sleepDue = false;
+  $("p-sleep").value = "0";
+  if (playing) pause();
+  $("p-sleep-v").textContent = "stopped";
+}
+setInterval(() => {
+  if (!sleepAt) return;
+  const late = Date.now() - sleepAt;
+  if (late >= 0) sleepDue = true;
+  if (late >= 90000) sleepNow(); else sleepShow();
+}, 5000);
 function stop(){
   halt(); clearSpeaking();
   playing = false; paused = false; mode = null;
@@ -412,6 +433,7 @@ function readStory(from, explainFirst){
     if (id !== runId) return;
     clearSpeaking();
     if (si >= SENTS.length){ stop(); return; }
+    if (sleepDue){ pos = si; posExplain = false; sleepNow(); return; }
     pos = si; posExplain = false;
     const el = document.querySelector(`.sent[data-s="${si}"]`);
     if (el) el.classList.add("speaking");
@@ -444,6 +466,7 @@ function readWords(from){
   const next = () => {
     if (id !== runId) return;
     if (ti >= TOKS.length){ stop(); return; }
+    if (sleepDue){ pos = ti; sleepNow(); return; }
     pos = ti;
     select(ti, {quiet:true, scroll:true});
     const cur = ti;
@@ -715,6 +738,7 @@ if (REC && "caches" in window){
 }
 $("p-mode").onchange = e => store.set("j-mode", e.target.value);
 const m = store.get("j-mode"); if (m) $("p-mode").value = m;
+$("p-sleep").onchange = () => { sleepAt = 0; sleepDue = false; if (playing) sleepStart(); else sleepShow(); };
 $("p-story").onclick = () => readStory();
 $("p-words").onclick = () => readWords();
 $("p-pause").onclick = pause;
