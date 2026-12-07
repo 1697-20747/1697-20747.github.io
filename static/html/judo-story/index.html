@@ -44,7 +44,7 @@
   <button class="btn" id="p-stop" disabled>■ Stop</button>
   <button class="btn" id="p-start" title="Return to the first word of the story" aria-label="Return to beginning">⏮ Return to beginning</button>
   <label class="field" title="Speed of the Japanese reading">Japanese speed <input type="range" id="p-rate" min="0.5" max="1.3" step="0.05" value="0.85"><span id="p-rate-v">0.85</span></label>
-  <label class="field" title="Speed of the English explanation">English speed <input type="range" id="p-rate-en" min="0.8" max="1.6" step="0.05" value="1.1"><span id="p-rate-en-v">1.10</span></label>
+  <label class="field" title="Speed of the English explanation">English speed <input type="range" id="p-rate-en" min="0.8" max="1.6" step="0.05" value="1"><span id="p-rate-en-v">1.00</span></label>
   <label class="field">Voice <select id="p-voice"></select></label>
   <label class="field">Read as <select id="p-mode"><option value="kana">kana (exact readings)</option><option value="kanji">kanji (natural)</option></select></label>
   <button class="btn" id="p-save" hidden title="Download all recorded audio so read-aloud works with no connection">⤓ Save audio offline</button><span class="small" id="p-save-st"></span>
@@ -75,9 +75,9 @@
 <script src="data/judo_lex.js"></script>
 <script src="data/kanji_extra.js"></script>
 <script src="data/waza_text.js"></script>
-<script src="data/audio_index.js"></script>
-<script src="data/explain.js"></script>
-<script src="data/explain_audio.js"></script>
+<script src="data/audio_index.js?v=15"></script>
+<script src="data/explain.js?v=15"></script>
+<script src="data/explain_audio.js?v=15"></script>
 <script src="judo.js"></script>
 <script>
 if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));

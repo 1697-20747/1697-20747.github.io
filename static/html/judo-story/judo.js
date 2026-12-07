@@ -317,18 +317,37 @@ function markLine(id){
   if (r.top < b.top + 8 || r.bottom > b.bottom - 8) box.scrollTop += r.top - b.top - 40;
 }
 // Speak one explanation line: its recording, else the device's English voice, else just wait while it is read.
+// Explanations always use the recorded English voice (Ada, female) when there is a clip, whatever Japanese voice is chosen.
 function sayX(text, done){
-  const h = typeof EXPLAIN_AUDIO !== "undefined" && useRec() && EXPLAIN_AUDIO[explainKey(text)];
+  const h = REC && typeof EXPLAIN_AUDIO !== "undefined" && EXPLAIN_AUDIO[explainKey(text)];
   if (h){ playClip({src:`audio/${h}.${REC.ext}`, rate:+$("p-rate-en").value, times:null}, text, done, null, true); return; }
   sayEnglish(text, done);
 }
+// Fallback with the device's voices: a female English voice for the English, and a female Japanese voice for
+// the Japanese words in it, so the Japanese is always said out loud.
+const FEMALE_EN = /serena|kate|stephanie|martha|fiona|moira|tessa|karen|samantha|victoria|allison|ava|susan|zoe|libby|sonia|hazel|female|catherine|nicky|joelle|flo|sandy|shelley|grandma/i;
+const MALE = /daniel|arthur|oliver|fred|alex\b|tom\b|aaron|rishi|gordon|lee\b|george|ryan|male\b|otoya|hattori|eddy|reed|rocko|grandpa|ralph|albert|bruce|junior/i;
+function pickVoice(lang, prefer){
+  if (!hasTTS) return null;
+  const all = speechSynthesis.getVoices().filter(v => lang.test(v.lang));
+  return all.find(v => prefer.test(v.name) && !MALE.test(v.name)) || all.find(v => !MALE.test(v.name)) || all[0] || null;
+}
 function sayEnglish(text, done){
-  const v = hasTTS && speechSynthesis.getVoices().find(v => /^en-GB/i.test(v.lang)) || hasTTS && speechSynthesis.getVoices().find(v => /^en/i.test(v.lang));
-  if (!v){ setTimeout(done, 1200 + text.length * 60); return; }
-  const u = new SpeechSynthesisUtterance(text);
-  u.voice = v; u.lang = v.lang; u.rate = +$("p-rate-en").value;
-  u.onend = u.onerror = () => done();
-  speechSynthesis.speak(u);
+  const en = pickVoice(/^en-GB/i, FEMALE_EN) || pickVoice(/^en/i, FEMALE_EN);
+  if (!en){ setTimeout(done, 1200 + text.length * 60); return; }
+  const ja = pickVoice(/^ja/i, /kyoko|o-ren|female|nanami/i);
+  const runs = text.split(/([\u3040-\u30ff\u3400-\u9fff々〜ー・]+)/).filter(x => x.trim());
+  const rate = +$("p-rate-en").value;
+  let left = runs.length;
+  if (!left){ done(); return; }
+  runs.forEach(run => {
+    const isJa = /[\u3040-\u30ff\u3400-\u9fff]/.test(run);
+    const u = new SpeechSynthesisUtterance(run);
+    const v = isJa && ja ? ja : en;
+    u.voice = v; u.lang = v.lang; u.rate = isJa ? Math.min(rate, 0.9) : rate;
+    u.onend = u.onerror = () => { if (--left === 0) done(); };
+    speechSynthesis.speak(u);
+  });
 }
 // Explain sentence si, line by line, then call done. Words are highlighted in the story as they are explained.
 function explainRun(si, id, done){
@@ -660,8 +679,8 @@ setSize(sizeIdx);
 $("p-rate").oninput = e => { $("p-rate-v").textContent = (+e.target.value).toFixed(2); store.set("j-rate", e.target.value); };
 const r = store.get("j-rate"); if (r){ $("p-rate").value = r; $("p-rate-v").textContent = (+r).toFixed(2); }
 // English explanation speed: separate from the Japanese, so learners can keep the Japanese slow and the English brisk.
-$("p-rate-en").oninput = e => { $("p-rate-en-v").textContent = (+e.target.value).toFixed(2); store.set("j-rate-en", e.target.value); };
-{ const v = store.get("j-rate-en"); if (v){ $("p-rate-en").value = v; $("p-rate-en-v").textContent = (+v).toFixed(2); } }
+$("p-rate-en").oninput = e => { $("p-rate-en-v").textContent = (+e.target.value).toFixed(2); store.set("j-rate-en2", e.target.value); };
+{ const v = store.get("j-rate-en2"); if (v){ $("p-rate-en").value = v; $("p-rate-en-v").textContent = (+v).toFixed(2); } }
 $("p-voice").onchange = e => store.set("voice", e.target.value);
 
 // "Save audio offline": fetches every recorded clip into the audio cache (the service worker serves it from there).
