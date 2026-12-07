@@ -1,8 +1,8 @@
 // Offline support for the judo reader. Same-origin files: network first, cached copy when offline,
 // so updates pushed to the blog show up on the next online launch. Google Fonts: cached after first use.
 // Bump VERSION when the file list changes.
-const VERSION = "judo-v10";
-const AUDIO_CACHE = "audio-judo-v1";   // recorded clips: names are content hashes, so they never change; kept across versions
+const VERSION = "judo-v11";
+const AUDIO_CACHE = "audio-judo-v2";   // recorded clips, kept across app versions; bump only when clips are re-recorded under the same names
 const FILES = [
   "./", "index.html", "judo.css", "judo.js",
   "data/n5.js", "data/judo_text.js", "data/judo_lex.js", "data/kanji_extra.js", "data/waza_text.js", "data/audio_index.js",
@@ -15,7 +15,7 @@ self.addEventListener("install", e => {
 
 self.addEventListener("activate", e => {
   e.waitUntil(caches.keys()
-    .then(keys => Promise.all(keys.filter(k => k.startsWith("judo-") && k !== VERSION).map(k => caches.delete(k))))
+    .then(keys => Promise.all(keys.filter(k => (k.startsWith("judo-") && k !== VERSION) || (k.startsWith("audio-judo-") && k !== AUDIO_CACHE)).map(k => caches.delete(k))))
     .then(() => self.clients.claim()));
 });
 
@@ -43,7 +43,7 @@ self.addEventListener("fetch", e => {
       const key = url.origin + url.pathname;
       let r = await c.match(key);
       if (!r) {
-        r = await fetch(key);
+        r = await fetch(key, { cache: "no-cache" });
         if (!r.ok) return r;
         await c.put(key, r.clone());
       }

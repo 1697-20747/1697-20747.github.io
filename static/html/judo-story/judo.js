@@ -581,7 +581,10 @@ $("p-voice").onchange = e => store.set("voice", e.target.value);
 
 // "Save audio offline": fetches every recorded clip into the audio cache (the service worker serves it from there).
 // Clips you have already played are cached anyway.
-const AUDIO_CACHE = "audio-judo-v1";
+const AUDIO_CACHE = "audio-judo-v2";   // v2: clips re-recorded with word timings (bump to make phones re-download)
+// Clips saved before they were re-recorded: delete them so the new ones are fetched (an old service worker
+// may still be in charge for this first visit, so the page clears the old cache itself).
+if ("caches" in window) ["audio-judo-v1"].forEach(n => caches.delete(n));
 if (REC && "caches" in window){
   const b = $("p-save"), st = $("p-save-st");
   const files = [...new Set([...Object.values(REC.s), ...Object.values(REC.w)].flat().filter(Boolean))].map(h => `audio/${h}.${REC.ext}`);
@@ -599,12 +602,12 @@ if (REC && "caches" in window){
       if (n % 25 === 0) show(); } };
     await Promise.all(Array.from({length: 6}, worker));
     show();
-    if (!failed){ st.textContent = `All ${files.length} clips saved. Read-aloud now works offline.`; store.set("audio-saved", REC.v || files.length); }
+    if (!failed){ st.textContent = `All ${files.length} clips saved. Read-aloud now works offline.`; store.set("audio-saved", `${AUDIO_CACHE}:${files.length}`); }
     b.disabled = false;
   };
   // Installed on the home screen: save all the audio automatically the first time it opens online.
   const installed = matchMedia("(display-mode: standalone)").matches || navigator.standalone;
-  if (installed && navigator.onLine && store.get("audio-saved") != (REC.v || files.length)) setTimeout(() => b.click(), 3000);
+  if (installed && navigator.onLine && store.get("audio-saved") !== `${AUDIO_CACHE}:${files.length}`) setTimeout(() => b.click(), 3000);
 }
 $("p-mode").onchange = e => store.set("j-mode", e.target.value);
 const m = store.get("j-mode"); if (m) $("p-mode").value = m;
