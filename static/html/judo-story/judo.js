@@ -177,20 +177,43 @@ function clipFor(kind, key){
   // Use the slow clip below the geometric midpoint of the two paces (0.71 for a 0.5 slow clip).
   let i = rate < Math.sqrt(REC.slow) ? 1 : 0;
   if (!e[i]) i = 1 - i;
-  return {src: `audio/${e[i]}.${REC.ext}`, rate: rate / (i ? REC.slow : 1)};
+  return {src: `audio/${e[i]}.${REC.ext}`, rate: rate / (i ? REC.slow : 1), times: kind === "s" ? e[2 + i] || null : null};
 }
-function playClip(clip, text, done){
+// Word-by-word highlight while a sentence is read. follow(i) is called with the index (within the sentence)
+// of the word being spoken. Recorded clips carry each word's start time; without them, time is shared out
+// by the length of each word's reading.
+let followRaf = 0;
+function stopFollow(){ cancelAnimationFrame(followRaf); followRaf = 0; }
+function followClip(times, nWords, weights, follow){
+  stopFollow();
+  if (!follow) return;
+  let last = -1;
+  const tick = () => {
+    const t = player.currentTime * 1000 + 60;   // a little ahead, so the highlight lands as the word starts
+    let i = 0;
+    if (times && times.length === nWords) { while (i + 1 < nWords && times[i + 1] <= t) i++; }
+    else if (player.duration) {
+      const total = weights.reduce((a, b) => a + b, 0), frac = t / (player.duration * 1000);
+      let acc = 0; while (i + 1 < nWords && (acc += weights[i]) / total <= frac) i++;
+    }
+    if (i !== last){ last = i; follow(i); }
+    followRaf = requestAnimationFrame(tick);
+  };
+  followRaf = requestAnimationFrame(tick);
+}
+function playClip(clip, text, done, track){
   let finished = false;
-  const fin = () => { if (finished) return; finished = true; player.onended = player.onerror = null; if (done) done(); };
+  const fin = () => { if (finished) return; finished = true; stopFollow(); player.onended = player.onerror = null; if (done) done(); };
   player.onended = fin;
-  player.onerror = () => { player.onerror = null; player.onended = null; finished = true; sayDevice(text, done); };
+  player.onerror = () => { player.onerror = null; player.onended = null; finished = true; stopFollow(); sayDevice(text, done, track); };
   player.src = clip.src;
   player.preservesPitch = true;
   player.playbackRate = Math.min(4, Math.max(0.25, clip.rate));
   const pr = player.play();
-  if (pr) pr.catch(() => { if (!finished){ finished = true; player.onended = player.onerror = null; sayDevice(text, done); } });
+  if (pr) pr.catch(() => { if (!finished){ finished = true; stopFollow(); player.onended = player.onerror = null; sayDevice(text, done, track); } });
+  if (track) followClip(clip.times, track.n, track.weights, track.follow);
 }
-function hush(){ if (hasTTS) speechSynthesis.cancel(); player.onended = player.onerror = null; player.pause(); }
+function hush(){ stopFollow(); if (hasTTS) speechSynthesis.cancel(); player.onended = player.onerror = null; player.pause(); }
 let voices = [];
 let runId = 0;
 function loadVoices(){
@@ -222,17 +245,28 @@ function sentenceText(si, kana){
   return SENTS[si].parts.map(p => p.p ? (p.p === "「" || p.p === "」" ? "" : p.p) : speechText(p.t, kana)).join("");
 }
 // Speak one sentence / one word: the recording if there is one, otherwise the device voice.
-function sayS(si, done){
+// follow: when set (reading the story), the highlight moves to each word as it is spoken.
+function sayS(si, done, follow){
+  const toks = SENTS[si].toks;
+  const track = follow ? {n: toks.length, weights: toks.map(ti => Math.max(1, speechText(ti, true).length)),
+    follow: i => follow(toks[i]), offsets: null} : null;
   const c = useRec() && clipFor("s", sentenceText(si, true));
-  if (c) playClip(c, sentenceText(si), done); else sayDevice(sentenceText(si), done);
+  if (c) playClip(c, sentenceText(si), done, track); else sayDevice(sentenceText(si), done, track && {...track, si});
 }
 function sayW(ti, done){
   const c = useRec() && clipFor("w", TOKS[ti].plain + "|" + speechText(ti, true));
   if (c) playClip(c, speechText(ti), done); else sayDevice(speechText(ti), done);
 }
-function sayDevice(text, done){
+function sayDevice(text, done, track){
   if (!hasTTS || !text) { if (done) setTimeout(done, 300); return; }
   const u = new SpeechSynthesisUtterance(text);
+  // Device voices report word boundaries as character positions (on browsers that support it).
+  if (track && track.si !== undefined){
+    const starts = []; let pos = 0;
+    SENTS[track.si].parts.forEach(p => { if (p.p){ if (p.p !== "「" && p.p !== "」") pos += p.p.length; } else { starts.push(pos); pos += speechText(p.t).length; } });
+    track.follow(0);
+    u.onboundary = e => { let i = 0; while (i + 1 < starts.length && starts[i + 1] <= e.charIndex) i++; track.follow(i); };
+  }
   u.lang = "ja-JP";
   const v = voices.find(v => v.name === $("p-voice").value) || voices.find(v => /kyoko|otoya|o-ren/i.test(v.name)) || voices[0];
   if (v) u.voice = v;
@@ -300,7 +334,7 @@ function readStory(from){
     select(SENTS[si].toks[0], {quiet:true, scroll:true});
     const cur = si;
     si++;
-    sayS(cur, () => setTimeout(next, 250));
+    sayS(cur, () => setTimeout(next, 250), ti => { if (id === runId) select(ti, {quiet:true, scroll:true}); });
   };
   next();
 }
@@ -322,6 +356,26 @@ function readWords(from){
   next();
 }
 
+// Scroll only when the word is near the edge of the visible part of the story, then put it a third of the way down.
+// On phones the page itself scrolls and the word panel covers the bottom; on wide screens the story column scrolls.
+function ensureVisible(el){
+  const reader = $("reader");
+  const r = el.getBoundingClientRect();
+  const own = getComputedStyle(reader).overflowY !== "visible" && reader.scrollHeight > reader.clientHeight + 1;
+  let top = 0, bottom = innerHeight;
+  if (own){ const rr = reader.getBoundingClientRect(); top = Math.max(0, rr.top); bottom = Math.min(innerHeight, rr.bottom); }
+  else {
+    const panel = document.querySelector(".panel");
+    if (panel && getComputedStyle(panel).position === "fixed") bottom = Math.min(bottom, panel.getBoundingClientRect().top);
+  }
+  const h = bottom - top;
+  if (r.top >= top + h * 0.15 && r.bottom <= bottom - h * 0.15) return;
+  const dy = r.top - (top + h * 0.33);
+  // Long jumps (e.g. Continue after scrolling away) go straight there; short moves glide.
+  if (Math.abs(dy) > h){ if (own) reader.scrollTop += dy; else window.scrollTo(scrollX, scrollY + dy); }
+  else (own ? reader : window).scrollBy({top: dy, behavior: "smooth"});
+}
+
 // ---------- panel ----------
 let selected = -1;
 function select(ti, opts = {}){
@@ -334,7 +388,7 @@ function select(ti, opts = {}){
   const lemma = TOKS[ti].lemma;
   if (!/^particle/.test((lex(lemma) || [])[2] || "")) TOKS.forEach((t, j) => { if (j !== ti && t.lemma === lemma) tokEls[j].classList.add("same"); });
   if (opts.focus && document.activeElement !== el) el.focus({preventScroll:true});
-  if (opts.scroll) el.scrollIntoView({block:"center", behavior:"smooth"});
+  if (opts.scroll) ensureVisible(el);
   showWord(ti);
   if (!opts.quiet && $("t-say").getAttribute("aria-pressed") === "true"){ hush(); sayW(ti); }
 }
