@@ -587,7 +587,7 @@ const AUDIO_CACHE = "audio-judo-v2";   // v2: clips re-recorded with word timing
 if ("caches" in window) ["audio-judo-v1"].forEach(n => caches.delete(n));
 if (REC && "caches" in window){
   const b = $("p-save"), st = $("p-save-st");
-  const files = [...new Set([...Object.values(REC.s), ...Object.values(REC.w)].flat().filter(Boolean))].map(h => `audio/${h}.${REC.ext}`);
+  const files = [...new Set([...Object.values(REC.s), ...Object.values(REC.w)].flat().filter(h => typeof h === "string"))].map(h => `audio/${h}.${REC.ext}`);
   b.hidden = false;
   b.onclick = async () => {
     b.disabled = true;
