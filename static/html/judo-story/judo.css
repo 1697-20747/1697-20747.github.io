@@ -217,3 +217,13 @@ td.c{font:500 12px var(--mono);color:var(--muted);text-align:right}
 .sumcard.full .x-gram p{margin:4px 0}
 .sumcard .now{background:var(--mark,rgba(255,200,0,.25));border-radius:4px;outline:2px solid var(--accent);outline-offset:1px}
 .sumcard.full .x-gram p.x-gh{font-weight:700;margin-top:10px}
+
+/* first-time notes */
+.fnotes{display:block;font-family:var(--sans,inherit);font-size:15px;line-height:1.5;border-left:4px solid var(--accent);background:var(--paper);border-radius:8px;padding:8px 12px;margin:8px 0 12px;max-width:40em}
+.fnotes p{margin:4px 0}
+.fnotes ul{margin:4px 0;padding-left:1.2em}
+.fnotes .fn-l{display:block;font:700 11px var(--mono,inherit);letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}
+.fnotes.review{border:2px solid var(--accent);border-left-width:4px}
+.fnotes rt{font-size:.6em}
+.fnotes .now{background:var(--mark,rgba(255,200,0,.25));border-radius:4px;outline:2px solid var(--accent);outline-offset:1px}
+body.notes-off .fnotes{display:none}

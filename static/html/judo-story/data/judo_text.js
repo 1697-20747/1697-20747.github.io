@@ -292,7 +292,19 @@ const JUDO_DOC = [
   ["「 すみません 。 {日曜日|にちようび} は {家族|かぞく} と {山|やま} へ {行|い}きます/行く/pr 。 」","“Sorry. On Sunday I'm going to the mountains with my family.”"],
   ["「 じゃあ 、 {来週|らいしゅう} は どう です か 。 」 「 いい です ね 。 」","“Then how about next week?” “Sounds good.”"],
   ["{夜|よる} 、 {母|はは} は 「 {何|なに}/何 を {買|か}いました/買う/pp か 」 と {聞|き}きました/聞く/pp 。","In the evening my mother asked, “What did you buy?”"],
-  ["わたし は {母|はは} に {新|あたら}しい {道着|どうぎ} を {見|み}せました/見せる/pp 。","I showed my mother the new gi."]
+  ["わたし は {母|はは} に {新|あたら}しい {道着|どうぎ} を {見|み}せました/見せる/pp 。","I showed my mother the new gi."],
+  ["{母|はは} は 「 なつかしい です ね 」 と {言|い}いました/言う/pp 。","My mother said, “That brings back memories.”"],
+  ["{母|はは} も {昔|むかし} 、 {柔道|じゅうどう} を しました/する/pp 。","My mother did judo too, long ago."],
+  ["{高校|こうこう} と {大学|だいがく} の {柔道部|じゅうどうぶ} で {毎日|まいにち} {練習|れんしゅう}しました/練習する/pp 。","She practised every day in the judo clubs at high school and university."],
+  ["{母|はは} の {帯|おび} は {黒帯|くろおび} でした/です/cpast 。","Her belt was a black belt."],
+  ["でも 、 {姉|あね} が {生|う}まれました/生まれる/pp 。 それから 、 {母|はは} は {柔道|じゅうどう} を やめました/やめる/pp 。","But then my sister was born, and after that my mother gave up judo."],
+  ["{母|はは} は {今|いま} も {柔道|じゅうどう} が {大好|だいす}き です 。","My mother still loves judo."],
+  ["わたし の {名前|なまえ} も {柔道|じゅうどう} から です 。","My name comes from judo too."],
+  ["{母|はは} は {有名|ゆうめい} な/な/na {柔道家|じゅうどうか} の {名前|なまえ} を わたし に つけました/つける/pp 。","My mother named me after a famous judoka."],
+  ["{井上康生|いのうえこうせい} です 。","Inoue Kōsei."],
+  ["{井上|いのうえ} さん は {二千年|にせんねん}/年 の オリンピック で {金|きん}メダル/金メダル を {取|と}りました/取る/pp 。","Mr Inoue won a gold medal at the 2000 Olympics."],
+  ["{井上|いのうえ} さん の {技|わざ} は とても きれい でした/です/cpast 。","Mr Inoue's techniques were beautiful."],
+  ["わたし も いつか/いつか:someday {黒帯|くろおび} が ほしい です 。","Someday I want a black belt too."]
  ]},
 
  {p:[

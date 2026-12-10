@@ -39,6 +39,7 @@
   <button class="btn primary" id="p-story">▶ Read story</button>
   <button class="btn" id="p-words">▶ Word by word</button>
   <label class="field">Play mode <select id="p-play" title="What happens after each sentence when reading the story"><option value="story">Story only</option><option value="meaning">Story + English meaning</option><option value="explain">Story + English explanation (spoken)</option></select></label>
+  <label class="field" title="Detailed English notes the first time a word, grammar point or judo term appears, and a short review at the end of each chapter">First-time notes <select id="p-notes"><option value="speak">Written + spoken</option><option value="show">Written only</option><option value="off">Off</option></select></label>
   <label class="field" title="Stop auto-play after this long (it pauses at the end of a sentence, so Continue picks up where it stopped)">Sleep timer <select id="p-sleep"><option value="0">Off</option><option value="30">30 min</option><option value="60">60 min</option></select><span id="p-sleep-v"></span></label>
   <button class="btn" id="p-pause" disabled title="Pause (Space)" aria-label="Pause">❚❚ Pause</button>
   <button class="btn primary" id="p-cont" disabled hidden title="Continue from where you paused (Space)" aria-label="Continue">▶ Continue</button>
@@ -72,13 +73,14 @@
 <footer class="ai-note">Story text, translations, explanations and this page were generated with Claude (Anthropic's AI assistant) and reviewed by the author. Treat it as practice material; it may contain mistakes.</footer>
 
 <script src="data/n5.js"></script>
-<script src="data/judo_text.js"></script>
-<script src="data/judo_lex.js"></script>
+<script src="data/judo_text.js?v=16"></script>
+<script src="data/judo_lex.js?v=16"></script>
 <script src="data/kanji_extra.js"></script>
 <script src="data/waza_text.js"></script>
-<script src="data/audio_index.js?v=15"></script>
-<script src="data/explain.js?v=15"></script>
-<script src="data/explain_audio.js?v=15"></script>
+<script src="data/audio_index.js?v=16"></script>
+<script src="data/explain.js?v=16"></script>
+<script src="data/explain_audio.js?v=16"></script>
+<script src="data/firstnotes.js?v=16"></script>
 <script src="judo.js"></script>
 <script>
 if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));

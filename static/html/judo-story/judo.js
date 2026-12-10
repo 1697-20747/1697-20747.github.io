@@ -73,9 +73,9 @@ function dlgHTML(lines, tech, title){
 }
 // English summary shown above Chapter 1.
 let html = `<section class="story-sum" aria-label="Story summary"><h2>The story</h2>
-<p>Kōsei is a first-year high-school student in Tokyo who has just started judo at Yamada-sensei's dōjō. In Part 1 (chapters 1–13) we follow his days at home, at school and on the mat. He gets his first judo uniform and learns how jujutsu became judo through Kanō Jigorō. He meets the main throws and grappling techniques, and fights his first tournament. He wins one match with seoi-nage, loses the next to uchi-mata, and promises to be stronger next year.</p>
+<p>Kōsei is a first-year high-school student in Tokyo who has just started judo at Yamada-sensei's dōjō. In Part 1 (chapters 1–13) we follow his days at home, at school and on the mat. He gets his first judo uniform, finds out that his mother was a black belt before he and his sister were born and that he was named after the champion Inoue Kōsei, and learns how jujutsu became judo through Kanō Jigorō. He meets the main throws and grappling techniques, and fights his first tournament. He wins one match with seoi-nage, loses the next to uchi-mata, and promises to be stronger next year.</p>
 <p>In Part 2 (chapters 14–33) Yamada-sensei teaches Kōsei all 100 techniques of the Kodokan list, one at a time. These are the 68 throws and then the pins, strangles and joint locks. Kōsei asks questions as he goes, and Sensei answers them. Kōsei loves throwing but starts skipping groundwork practice, and Sensei tells him off. In chapters 25–26 Sensei explains why groundwork matters by telling him the real history: how Kanō Jigorō built judo from the jujutsu schools he studied, the Kodokan's early losses on the ground to Tanabe Mataemon of Fusen-ryū, and the groundwork-heavy Kōsen judo of the pre-war colleges. At the end Kōsei has learned every technique on the list, but Sensei reminds him that knowing a technique is not the same as being able to do it. Kōsei sets his sights on a black belt.</p>
-<p class="sum-note"><b>This story is fiction.</b> Kōsei, Yamada-sensei, Yuki, Kōsei's family and the dōjō are invented. Kōsei shares only his first name with the Olympic champion Inoue Kōsei; he is not based on him. The history in chapters 7–8 and 25–26 (Kanō Jigorō, his teachers and students, Tanabe Mataemon, Kōsen judo) is about real people. It is retold in simple Japanese from widely published accounts, and where accounts differ Sensei says “they say” (〜そうです). The text is original, written with the help of Claude AI.</p></section>`;
+<p class="sum-note"><b>This story is fiction.</b> Kōsei, Yamada-sensei, Yuki, Kōsei's family and the dōjō are invented. Kōsei's mother, a black belt in her youth, named him after the real Olympic champion Inoue Kōsei; the boy in the story is not based on him. The history in chapters 7–8 and 25–26 (Kanō Jigorō, his teachers and students, Tanabe Mataemon, Kōsen judo) is about real people. It is retold in simple Japanese from widely published accounts, and where accounts differ Sensei says “they say” (〜そうです). The text is original, written with the help of Claude AI.</p></section>`;
 JUDO_DOC.forEach(block => {
   if (block.h){
     CHAPTERS.push({title: block.h, en: block.en, lv: block.lv, part: block.part || (CHAPTERS.length ? CHAPTERS[CHAPTERS.length - 1].part : "Part 1 · Kōsei's story")});
@@ -155,6 +155,63 @@ document.querySelectorAll(".newg").forEach(div => {
     return `<button class="chip lv-${g.lv}" data-g="${k}">${R(g.t)}</button>`;
   }).join("") : "";
 });
+// ---------- first-time notes (data/firstnotes.js) ----------
+// The first time a grammar point, verb form, small word, judo term or technique appears, a detailed note follows that
+// sentence; the last sentence of each chapter is followed by short reminders of everything new in the chapter.
+const FN_BY_SENT = {}, FN_BY_CHAP = {}, FN_CHAP_END = {};
+if (typeof firstKeysOf === "function"){
+  const seen = new Set();
+  SENTS.forEach((s, si) => {
+    FN_CHAP_END[s.chap] = si;
+    const keys = firstKeysOf(s.toks.map(j => TOKS[j])).filter(k => !seen.has(k));
+    keys.forEach(k => seen.add(k));
+    if (keys.length){ FN_BY_SENT[si] = keys; (FN_BY_CHAP[s.chap] ||= []).push(...keys); }
+  });
+  for (const [si, keys] of Object.entries(FN_BY_SENT)){
+    // Technique headings have no .sent wrapper: find them by their first word.
+    const sent = document.querySelector(`.sent[data-s="${si}"]`) || document.querySelector(`.tok[data-t="${SENTS[si].toks[0]}"]`);
+    if (!sent) continue;
+    const head = sent.closest(".tech-head");
+    const after = head || (sent.nextElementSibling?.classList.contains("en-line") ? sent.nextElementSibling : sent);
+    after.insertAdjacentHTML("afterend", `<div class="fnotes" data-fs="${si}"><span class="fn-l" data-fn="${si}:i">${FIRST_INTRO.replace(":", "")}</span>${
+      keys.map((k, n) => `<p data-fn="${si}:${n}">${R(firstNote(k)[0])}</p>`).join("")}</div>`);
+  }
+  for (const [c, keys] of Object.entries(FN_BY_CHAP)){
+    const box = `<div class="fnotes review" data-fc="${c}"><span class="fn-l" data-fn="c${c}:i">Chapter review</span><ul>${
+      keys.map((k, n) => `<li data-fn="c${c}:${n}">${R(firstNote(k)[1])}</li>`).join("")}</ul></div>`;
+    const nextHead = document.getElementById(`chap-${+c + 1}`);
+    if (nextHead) nextHead.insertAdjacentHTML("beforebegin", box); else $("reader").insertAdjacentHTML("beforeend", box);
+  }
+}
+const notesMode = () => $("p-notes").value;   // "speak" | "show" | "off"
+// Read the first-time notes after sentence si (and the chapter review after a chapter's last sentence), then done.
+function notesRun(si, id, done){
+  const m = notesMode(), c = SENTS[si].chap;
+  const steps = [];
+  if (m !== "off" && FN_BY_SENT[si]){
+    steps.push([`${si}:i`, FIRST_INTRO]);
+    FN_BY_SENT[si].forEach((k, n) => steps.push([`${si}:${n}`, firstNote(k)[0]]));
+  }
+  if (m !== "off" && FN_CHAP_END[c] === si && FN_BY_CHAP[c]){
+    steps.push([`c${c}:i`, FIRST_REVIEW]);
+    FN_BY_CHAP[c].forEach((k, n) => steps.push([`c${c}:${n}`, firstNote(k)[1]]));
+  }
+  if (!steps.length){ done(); return; }
+  pos = si + 1; posExplain = false;
+  let k = 0;
+  const step = () => {
+    if (id !== runId) return;
+    document.querySelectorAll(".fnotes .now").forEach(e => e.classList.remove("now"));
+    if (k >= steps.length){ done(); return; }
+    const [fid, text] = steps[k++];
+    const el = document.querySelector(`[data-fn="${fid}"]`);
+    if (el){ el.classList.add("now"); ensureVisible(el); }
+    const said = firstSpoken(text);
+    if (m === "speak") sayX(said, () => setTimeout(step, 300));
+    else setTimeout(step, Math.min(20000, 1200 + said.length * 45));
+  };
+  step();
+}
 document.addEventListener("click", ev => {
   const chip = ev.target.closest("[data-g]");
   if (chip){ showGrammar(chip.dataset.g); }
@@ -285,6 +342,7 @@ function clearSpeaking(){
   document.querySelectorAll(".sent.speaking").forEach(e => e.classList.remove("speaking"));
   document.querySelectorAll(".en-line.en-now").forEach(e => e.classList.remove("en-now"));
   document.getElementById("sumcard")?.remove();
+  document.querySelectorAll(".fnotes .now").forEach(e => e.classList.remove("now"));
 }
 // Play mode: "story" (Japanese only), "meaning" (pause on the English meaning), "explain" (written and spoken
 // explanation in one English voice: the meaning, every word with its meaning, then the grammar).
@@ -443,14 +501,15 @@ function readStory(from, explainFirst){
     const after = () => {
       if (id !== runId) return;
       const m = playMode();
-      if (m === "story" || !SENTS[cur].en){ setTimeout(next, 250); return; }
-      if (m === "explain"){ pos = cur; posExplain = true; explainRun(cur, id, () => setTimeout(next, 500)); return; }
+      const then = () => notesRun(cur, id, () => setTimeout(next, 250));
+      if (m === "story" || !SENTS[cur].en){ then(); return; }
+      if (m === "explain"){ pos = cur; posExplain = true; explainRun(cur, id, () => setTimeout(then, 500)); return; }
       // Pause on the English meaning of the sentence before going on (Continue after a pause here goes to the next sentence).
       pos = si;
       showSum(cur);
       const en = SENTS[cur].en;
       const ms = Math.min(8000, Math.max(2200, 1000 + en.length * 55)) * Math.max(1, 0.85 / +$("p-rate").value);
-      setTimeout(next, ms);
+      setTimeout(then, ms);
     };
     if (explainFirst && Number.isInteger(from) && cur === from){ explainFirst = false; el?.classList.add("speaking"); after(); return; }
     sayS(cur, after, ti => { if (id === runId) select(ti, {quiet:true, scroll:true}); });
@@ -689,6 +748,9 @@ bindToggle("t-furi", "j-furi", true, on => document.body.classList.toggle("no-fu
 bindToggle("t-en", "j-en", false, on => document.body.classList.toggle("show-en", on));
 bindToggle("t-say", "j-say", true, () => {});
 // Play mode choice is remembered; the old "English after each sentence" switch maps onto it.
+{ const nm = $("p-notes"), v = store.get("j-notes") || "speak";
+  nm.value = v; document.body.classList.toggle("notes-off", v === "off");
+  nm.onchange = () => { store.set("j-notes", nm.value); document.body.classList.toggle("notes-off", nm.value === "off"); }; }
 { const pm = $("p-play"), v = store.get("j-play") || (store.get("j-sum") === "0" ? "story" : "meaning");
   pm.value = v; if (!pm.value) pm.value = "meaning";
   pm.onchange = () => store.set("j-play", pm.value); }

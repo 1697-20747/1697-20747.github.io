@@ -21,6 +21,14 @@ const FORMS_J = {
 
 // lemma: [reading, meaning, type, note, [grammar keys]]
 const LEXJ = {
+  // added for the chapter 5 lines about Kōsei's mother and his name
+ "なつかしい":["","nostalgic; it brings back memories","i-adj","",[]],
+ "柔道部":["じゅうどうぶ","judo club (at a school)","n","部 = club.",[]],
+ "井上康生":["いのうえこうせい","Inoue Kōsei","name","A real Japanese judo champion, born 1978: Olympic gold at Sydney 2000 (−100 kg), world champion 1999, 2001 and 2003, later head coach of Japan's men's team.",[]],
+ "井上":["いのうえ","Inoue (a family name)","name","",[]],
+ "さん":["","Mr, Ms (polite, after a name)","suffix","Never used after your own name.",[]],
+ "金メダル":["きんメダル","gold medal","n","金 = gold.",[]],
+ "いつか:someday":["","someday","adv","",[]],
  // particles & function words
  "は":["わ","topic marker","particle","Read “wa”. After another particle (には, では, からは) it adds contrast: “as for …”.",["p_wa"]],
  "が":["","subject marker","particle","Marks the subject; used with ある / いる, ほしい, 好き, できる.",["p_ga"]],
