@@ -5,7 +5,9 @@
 // spoken as the kana; each spoken line is looked up in EXPLAIN_AUDIO by explainKey(firstSpoken(text)).
 // Needs LEXJ, N5_VOCAB, n5Key, JUDO_DOC and explainLex (data/explain.js).
 
-const FIRST_INTRO = "First time:";
+const FIRST_INTRO = "{初出例|しょしゅつれい}";
+// Said once, under the first 初出例 label in the story.
+const FIRST_WHAT = "{初出例|しょしゅつれい} means first appearance. {初|しょ} means first, {出|しゅつ} means to come out, or appear, and {例|れい} means example. Whenever something new appears in the story for the first time, you'll see this label, followed by a detailed note about it.";
 const FIRST_REVIEW = "Chapter review. Here is a quick reminder of what was new in this chapter.";
 
 // ---- grammar points (keys of GRAMMAR_N) ----
@@ -477,7 +479,7 @@ function firstKeysOf(toks){
 }
 // Every line of text the notes can say (for the recordings).
 function firstAllLines(){
-  const lines = [FIRST_INTRO, FIRST_REVIEW];
+  const lines = [FIRST_INTRO, FIRST_WHAT, FIRST_REVIEW];
   for (const tab of [FIRST_G, FIRST_F, FIRST_W, FIRST_T]) for (const v of Object.values(tab)) if (v) lines.push(...v);
   for (const b of JUDO_DOC) if (b.tech){ const n = firstNote("x:" + b.tech.replace(EXPLAIN_RUBY, "$1")); if (n) lines.push(...n); }
   return [...new Set(lines)];

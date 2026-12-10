@@ -159,6 +159,7 @@ document.querySelectorAll(".newg").forEach(div => {
 // The first time a grammar point, verb form, small word, judo term or technique appears, a detailed note follows that
 // sentence; the last sentence of each chapter is followed by short reminders of everything new in the chapter.
 const FN_BY_SENT = {}, FN_BY_CHAP = {}, FN_CHAP_END = {};
+let FN_FIRST = -1;   // the first sentence with notes: its box also explains what 初出例 means
 if (typeof firstKeysOf === "function"){
   const seen = new Set();
   SENTS.forEach((s, si) => {
@@ -167,13 +168,15 @@ if (typeof firstKeysOf === "function"){
     keys.forEach(k => seen.add(k));
     if (keys.length){ FN_BY_SENT[si] = keys; (FN_BY_CHAP[s.chap] ||= []).push(...keys); }
   });
+  FN_FIRST = Math.min(...Object.keys(FN_BY_SENT).map(Number));
   for (const [si, keys] of Object.entries(FN_BY_SENT)){
     // Technique headings have no .sent wrapper: find them by their first word.
     const sent = document.querySelector(`.sent[data-s="${si}"]`) || document.querySelector(`.tok[data-t="${SENTS[si].toks[0]}"]`);
     if (!sent) continue;
     const head = sent.closest(".tech-head");
     const after = head || (sent.nextElementSibling?.classList.contains("en-line") ? sent.nextElementSibling : sent);
-    after.insertAdjacentHTML("afterend", `<div class="fnotes" data-fs="${si}"><span class="fn-l" data-fn="${si}:i">${FIRST_INTRO.replace(":", "")}</span>${
+    const what = +si === FN_FIRST ? `<p class="fn-what" data-fn="${si}:w">${R(FIRST_WHAT)}</p>` : "";
+    after.insertAdjacentHTML("afterend", `<div class="fnotes" data-fs="${si}"><span class="fn-l" data-fn="${si}:i">${R(FIRST_INTRO)}</span>${what}${
       keys.map((k, n) => `<p data-fn="${si}:${n}">${R(firstNote(k)[0])}</p>`).join("")}</div>`);
   }
   for (const [c, keys] of Object.entries(FN_BY_CHAP)){
@@ -190,6 +193,7 @@ function notesRun(si, id, done){
   const steps = [];
   if (m !== "off" && FN_BY_SENT[si]){
     steps.push([`${si}:i`, FIRST_INTRO]);
+    if (si === FN_FIRST) steps.push([`${si}:w`, FIRST_WHAT]);
     FN_BY_SENT[si].forEach((k, n) => steps.push([`${si}:${n}`, firstNote(k)[0]]));
   }
   if (m !== "off" && FN_CHAP_END[c] === si && FN_BY_CHAP[c]){

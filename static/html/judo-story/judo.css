@@ -227,3 +227,7 @@ td.c{font:500 12px var(--mono);color:var(--muted);text-align:right}
 .fnotes rt{font-size:.6em}
 .fnotes .now{background:var(--mark,rgba(255,200,0,.25));border-radius:4px;outline:2px solid var(--accent);outline-offset:1px}
 body.notes-off .fnotes{display:none}
+
+.fnotes .fn-l ruby rt{font-size:.75em;letter-spacing:0}
+.fnotes .fn-l{font-size:13px;letter-spacing:.04em}
+.fnotes .fn-what{font-style:italic}
