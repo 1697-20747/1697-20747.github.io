@@ -398,18 +398,25 @@ function sayEnglish(text, done){
   const en = pickVoice(/^en-GB/i, FEMALE_EN) || pickVoice(/^en/i, FEMALE_EN);
   if (!en){ setTimeout(done, 1200 + text.length * 60); return; }
   const ja = pickVoice(/^ja/i, /kyoko|o-ren|female|nanami/i);
-  const runs = text.split(/([\u3040-\u30ff\u3400-\u9fff々〜ー・]+)/).filter(x => x.trim());
+  // Japanese runs (with pattern letters such as the A and B of "A は B です") go to the Japanese voice, slower,
+  // with a short pause either side; particles standing alone are said as particles (は = わ, へ = え).
+  const SAY = { "は":"わ", "には":"にわ", "では":"でわ", "へ":"え", "を":"お", "はいけません":"わいけません" };
+  const runs = text.split(/((?:[A-C] )?[\u3040-\u30ff\u3400-\u9fff々〜ー・、。「」]+(?:\s+(?:[A-C]\s+)?[\u3040-\u30ff\u3400-\u9fff々〜ー・、。「」]+)*)/).filter(x => x.trim());
   const rate = +$("p-rate-en").value;
-  let left = runs.length;
-  if (!left){ done(); return; }
-  runs.forEach(run => {
+  let k = 0, id = runId;
+  const step = () => {
+    if (id !== runId) return;
+    if (k >= runs.length){ done(); return; }
+    let run = runs[k++].trim();
     const isJa = /[\u3040-\u30ff\u3400-\u9fff]/.test(run);
+    if (isJa) run = SAY[run] || run.replace(/(^|\s)(は|へ|には|では)(?=\s|$)/g, (_, b, p) => b + SAY[p]);
     const u = new SpeechSynthesisUtterance(run);
     const v = isJa && ja ? ja : en;
-    u.voice = v; u.lang = v.lang; u.rate = isJa ? Math.min(rate, 0.9) : rate;
-    u.onend = u.onerror = () => { if (--left === 0) done(); };
+    u.voice = v; u.lang = v.lang; u.rate = isJa ? Math.min(rate, 0.8) : rate;
+    u.onend = u.onerror = () => setTimeout(step, isJa || /[\u3040-\u9fff]/.test(runs[k] || "") ? 250 : 0);
     speechSynthesis.speak(u);
-  });
+  };
+  step();
 }
 // Explain sentence si, line by line, then call done. Words are highlighted in the story as they are explained.
 function explainRun(si, id, done){
