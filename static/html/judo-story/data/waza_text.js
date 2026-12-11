@@ -75,7 +75,7 @@ GRAMMAR_N.push(
   ex:[["{相手|あいて}を{逃|に}げさせないでください。","Don't let the opponent escape."],["{先生|せんせい}は{受|うけ}を{立|た}たせました。","Sensei made uke stand up."]]},
  {k:"noni", lv:"N4", t:"〜のに", g:"although … / even though …",
   e:"Plain form + のに (だ becomes な after nouns and な-adjectives): 小さいのに強い = strong though small. Often shows surprise or frustration.",
-  ex:[["{力|ちから}を{入|い}れたのに、{絞|し}まりません。","Even though I used force, it doesn't choke."]]},
+  ex:[["{力|ちから}を{入|い}れたのに、{絞|し}まりません。","Even though I used force, the strangle doesn't tighten."]]},
  {k:"zuni", lv:"N3", t:"〜ずに", g:"without …ing",
   e:"ない form minus ない + ずに: 力を使わずに = without using strength. する → せずに. Same meaning as 〜ないで, a little more written.",
   ex:[["{力|ちから}を{使|つか}わずに{投|な}げます。","Throw without using strength."]]},
@@ -827,7 +827,7 @@ JUDO_DOC.push(
  ]},
 
  {tech:"{腰車|こしぐるま}", n:19, ro:"Koshi-guruma", cat:"{腰技|こしわざ} · hip technique",
-  how:"Kuzushi to uke's front/right front corner with the hikite. Tsukuri: step in and turn, wrapping your right arm round uke's neck (around the back of the head and neck, not the waist). Your hips go across in front of uke and further — your right hip passes beyond uke's right hip — so uke's body is draped over your hip. Kake: pull down with the hikite and rotate your upper body to the left; uke turns over your hip like a wheel. Hold the neck firmly but do not choke.",
+  how:"Kuzushi to uke's front/right front corner with the hikite. Tsukuri: step in and turn, wrapping your right arm round uke's neck (around the back of the head and neck, not the waist). Your hips go across in front of uke and further — your right hip passes beyond uke's right hip — so uke's body is draped over your hip. Kake: pull down with the hikite and rotate your upper body to the left; uke turns over your hip like a wheel. Hold the neck firmly but do not squeeze it.",
   body:[
   {d:[[K,"{大腰|おおごし} と {似|に}ています/似る/teiru ね 。","It looks like ō-goshi."],
       [S,"はい 。 でも 、 {腰車|こしぐるま} は {右腕|みぎうで} で {受|うけ}/受 の {首|くび} を {抱|かか}えます/抱える/pr 。 {腰|こし} も もっと {深|ふか}く/深い/ku/adverb {入|い}れます/入れる/pr 。","Yes. But in koshi-guruma your right arm wraps uke's neck. And your hips go in even deeper."]]},
@@ -839,7 +839,7 @@ JUDO_DOC.push(
    ["{引手|ひきて} を {下|した} に {引|ひ}いて/引く/te/te_seq 、 {上半身|じょうはんしん} を {左|ひだり} に {回|まわ}します/回す/pr 。","Pull the hikite down and turn your upper body to the left."],
    ["{受|うけ}/受 は {腰|こし} の {上|うえ} を {車|くるま} の ように/ように {回|まわ}って/回る/te/te_seq {落|お}ちます/落ちる/pr 。","Uke turns over your hip like a wheel and falls."]]},
   {d:[[K,"{首|くび} を {強|つよ}く/強い/ku/adverb {持|も}っても/持つ/temoii/temoii いい です か 。","Is it OK to hold the neck hard?"],
-      [S,"{強|つよ}く/強い/ku/adverb {持|も}ちすぎないで/持つ/sugiru/sugiru ください 。 {首|くび} を {絞|し}めないで/絞める/naide/naidekudasai ください 。 {受|うけ}/受 の {体|からだ} を {自分|じぶん} に {付|つ}ける/付ける/dict/clause だけ です 。","Don't hold it too hard. Don't choke the neck. It's only to keep uke's body against you."]]}
+      [S,"{強|つよ}く/強い/ku/adverb {持|も}ちすぎないで/持つ/sugiru/sugiru ください 。 {首|くび} を {絞|し}めないで/絞める/naide/naidekudasai ください 。 {受|うけ}/受 の {体|からだ} を {自分|じぶん} に {付|つ}ける/付ける/dict/clause だけ です 。","Don't hold it too hard. Don't squeeze the neck. It's only to keep uke's body against you."]]}
  ]},
 
  {tech:"{釣込腰|つりこみごし}", n:20, ro:"Tsurikomi-goshi", cat:"{腰技|こしわざ} · hip technique",
@@ -2180,8 +2180,8 @@ Object.assign(LEXJ, {
  "動き":["うごき","movement","n","",[]],
  "合わせる":["あわせる","to match, fit to","v1","",[]],
  "放す":["はなす","to let go","v5","",[]],
- "絞める":["しめる","to strangle, choke","v1","",[]],
- "絞まる":["しまる","to be choked, tighten","v5","",[]],
+ "絞める":["しめる","to strangle, squeeze","v1","",[]],
+ "絞まる":["しまる","to tighten (of a strangle)","v5","",[]],
  "苦しい":["くるしい","painful, hard to breathe","i-adj","",[]],
  "押し上げる":["おしあげる","to push up","v1","",[]],
  "脇腹":["わきばら","flank, side of the belly","n","",[]],
@@ -2262,7 +2262,7 @@ JUDO_DOC.push(
   how:"From uke's right side, push uke's right arm up across their face so that it is pressed against their head. Wrap your right arm round the back of uke's neck and under, and press your own head against uke's right upper arm, trapping the arm and the neck together. Clasp your hands, palm to palm. Kneel with your right knee against uke's right side and stretch your left leg out wide behind you. Press down with your chest and head.",
   body:[
   {d:[[K,"{肩固|かたがため} は {首|くび} を {絞|し}めています/絞める/teiru か 。","Is kata-gatame strangling the neck?"],
-      [S,"{抑込技|おさえこみわざ} です が/が:but 、 {強|つよ}く/強い/ku/adverb {押|お}さえる/押さえる/dict と {首|くび} も {絞|し}まります/絞まる/pr 。 {苦|くる}しい とき は 、 {受|うけ}/受 は {参|まい}った を して/する/te/tekudasai ください 。","It's a pin, but if you press hard it chokes too. When it hurts, uke should tap out."]]},
+      [S,"{抑込技|おさえこみわざ} です が/が:but 、 {強|つよ}く/強い/ku/adverb {押|お}さえる/押さえる/dict と {首|くび} も {絞|し}まります/絞まる/pr 。 {苦|くる}しい とき は 、 {受|うけ}/受 は {参|まい}った を して/する/te/tekudasai ください 。","It's a pin, but if you press hard it strangles too. When it hurts, uke should tap out."]]},
   {s:"{作|つく}り", en:"Position", p:[
    ["{受|うけ}/受 の {右腕|みぎうで} を {受|うけ}/受 の {顔|かお} の {前|まえ} に {押|お}し{上|あ}げます/押し上げる/pr 。","Push uke's right arm up across uke's face."],
    ["{右腕|みぎうで} を {受|うけ}/受 の {首|くび} の {後|うし}ろ に {回|まわ}します/回す/pr 。","Wrap your right arm round the back of uke's neck."],
@@ -2383,7 +2383,7 @@ JUDO_DOC.push(
 // ---------- Chapter 29 · 絞技 79–84 · grammar: 〜のに ----------
 Object.assign(LEXJ, {
  "のに":["","although, even though","particle","Plain form + のに (だ → な): 小さいのに強い = strong though small.",["noni"]],
- "絞技":["しめわざ","strangles, chokes","n","",[]],
+ "絞技":["しめわざ","strangles","n","",[]],
  "並十字絞":["なみじゅうじじめ","normal cross strangle","technique","",[]],
  "逆十字絞":["ぎゃくじゅうじじめ","reverse cross strangle","technique","",[]],
  "片十字絞":["かたじゅうじじめ","half cross strangle","technique","",[]],
@@ -2406,7 +2406,7 @@ Object.assign(LEXJ, {
  "すぐ":["","at once","adv","",[]],
  "緩める":["ゆるめる","to loosen, ease off","v1","",[]],
  "気絶":["きぜつ","fainting, losing consciousness","n","",[]],
- "落ちる":["おちる","to fall; (in judo) to pass out from a choke","v1","",[]],
+ "落ちる":["おちる","to fall; (in judo) to pass out from a strangle","v1","",[]],
  "大人":["おとな","adult","n","",[]],
  "子ども":["こども","child","n","",[]],
  "決して":["けっして","never (with a negative)","adv","",[]],
@@ -2458,7 +2458,7 @@ JUDO_DOC.push(
   {s:"{絞|し}め{方|かた}", en:"Strangling", p:[
    ["{両方|りょうほう} の {手首|てくび} で 、 {受|うけ}/受 の {首|くび} の {横|よこ} を {押|お}します/押す/pr 。","Press the sides of uke's neck with both wrists."],
    ["{肘|ひじ} を {外側|そとがわ} と {下|した} に {引|ひ}きます/引く/pr 。","Pull your elbows outwards and down."]]},
-  {d:[[K,"{強|つよ}く/強い/ku/adverb {引|ひ}いた/引く/past のに 、 {絞|し}まりません/絞まる/pn 。","Even though I pulled hard, it doesn't choke."],
+  {d:[[K,"{強|つよ}く/強い/ku/adverb {引|ひ}いた/引く/past のに 、 {絞|し}まりません/絞まる/pn 。","Even though I pulled hard, the strangle doesn't tighten."],
       [S,"{手|て} が {浅|あさ}い から/から:because です 。 {首|くび} の {後|うし}ろ に {近|ちか}い {所|ところ} を {握|にぎ}って/握る/te/tekudasai ください 。","Because your hands aren't deep enough. Grip near the back of the neck."]]}
  ]},
 

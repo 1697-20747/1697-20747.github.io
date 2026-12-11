@@ -289,7 +289,7 @@ const FIRST_T = {
     "{試合|しあい}: a match."],
   "抑込技": ["{抑込技|おさえこみわざ} are hold-downs, or pins. {抑|おさ}え{込|こ}む means to press down and hold. You hold your opponent on their back, and if you keep them there for twenty seconds in a contest, you win.",
     "{抑込技|おさえこみわざ}: pins, holding someone on their back."],
-  "絞技": ["{絞技|しめわざ} are strangles. {絞|し}める means to squeeze or tighten. They press on the neck, usually with the collar of the jacket. In practice you tap twice, or say {参|まい}った, to give up, and your partner lets go at once.",
+  "絞技": ["{絞技|しめわざ} are strangles. {絞|し}める means to squeeze or tighten. They press on the neck, usually with the collar of the jacket. Most are strangles: they press on the sides of the neck, on the arteries that carry blood to the brain. A choke, which presses on the windpipe at the front and stops the breath, is a different thing. In practice you tap twice, or say {参|まい}った, to give up, and your partner lets go at once.",
     "{絞技|しめわざ}: strangles; tap to give up."],
   "関節技": ["{関節技|かんせつわざ} are joint locks. {関節|かんせつ} means a joint. In judo contests, only the elbow may be locked, because it's the safest. Tap as soon as you feel it.",
     "{関節技|かんせつわざ}: joint locks; only the elbow in contests."],
