@@ -401,6 +401,7 @@ function sayEnglish(text, done){
   // Japanese runs (with pattern letters such as the A and B of "A は B です") go to the Japanese voice, slower,
   // with a short pause either side; particles standing alone are said as particles (は = わ, へ = え).
   const SAY = { "は":"わ", "には":"にわ", "では":"でわ", "へ":"え", "を":"お", "はいけません":"わいけません" };
+  text = text.replace(/\b(read|not) (wa|ha|e|he|o)\b/g, (_, w, r) => `${w} ${({wa:"わ", ha:"ハ", e:"え", he:"ヘ", o:"お"})[r]}`);
   const runs = text.split(/((?:[A-C] )?[\u3040-\u30ff\u3400-\u9fff々〜ー・、。「」]+(?:\s+(?:[A-C]\s+)?[\u3040-\u30ff\u3400-\u9fff々〜ー・、。「」]+)*)/).filter(x => x.trim());
   const rate = +$("p-rate-en").value;
   let k = 0, id = runId;
@@ -413,7 +414,7 @@ function sayEnglish(text, done){
     const u = new SpeechSynthesisUtterance(run);
     const v = isJa && ja ? ja : en;
     u.voice = v; u.lang = v.lang; u.rate = isJa ? Math.min(rate, 0.8) : rate;
-    u.onend = u.onerror = () => setTimeout(step, isJa || /[\u3040-\u9fff]/.test(runs[k] || "") ? 250 : 0);
+    u.onend = u.onerror = () => setTimeout(step, isJa || /[\u3040-\u9fff]/.test(runs[k] || "") ? 60 : 0);
     speechSynthesis.speak(u);
   };
   step();
