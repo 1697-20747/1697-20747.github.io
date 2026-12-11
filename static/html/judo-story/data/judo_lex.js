@@ -182,7 +182,7 @@ const LEXJ = {
  "倒す":["たおす","to knock down","v5","",[]],
  "タイミング":["","timing","n","",[]],
  "抑込技":["おさえこみわざ","pins","n","",[]],
- "絞技":["しめわざ","strangles","n","",[]],
+ "絞技":["しめわざ","strangles and chokes (literally, squeezing techniques)","n","",[]],
  "関節技":["かんせつわざ","joint locks","n","",[]],
  "一本":["いっぽん","ippon, full point (wins)","n","",[]],
  "小学生":["しょうがくせい","primary-school pupil","n","In Japan, children this age may not use strangles or armlocks.",[]],
@@ -195,7 +195,7 @@ const LEXJ = {
  "方":["ほう","direction, side","n","",[]],
  "両手":["りょうて","both hands","n","",[]],
  "はさむ":["","to clamp, grip between","v5","",[]],
- "絞める":["しめる","to strangle, squeeze","v1","",[]],
+ "絞める":["しめる","to squeeze, wring; (the neck) to strangle or choke","v1","",[]],
  "襟":["えり","collar, lapel","n","",[]],
  "伸ばす":["のばす","to extend, straighten","v5","",[]],
  "曲げる":["まげる","to bend","v1","",[]],
@@ -427,7 +427,7 @@ const GRAMMAR_N = [
   e:"Godan: u → a + れる (行う → 行われる). Ichidan: る → られる (いじめる → いじめられる). する → される.",
   ex:[["{柔道|じゅうどう}は{世界中|せかいじゅう}で{練習|れんしゅう}されています。","Judo is practised all over the world."]]},
  {k:"proverb", lv:"N1", t:"{柔|じゅう}よく{剛|ごう}を{制|せい}す", g:"softness overcomes hardness",
-  e:"A classical proverb Kanō used for judo. 制す is the classical form of 制する; よく means “is able to”. Learn it as a set phrase.",
+  e:"A classical proverb from an old Chinese book on strategy, long used to explain jujutsu. Kanō said it explains only part of judo, and put 精力善用 at its centre instead. 制す is the classical form of 制する; よく means “is able to”. Learn it as a set phrase.",
   ex:[["{柔|じゅう}よく{剛|ごう}を{制|せい}す。","The supple overcomes the rigid."]]}
 ];
 let GRAMMAR_BY_KEY = Object.fromEntries(GRAMMAR_N.map((g, i) => [g.k, {...g, n:i+1}]));

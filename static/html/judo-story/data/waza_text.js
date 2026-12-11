@@ -2180,8 +2180,8 @@ Object.assign(LEXJ, {
  "動き":["うごき","movement","n","",[]],
  "合わせる":["あわせる","to match, fit to","v1","",[]],
  "放す":["はなす","to let go","v5","",[]],
- "絞める":["しめる","to strangle, squeeze","v1","",[]],
- "絞まる":["しまる","to tighten (of a strangle)","v5","",[]],
+ "絞める":["しめる","to squeeze, wring; (the neck) to strangle or choke","v1","",[]],
+ "絞まる":["しまる","to tighten, take hold (of a strangle or choke)","v5","",[]],
  "苦しい":["くるしい","painful, hard to breathe","i-adj","",[]],
  "押し上げる":["おしあげる","to push up","v1","",[]],
  "脇腹":["わきばら","flank, side of the belly","n","",[]],
@@ -2205,7 +2205,7 @@ addKanji(`
 坊|ボウ|—|monk; boy|N2
 斜|シャ|なな.め|diagonal|N2
 放|ホウ|はな.す|release|N3
-絞|コウ|し.める|strangle|N1
+絞|コウ|し.める|wring, squeeze, strangle|N1
 苦|ク|くる.しい|painful|N3
 締|テイ|し.める|tighten|N2
 参|サン|まい.る|go; be beaten|N4
@@ -2383,7 +2383,7 @@ JUDO_DOC.push(
 // ---------- Chapter 29 · 絞技 79–84 · grammar: 〜のに ----------
 Object.assign(LEXJ, {
  "のに":["","although, even though","particle","Plain form + のに (だ → な): 小さいのに強い = strong though small.",["noni"]],
- "絞技":["しめわざ","strangles","n","",[]],
+ "絞技":["しめわざ","strangles and chokes (literally, squeezing techniques)","n","",[]],
  "並十字絞":["なみじゅうじじめ","normal cross strangle","technique","",[]],
  "逆十字絞":["ぎゃくじゅうじじめ","reverse cross strangle","technique","",[]],
  "片十字絞":["かたじゅうじじめ","half cross strangle","technique","",[]],
@@ -2447,7 +2447,7 @@ JUDO_DOC.push(
   [S,"{喉|のど} で は ありません/ある/pn 。 {首|くび} の {両方|りょうほう} の {横|よこ} 、 {頸動脈|けいどうみゃく} を {絞|し}めます/絞める/pr 。 {正|ただ}しく/正しい/ku/adverb {絞|し}める/絞める/dict と 、 {力|ちから} は {少|すこ}し で いい です 。","Not the throat. You squeeze both sides of the neck, the carotid arteries. If you do it correctly, you need only a little strength."]
  ]},
 
- {tech:"{並十字絞|なみじゅうじじめ}", n:79, ro:"Nami-jūji-jime", cat:"{絞技|しめわざ} · strangle",
+ {tech:"{並十字絞|なみじゅうじじめ}", n:79, ro:"Nami-jūji-jime", cat:"{絞技|しめわざ} · squeezing technique (strangle or choke)",
   how:"Facing uke, for example kneeling over uke on the ground. Cross your hands: put your right hand deep into uke's left collar, as close to the back of the neck as you can, thumb inside the collar and fingers outside. Then put your left hand, crossing over your right arm, deep into uke's right collar in the same way, thumb inside. Your wrists now form an X in front of uke's throat. Pull your elbows out to the sides and down towards you, so that the edges of your wrists and forearms press into both sides of uke's neck.",
   body:[
   {d:[[K,"「 {並|なみ} 」 と 「 {逆|ぎゃく} 」 は {何|なに}/何 が {違|ちが}います/違う/pr か 。","What's the difference between nami and gyaku?"],
@@ -2462,7 +2462,7 @@ JUDO_DOC.push(
       [S,"{手|て} が {浅|あさ}い から/から:because です 。 {首|くび} の {後|うし}ろ に {近|ちか}い {所|ところ} を {握|にぎ}って/握る/te/tekudasai ください 。","Because your hands aren't deep enough. Grip near the back of the neck."]]}
  ]},
 
- {tech:"{逆十字絞|ぎゃくじゅうじじめ}", n:80, ro:"Gyaku-jūji-jime", cat:"{絞技|しめわざ} · strangle",
+ {tech:"{逆十字絞|ぎゃくじゅうじじめ}", n:80, ro:"Gyaku-jūji-jime", cat:"{絞技|しめわざ} · squeezing technique (strangle or choke)",
   how:"The same crossed-hands strangle, but with both palms facing up: put the four fingers of your right hand deep inside uke's left collar, thumb outside, then cross your left hand over and put its fingers inside uke's right collar. Pull your elbows in and down, bringing uke's head towards your chest, so that the bony thumb-side edges of your wrists press into both sides of uke's neck. Often done from underneath, with uke between your legs.",
   body:[
   {d:[[K,"{下|した} から でも {絞|し}められます/絞める/potpr か 。","Can you strangle from underneath too?"],
@@ -2473,7 +2473,7 @@ JUDO_DOC.push(
    ["{肘|ひじ} を {下|した} に {引|ひ}いて/引く/te/te_seq 、 {受|うけ}/受 の {頭|あたま} を {自分|じぶん} の {胸|むね} に {引|ひ}き{寄|よ}せます/引き寄せる/pr 。","Pull your elbows down and draw uke's head towards your chest."]]}
  ]},
 
- {tech:"{片十字絞|かたじゅうじじめ}", n:81, ro:"Kata-jūji-jime", cat:"{絞技|しめわざ} · strangle",
+ {tech:"{片十字絞|かたじゅうじじめ}", n:81, ro:"Kata-jūji-jime", cat:"{絞技|しめわざ} · squeezing technique (strangle or choke)",
   how:"A mix of the two: one hand thumb-in, the other fingers-in. Put your right hand deep into uke's left collar, thumb inside. Cross your left hand over and grip uke's right collar with the fingers inside, palm up. Turn your wrists so the edges of both wrists press into the sides of uke's neck, pulling your elbows down and apart.",
   body:[
   {d:[[K,"「 {片|かた} 」 は {片方|かたほう} の {意味|いみ} です ね 。","Kata means one of the two, right?"],
@@ -2483,11 +2483,11 @@ JUDO_DOC.push(
    ["{両方|りょうほう} の {手首|てくび} で {首|くび} の {横|よこ} を {絞|し}めます/絞める/pr 。","Strangle the sides of the neck with both wrists."]]}
  ]},
 
- {tech:"{裸絞|はだかじめ}", n:82, ro:"Hadaka-jime", cat:"{絞技|しめわざ} · strangle",
-  how:"The only strangle that uses no jacket — hence 'naked'. From behind uke, usually with uke sitting, wrap your right arm round the front of uke's neck so that the thumb-side bone of your right forearm lies across the front of the neck. Clasp your hands together over uke's left shoulder, palm to palm. Press the right side of your head against the left side of uke's head, and pull your right forearm back towards you while leaning uke back, tightening the arm round the neck.",
+ {tech:"{裸絞|はだかじめ}", n:82, ro:"Hadaka-jime", cat:"{絞技|しめわざ} · squeezing technique (strangle or choke)",
+  how:"The only shime-waza that uses no jacket — hence 'naked'. The forearm presses on the front of the neck, the windpipe, so strictly it is a choke (stopping the breath), not a strangle (stopping the blood to the brain). From behind uke, usually with uke sitting, wrap your right arm round the front of uke's neck so that the thumb-side bone of your right forearm lies across the front of the neck. Clasp your hands together over uke's left shoulder, palm to palm. Press the right side of your head against the left side of uke's head, and pull your right forearm back towards you while leaning uke back, tightening the arm round the neck.",
   body:[
   {d:[[K,"「 {裸|はだか} 」 は {服|ふく} が ない と いう/言う/dict {意味|いみ} です か 。","Does hadaka mean no clothes?"],
-      [S,"はい 。 {襟|えり} を {使|つか}わない/使う/nai から/から:because です 。 {腕|うで} だけ で {絞|し}めます/絞める/pr 。","Yes. It's because you don't use the collar. You strangle with the arm alone."]]},
+      [S,"はい 。 {襟|えり} を {使|つか}わない/使う/nai から/から:because です 。 {腕|うで} だけ で {絞|し}めます/絞める/pr 。","Yes. It's because you don't use the collar. You choke with the arm alone."]]},
   {s:"{絞|し}め{方|かた}", en:"Strangling", p:[
    ["{受|うけ}/受 の {後|うし}ろ から 、 {右|みぎ} の {前腕|ぜんわん} を {受|うけ}/受 の {首|くび} の {前|まえ} に {回|まわ}します/回す/pr 。","From behind uke, wrap your right forearm round the front of uke's neck."],
    ["{両手|りょうて} を {受|うけ}/受 の {左|ひだり} の {肩|かた} の {上|うえ} で {組|く}みます/組む/pr 。","Clasp your hands over uke's left shoulder."],
@@ -2496,7 +2496,7 @@ JUDO_DOC.push(
       [S,"はい 。 {喉|のど} は {弱|よわ}い {所|ところ} です 。 {練習|れんしゅう} で は 、 {相手|あいて} が {参|まい}った を した/する/past のに 、 {続|つづ}けて/続ける/te/tewaikenai は いけません 。","Yes. The throat is a weak spot. In practice, never carry on after your partner has tapped."]]}
  ]},
 
- {tech:"{送襟絞|おくりえりじめ}", n:83, ro:"Okuri-eri-jime", cat:"{絞技|しめわざ} · strangle",
+ {tech:"{送襟絞|おくりえりじめ}", n:83, ro:"Okuri-eri-jime", cat:"{絞技|しめわざ} · squeezing technique (strangle or choke)",
   how:"From behind uke. Slide your left hand under uke's left armpit and take hold of uke's right lapel, pulling it down. Reach round the front of uke's neck with your right hand and grip uke's left collar deep, thumb inside, high up near the ear. Then pull your right hand back and to the right while your left hand pulls the lapel down, so the collar slides tight across the side of the neck.",
   body:[
   {d:[[K,"「 {送|おく}る/送る 」 は {何|なに}/何 を {送|おく}ります/送る/pr か 。","Okuru, “send” — what gets sent?"],
@@ -2507,7 +2507,7 @@ JUDO_DOC.push(
    ["{右手|みぎて} を {後|うし}ろ に 、 {左手|ひだりて} を {下|した} に {引|ひ}きます/引く/pr 。","Pull your right hand back and your left hand down."]]}
  ]},
 
- {tech:"{片羽絞|かたはじめ}", n:84, ro:"Kata-ha-jime", cat:"{絞技|しめわざ} · strangle",
+ {tech:"{片羽絞|かたはじめ}", n:84, ro:"Kata-ha-jime", cat:"{絞技|しめわざ} · squeezing technique (strangle or choke)",
   how:"From behind uke. Grip uke's left collar deep with your right hand, round the front of the neck, as in okuri-eri-jime. Slide your left arm under uke's left armpit and lift uke's left arm up, like a wing. Then bring your left hand round behind uke's neck, palm against the back of the head or neck. Push uke's head forward with the left hand while pulling the collar with the right.",
   body:[
   {d:[[K,"どこ が {羽|はね} です か 。","Where's the wing?"],
@@ -2563,7 +2563,7 @@ JUDO_DOC.push(
   [S,"{寝|ね}ないと/寝る/naito/naito 、 {覚|おぼ}えられません/覚える/potprn よ 。 {今日|きょう} は {残|のこ}り の {六|むっ}つ/六つ です 。","If you don't sleep, you can't remember. Today, the remaining six."]
  ]},
 
- {tech:"{片手絞|かたてじめ}", n:85, ro:"Kata-te-jime", cat:"{絞技|しめわざ} · strangle",
+ {tech:"{片手絞|かたてじめ}", n:85, ro:"Kata-te-jime", cat:"{絞技|しめわざ} · squeezing technique (strangle or choke)",
   how:"Only one hand strangles. Put your right hand deep into uke's left collar, thumb inside, near the back of the neck. Then turn your right wrist and drive the thumb-side edge of the wrist and forearm across into the side of uke's neck, pulling the collar tight. Your left hand, chest or knee controls uke's body so they cannot turn away.",
   body:[
   {d:[[K,"{片手|かたて} だけ で {絞|し}められます/絞める/potpr か 。","Can you strangle with just one hand?"],
@@ -2573,7 +2573,7 @@ JUDO_DOC.push(
    ["{手首|てくび} を {回|まわ}して/回す/te/te_seq 、 {前腕|ぜんわん} で {首|くび} の {横|よこ} を {押|お}します/押す/pr 。","Turn your wrist and press the side of the neck with your forearm."]]}
  ]},
 
- {tech:"{両手絞|りょうてじめ}", n:86, ro:"Ryō-te-jime", cat:"{絞技|しめわざ} · strangle",
+ {tech:"{両手絞|りょうてじめ}", n:86, ro:"Ryō-te-jime", cat:"{絞技|しめわざ} · squeezing technique (strangle or choke)",
   how:"Facing uke. Without crossing your hands, put your right hand into uke's left collar and your left hand into uke's right collar, both thumbs inside, deep near the back of the neck. Turn both wrists inwards and pull, so that the edges of your wrists press into both sides of uke's neck at the same time.",
   body:[
   {d:[[K,"{十字絞|じゅうじじめ} と {何|なに}/何 が {違|ちが}います/違う/pr か 。","How is it different from the cross strangles?"],
@@ -2583,7 +2583,7 @@ JUDO_DOC.push(
    ["{両方|りょうほう} の {手首|てくび} を {内側|うちがわ} に {回|まわ}して/回す/te/te_seq 、 {首|くび} の {横|よこ} を {絞|し}めます/絞める/pr 。","Turn both wrists inwards and strangle the sides of the neck."]]}
  ]},
 
- {tech:"{袖車絞|そでぐるまじめ}", n:87, ro:"Sode-guruma-jime", cat:"{絞技|しめわざ} · strangle",
+ {tech:"{袖車絞|そでぐるまじめ}", n:87, ro:"Sode-guruma-jime", cat:"{絞技|しめわざ} · squeezing technique (strangle or choke)",
   how:"Wrap your right arm round behind uke's neck and take hold of your own left sleeve near the wrist. Bring your left forearm across the front of uke's neck and put your left hand on the far side of uke's neck or grip your right sleeve. Close your arms together like a turning wheel, so that both forearms press the sides of uke's neck.",
   body:[
   {d:[[K,"{自分|じぶん} の {袖|そで} を {持|も}ちます/持つ/pr か 。","I hold my own sleeve?"],
@@ -2594,7 +2594,7 @@ JUDO_DOC.push(
    ["{両腕|りょううで} を {閉|し}めて/閉める/te/te_seq 、 {首|くび} の {両方|りょうほう} の {横|よこ} を {絞|し}めます/絞める/pr 。","Close both arms and strangle both sides of the neck."]]}
  ]},
 
- {tech:"{突込絞|つっこみじめ}", n:88, ro:"Tsukkomi-jime", cat:"{絞技|しめわざ} · strangle",
+ {tech:"{突込絞|つっこみじめ}", n:88, ro:"Tsukkomi-jime", cat:"{絞技|しめわざ} · squeezing technique (strangle or choke)",
   how:"Facing uke, often from on top. Take hold of uke's lapels and cross them over in front of uke's neck: for example, pull uke's left lapel across with your left hand, and grip uke's right lapel with your right hand. Then thrust your right fist, with the lapel in it, forward into the side of uke's neck, as if pushing it in, while the other hand pulls the opposite lapel tight.",
   body:[
   {d:[[K,"「 {突|つ}っ{込|こ}む/突っ込む 」 は {押|お}す/押す/dict こと です か 。","Is tsukkomu “pushing”?"],
@@ -2605,7 +2605,7 @@ JUDO_DOC.push(
    ["{左手|ひだりて} は {反対|はんたい} の {襟|えり} を {引|ひ}きます/引く/pr 。","Your left hand pulls the other lapel."]]}
  ]},
 
- {tech:"{三角絞|さんかくじめ}", n:89, ro:"Sankaku-jime", cat:"{絞技|しめわざ} · strangle",
+ {tech:"{三角絞|さんかくじめ}", n:89, ro:"Sankaku-jime", cat:"{絞技|しめわざ} · squeezing technique (strangle or choke)",
   how:"Made with the legs. Trap uke's head and one arm (say the right arm) between your legs, for example from underneath. Put your left leg over the back of uke's neck, then hook the back of your left knee with the instep of your right foot, so your legs form a triangle. Squeeze your knees together and pull uke's head down with your hands: your left thigh presses one side of uke's neck, and uke's own trapped right arm and shoulder press the other.",
   body:[
   {d:[[K,"{脚|あし} で {絞|し}める/絞める/dict の です か 。","You strangle with your legs?"],
@@ -2617,7 +2617,7 @@ JUDO_DOC.push(
    ["{両膝|りょうひざ} を {閉|し}めて/閉める/te/te_seq 、 {手|て} で {受|うけ}/受 の {頭|あたま} を {引|ひ}きます/引く/pr 。","Squeeze your knees together and pull uke's head with your hands."]]}
  ]},
 
- {tech:"{胴絞|どうじめ}", n:90, ro:"Dō-jime · prohibited", cat:"{絞技|しめわざ} · strangle — {禁止技|きんしわざ}",
+ {tech:"{胴絞|どうじめ}", n:90, ro:"Dō-jime · prohibited", cat:"{絞技|しめわざ} · squeezing technique (strangle or choke) — {禁止技|きんしわざ}",
   how:"PROHIBITED. Squeezing uke's trunk (dō) with your legs, crossing your feet round it. It is banned in Kodokan judo and in competition because the pressure on the trunk can injure the ribs and internal organs. It is listed so you know the name. Note: wrapping your legs round uke's trunk without crossing and squeezing — for example to control uke from underneath — is not dō-jime.",
   body:[
   {d:[[K,"{胴|どう} は {首|くび} で は ありません/ある/pn ね 。","The trunk isn't the neck, is it?"],
