@@ -48,3 +48,6 @@ jobs:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
+        with:
+          # The site is large (≈370 MB, mostly the judo reader's audio); syncing can take over the default 10 minutes.
+          timeout: 1800000
