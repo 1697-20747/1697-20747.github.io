@@ -1,9 +1,9 @@
 #!/bin/bash
 # boe_monthly_update.sh — monthly refresh of the BoE yield curve player + dials.
-# Run by launchd (~/Library/LaunchAgents/com.bruceschultz.blog-boe-update.plist) on the
-# 10th of each month; safe to run by hand. Commits ONLY the BoE files and the post,
-# so other uncommitted work in the repo is left alone.
-# Log: ~/Library/Logs/blog-boe-update.log
+# Run on the 10th of each month at 09:00 by the Claude app scheduled task
+# "blog-boe-monthly-update" (launchd can't reach ~/Documents without Full Disk Access).
+# Safe to run by hand. Commits ONLY the BoE files and the post, so other uncommitted
+# work in the repo is left alone.
 
 set -euo pipefail
 export PATH="/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin"
