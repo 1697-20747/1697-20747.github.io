@@ -120,6 +120,10 @@ The Bank Rate is the short end of the curve, this sets near term rates. In theor
   loading="lazy">
 </iframe>
 
+<!-- boe-auto:start -->
+*Latest data: month end 30 Nov 2026 (Bank Rate 4.00%, 5yr 4.84%, 10yr 5.17%). Refreshed automatically each month from the Bank of England release; last run 12 Dec 2026.*
+<!-- boe-auto:end -->
+
 
 The source of this data is the Bank of England. Now sadly its a zip file and no one has thought to put it up accessible via API (go on, please do this is important data for research!), but at least the data is there. Its also quite messy, I will put the combined cleaned up csv file in resources section. But it does the job of showing the changes over time. Originally run to 31 Mar 2026 (02 Apr 2026). Updated 28 Sep 2026 to the 28 Aug 2026 month end, and again 20 Nov 2026 to the 30 Oct 2026 month end, see below. I'll try and update periodically.
 
