@@ -1,7 +1,7 @@
 ---
 title: "Interest Rates Are Interesting"
 date: 2026-04-03T09:42:06Z
-draft: true
+draft: false
 categories: ["economics"]
 tags: []
 description: "A short summary shown in post listings."
