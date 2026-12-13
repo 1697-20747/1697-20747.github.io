@@ -1,10 +1,10 @@
 ---
 title: "Interest Rates Are Interesting"
-date: 2026-04-03T09:42:06Z
+date: 2026-12-13T12:00:00Z
 draft: false
 categories: ["economics"]
 tags: []
-description: "A short summary shown in post listings."
+description: "What an interest rate really is, why compounding matters, and UK yields since 1970: an animated yield curve with dials showing Bank Rate, 5yr and 10yr gilts against their historical highs."
 showToc: true
 tocopen: false
 cover:
