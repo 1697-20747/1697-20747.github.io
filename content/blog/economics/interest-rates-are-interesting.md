@@ -345,12 +345,32 @@ P_{\text{dirty}} = 98 + 2.5 = 100.5
 
 ## Key Takeaways
 
-- Point one
-- Point two
-- Point three
+- **A rate means nothing without its compounding period.** 10.00% compounded daily is 10.5155% effective, not 10%. Read the loan docs.
+- **Fixed buys certainty, variable buys exposure.** Neither is free, you pay for certainty up front one way or another.
+- **Price and yield move in opposite directions.** A bond paying more than current rates trades above par, one paying less trades below. Always know who is in the money, and why.
+- **Dirty price is what you pay, clean price is what gets quoted.** The gap is just accrued interest since the last coupon.
+- **The yield curve is a term structure, not one number.** Bank Rate pins the short end, the market (and, since QE, the central bank) sets the long end.
+- **In historical terms UK rates are high for this century, but nowhere near the 1970s and 80s.** The dials put Bank Rate, 5yr and 10yr gilts at around a quarter to a third of their historical highs (17.00% Nov 1979, 15.54% Dec 1981, 15.93% Dec 1974).
+- **2026 had two phases.** To August the long end did the moving (term premium, though the data alone can't prove the why). From September the front end took over, the market priced a rate rise and the MPC delivered it in November.
 
 ---
 
 ## References
 
-- add csv file here at some point, cleaned version.
+**Data (cleaned, free to use)**
+
+- [UK nominal spot yield curve, month end, Jan 1970 onwards (CSV)](/data/economics/BoE_Spot_Curve_Master.csv): the cleaned, combined BoE GLC data behind the animation. 80 maturities from 0.5 to 40 years plus a 5yr − 0.5yr steepness column. Updated monthly.
+- [Bank Rate changes since 1862 (CSV)](/data/economics/BoE_Bank_Rate_changes.csv): date of each change and the new rate, used for the Bank Rate dial.
+- [Summary statistics by maturity (CSV)](/data/economics/BoE_Statistical_Summary.csv): the numbers behind the stats table chart.
+
+**Code**
+
+- [boe_spot_curve_animation.py](/data/economics/boe_spot_curve_animation.py): merges new month ends into the master CSV and rebuilds the animation, player and dials.
+- [boe_monthly_update.py](/data/economics/boe_monthly_update.py): the monthly refresh, downloads the BoE files and runs the above.
+- [boe_yield_curve_analysis.py](/data/economics/boe_yield_curve_analysis.py): the original chart pack.
+
+**Sources**
+
+- [Bank of England – Yield curves](https://www.bankofengland.co.uk/statistics/yield-curves): "Monthly government liability curve (nominal)" archive zip.
+- [Bank of England – Bank Rate history](https://www.bankofengland.co.uk/boeapps/database/Bank-Rate.asp): official Bank Rate and its predecessors back to 1694.
+- [Bank of England – What are interest rates?](https://www.bankofengland.co.uk/explainers/what-are-interest-rates)
