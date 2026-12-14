@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>柔道の言葉 · Judo Japanese</title>
+<meta name="theme-color" content="#23408E">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Judo Japanese">
+<link rel="stylesheet" href="fonts/fonts.css">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <span class="obi" aria-hidden="true"></span>
+    <h1><ruby>柔道<rt>じゅうどう</rt></ruby>の<ruby>言葉<rt>ことば</rt></ruby> <small>Judo Japanese · what the names mean</small></h1>
+  </div>
+  <div class="controls">
+    <button class="tog" id="t-furi" aria-pressed="true">Furigana</button>
+    <button class="tog" id="t-ro" aria-pressed="true">Rōmaji</button>
+    <label class="field">Japanese <select id="p-ja"><option value="n">normal</option><option value="s">slow</option></select></label>
+    <label class="field">English speed <input type="range" id="p-rate" min="0.8" max="1.5" step="0.05" value="1"><span id="p-rate-v">1.00</span></label>
+  </div>
+</header>
+<nav class="nav" id="nav" aria-label="Sections"></nav>
+<div class="tools">
+  <input type="search" id="q" placeholder="Search: knee, hiza, 膝, reap…" aria-label="Search">
+  <button class="btn primary" id="p-sec" title="Read every card in the section on screen, one after another">▶ Play section</button>
+  <button class="btn" id="p-stop" hidden>■ Stop</button>
+  <button class="btn" id="p-save" hidden title="Download all recorded audio so everything works with no connection">⤓ Save audio offline</button><span class="save-st" id="p-save-st"></span>
+  <button class="btn" id="fb-open" title="Report a fault or suggest an improvement">✉ Feedback</button>
+</div>
+<main class="main" id="main"></main>
+<dialog id="fb" aria-labelledby="fb-title">
+  <form method="dialog" id="fb-form">
+    <h2 id="fb-title">Feedback</h2>
+    <p class="fb-sub">Report a fault, a wrong word or sound, or suggest an improvement. Thank you!</p>
+    <label>What kind?
+      <select id="fb-type">
+        <option>Something doesn't work</option>
+        <option>Japanese or pronunciation is wrong</option>
+        <option>Judo information is wrong</option>
+        <option>Suggestion</option>
+      </select></label>
+    <label>Where? <input id="fb-where" maxlength="120"></label>
+    <label>Message <textarea id="fb-msg" rows="5" maxlength="2000" required></textarea></label>
+    <p class="fb-note">Your message is sent anonymously. Please don't include your name, email or other personal details.</p>
+    <p class="fb-status" id="fb-status" role="status"></p>
+    <div class="fb-btns"><button type="button" class="btn" id="fb-cancel">Cancel</button><button type="submit" class="btn primary" id="fb-send">Send</button></div>
+  </form>
+</dialog>
+<script src="data/content.js"></script>
+<script src="data/feedback.js"></script>
+<script src="data/audio.js"></script>
+<script src="app.js"></script>
+<script>if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));</script>
+</body>
+</html>

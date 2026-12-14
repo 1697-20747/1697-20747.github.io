@@ -1,0 +1,124 @@
+/* Same palette, fonts and controls as the 柔道の物語 reader. */
+:root{
+  --paper:#F5F4EC; --card:#FFFFFF; --ink:#1A1D24; --muted:#5D6270; --line:#DDDBCD;
+  --accent:#23408E; --accent-soft:#E4E9F6; --tatami:#6E7F2E; --tatami-soft:#EEF1DC; --mark:#A3500B; --mark-soft:#FBEBDD;
+  --display:"Shippori Mincho B1","Hiragino Mincho ProN","Yu Mincho","Noto Serif CJK JP","Noto Serif JP",serif;
+  --body:"Zen Kaku Gothic New","Hiragino Sans","Yu Gothic","Noto Sans CJK JP","Noto Sans JP",system-ui,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,monospace; color-scheme:light;
+}
+@media (prefers-color-scheme: dark){:root{
+  --paper:#14161B; --card:#1C1F26; --ink:#E8E9EE; --muted:#A0A5B3; --line:#2E323C;
+  --accent:#8EA8EC; --accent-soft:#1F2A47; --tatami:#B5C77A; --tatami-soft:#262D16; --mark:#F0A262; --mark-soft:#3A2614; color-scheme:dark}}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.65;padding-bottom:env(safe-area-inset-bottom)}
+h1,h2,h3{font-family:var(--display);margin:0;line-height:1.35}
+p{margin:0}
+button,select,input{font:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+ruby rt{font-size:.5em;color:var(--muted);font-weight:400}
+body.no-furi rt{visibility:hidden}
+body.no-ro .ro{display:none}
+
+.top{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;padding:max(10px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) 10px max(16px,env(safe-area-inset-left));border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:12px}
+.obi{width:34px;height:12px;background:var(--ink);border-radius:2px;position:relative;flex:none}
+.obi::after{content:"";position:absolute;left:12px;top:-4px;width:10px;height:20px;background:var(--ink);border-radius:2px;transform:rotate(12deg)}
+.brand h1{font-size:24px;font-weight:800}
+.brand small{font-family:var(--body);font-size:13px;color:var(--muted);font-weight:500;margin-left:6px}
+.controls{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.tog,.btn,.chip{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:5px 13px;cursor:pointer;font-size:13px;font-weight:500}
+.tog[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--card)}
+.btn{border-radius:8px;border-color:var(--accent);color:var(--accent)}
+.btn.primary{background:var(--accent);color:var(--card)}
+.field{display:flex;gap:6px;align-items:center;font-size:12px;color:var(--muted)}
+.field select{padding:3px 6px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink);font-size:13px}
+.field input[type=range]{width:90px;accent-color:var(--accent)}
+
+.nav{position:sticky;top:0;z-index:5;display:flex;gap:6px;overflow-x:auto;padding:8px max(16px,env(safe-area-inset-left));background:var(--tatami-soft);border-bottom:1px solid var(--line);scrollbar-width:none}
+.nav a{flex:none;text-decoration:none;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:999px;padding:4px 12px;font-size:13px;white-space:nowrap}
+.nav a.on{background:var(--accent);border-color:var(--accent);color:var(--card)}
+.tools{display:flex;gap:8px;align-items:center;padding:10px max(16px,env(safe-area-inset-left));flex-wrap:wrap}
+.tools input{flex:1;min-width:180px;max-width:420px;padding:7px 12px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)}
+
+.main{padding:4px max(16px,4vw) 80px;max-width:1100px}
+.sec{margin:26px 0 10px;scroll-margin-top:56px}
+.sec h2{font-size:26px;display:grid;gap:2px}
+.sec h2 small{font-family:var(--mono);font-size:11px;letter-spacing:.08em;color:var(--tatami);text-transform:uppercase;font-weight:500}
+.cat{font-family:var(--display);font-size:19px;margin:22px 0 8px;color:var(--ink)}
+.cat small{font-family:var(--body);font-size:13px;color:var(--muted);margin-left:6px}
+.page{max-width:44em;margin:12px 0;padding:14px 18px;border:1px solid var(--line);border-left:4px solid var(--tatami);border-radius:8px;background:var(--card)}
+.page h3{font-size:18px;margin-bottom:6px;display:flex;justify-content:space-between;gap:8px;align-items:center}
+.page p{margin:6px 0;font-size:15.5px;line-height:1.75}
+.page ruby{font-size:1.1em}
+
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px;display:flex;flex-direction:column;gap:4px;scroll-margin-top:110px}
+.card .ja{font-family:var(--display);font-size:30px;font-weight:800;line-height:1.5}
+.card .ro{font-family:var(--mono);font-size:12px;color:var(--tatami);letter-spacing:.03em}
+.card .en{font-weight:700}
+.card .note{font-size:14px;color:var(--muted)}
+.card .uses{display:flex;flex-wrap:wrap;gap:4px;margin-top:2px}
+.card .uses a,.parts a{font-size:12.5px;text-decoration:none;color:var(--accent);background:var(--accent-soft);border-radius:6px;padding:1px 7px}
+.acts{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap}
+.acts button{border:1px solid var(--accent);background:var(--card);color:var(--accent);border-radius:8px;padding:3px 10px;font-size:13px;cursor:pointer}
+.card.now,.page.now,.page p.now{outline:2px solid var(--accent);outline-offset:2px;background:var(--accent-soft)}
+.card.flash{animation:flash 1.4s}
+@keyframes flash{0%,40%{background:var(--mark-soft)}100%{background:var(--card)}}
+
+.tech{grid-column:1/-1}
+.tech .head{display:flex;gap:12px;align-items:baseline;flex-wrap:wrap}
+.tech .no{font-family:var(--mono);font-size:12px;color:var(--muted)}
+.tech .ban{font-size:11px;color:var(--mark);border:1px solid var(--mark);border-radius:4px;padding:0 5px}
+.parts{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0}
+.parts a{display:inline-flex;flex-direction:column;align-items:center;padding:4px 10px;font-size:13px;line-height:1.3}
+.parts a b{font-family:var(--display);font-size:20px;color:var(--ink)}
+.parts a span{color:var(--muted);font-size:11.5px}
+.parts .plus{align-self:center;color:var(--muted)}
+.tech details{margin-top:4px;font-size:14.5px}
+.tech summary{cursor:pointer;color:var(--accent);font-weight:500}
+.tech details p{margin:6px 0;line-height:1.7}
+.empty{color:var(--muted);padding:20px 0}
+@media (max-width:640px){.brand h1{font-size:20px}.brand small{display:block;margin:0}.card .ja{font-size:26px}}
+/* Tappable Japanese: highlighted on hover like the words in the story reader. */
+ruby.say{cursor:pointer;border-radius:4px;padding:.55em 2px .05em;transition:background .12s,color .12s}
+ruby.say:hover{background:var(--accent);color:var(--card)}
+ruby.say:hover rt{color:var(--card)}
+ruby.say.now{background:var(--mark-soft);color:var(--ink);outline:none}
+ruby.say.now rt{color:var(--muted)}
+
+/* Map of judo */
+.map{margin:12px 0;padding:14px 18px;border:1px solid var(--line);border-radius:8px;background:var(--card);overflow-x:auto}
+.map ul{list-style:none;margin:0;padding-left:22px;border-left:2px solid var(--line)}
+.map>ul{padding-left:0;border:0}
+.map li{margin:6px 0;position:relative}
+.map li li::before{content:"";position:absolute;left:-22px;top:1.1em;width:16px;border-top:2px solid var(--line)}
+.map ruby{font-family:var(--display);font-weight:800;font-size:19px}
+.map .root>ruby{font-size:24px}
+.map .en{color:var(--muted);font-size:13.5px;margin-left:8px}
+.source{font-size:12.5px;color:var(--muted);font-style:italic;margin:8px 0;max-width:52em}
+/* Belts */
+.belt{display:inline-flex;align-items:center;gap:5px;font-size:12px;color:var(--muted);margin-left:auto}
+.belt i{width:22px;height:7px;border-radius:2px;background:var(--belt);border:1px solid var(--line)}
+.belt-row{grid-column:1/-1;display:flex;align-items:center;gap:8px;margin:10px 0 0;font-weight:700;font-size:14px}
+.belt-row::before{content:"";width:34px;height:10px;border-radius:2px;background:var(--belt);border:1px solid var(--line)}
+.belt-row ruby{font-family:var(--display);font-size:17px}
+.belt-row small{font-weight:400;color:var(--muted)}
+.shime{font-size:11px;border-radius:4px;padding:0 6px;border:1px solid var(--accent);color:var(--accent)}
+.shime.choke{border-color:var(--mark);color:var(--mark)}
+.shime.neither{border-color:var(--muted);color:var(--muted)}
+.bjj{font-size:13px;font-weight:700;color:var(--ink);background:var(--tatami-soft);border:1px solid var(--line);border-radius:6px;padding:1px 8px}
+
+/* Feedback */
+.fb-card{margin-left:auto;border-color:var(--line)!important;color:var(--muted)!important}
+dialog#fb{border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);padding:18px 20px;width:min(460px,92vw)}
+dialog#fb::backdrop{background:rgba(0,0,0,.45)}
+#fb h2{font-size:22px;margin-bottom:4px}
+#fb label{display:grid;gap:4px;margin:10px 0;font-size:13px;color:var(--muted)}
+#fb select,#fb input,#fb textarea{font:inherit;font-size:15px;color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:7px 10px}
+#fb textarea{resize:vertical}
+.fb-sub{font-size:14px}
+.fb-note{font-size:12.5px;color:var(--muted)}
+.fb-status{min-height:1.2em;font-weight:500;color:var(--accent)}
+.fb-btns{display:flex;justify-content:flex-end;gap:8px}
+.save-st{font-size:12.5px;color:var(--muted)}

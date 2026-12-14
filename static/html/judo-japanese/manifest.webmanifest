@@ -1,0 +1,16 @@
+{
+  "name": "柔道の言葉 · Judo Japanese",
+  "short_name": "Judo Japanese",
+  "description": "What judo's Japanese names mean: body parts, sound changes and all 100 Kodokan techniques, with recorded Japanese and English audio.",
+  "lang": "en",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#F5F4EC",
+  "theme_color": "#23408E",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
