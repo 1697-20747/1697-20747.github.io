@@ -122,3 +122,10 @@ dialog#fb::backdrop{background:rgba(0,0,0,.45)}
 .fb-status{min-height:1.2em;font-weight:500;color:var(--accent)}
 .fb-btns{display:flex;justify-content:flex-end;gap:8px}
 .save-st{font-size:12.5px;color:var(--muted)}
+
+/* Kanō's own words, kanji notes, famous judoka */
+.page p.quote{margin:12px 0;padding:8px 14px;border-left:3px solid var(--accent);background:var(--accent-soft);font-style:italic;border-radius:0 6px 6px 0}
+.page p.quote.ja{font-style:normal}
+.page p.quote cite{display:block;margin-top:4px;font-size:12.5px;font-style:normal;opacity:.75}
+.note.kj b,.note.famous{font-weight:600}
+.note.famous{font-weight:normal;border-top:1px dashed var(--line);padding-top:6px}

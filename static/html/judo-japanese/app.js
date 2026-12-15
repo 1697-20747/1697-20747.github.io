@@ -22,6 +22,7 @@ function wordCard(c){
     <div class="ro">${c.ro}${c.said ? ` · in names: ${c.said}` : ""}</div>
     <div class="en">${c.en}</div>
     ${c.note ? `<p class="note">${R(c.note)}</p>` : ""}
+    ${c.kj ? `<p class="note kj"><b>The kanji</b> ${R(c.kj)}</p>` : ""}
     ${uses ? `<div class="uses">${uses}</div>` : ""}
     <div class="acts"><button ${play("w", c.k + "|" + c.r)} title="Say it in Japanese">🔊 日本語</button><button ${play("x", c.x)} title="Spoken explanation">▶ Explain</button><button class="fb-card" data-fb="${esc(c.k + " · " + c.en)}" title="Report a problem with this card">⚑</button></div>
   </article>`;
@@ -33,9 +34,10 @@ function techCard(t){
     <div class="en">${t.en}</div>
     <div class="parts">${parts}</div>
     ${t.beltNote ? `<p class="note">${t.beltNote}</p>` : ""}
+    ${t.famous ? `<p class="note famous">${R(t.famous)}</p>` : ""}
     <details><summary>About the name</summary><p>${R(t.x)}</p></details>
     <details><summary>How it works</summary><p>${esc(t.how)}</p></details>
-    <div class="acts"><button ${play("w", t.k + "|" + t.r)}>🔊 日本語</button><button ${play("x", t.x)}>▶ The name</button><button ${play("x", t.how)}>▶ How it works</button><button class="fb-card" data-fb="${esc(t.k + " · " + t.ro)}" title="Report a problem with this technique">⚑</button></div>
+    <div class="acts"><button ${play("w", t.k + "|" + t.r)}>🔊 日本語</button><button ${play("x", t.x)}>▶ The name</button><button ${play("x", t.how)}>▶ How it works</button>${t.famous ? `<button ${play("x", t.famous)}>▶ Famous for it</button>` : ""}<button class="fb-card" data-fb="${esc(t.k + " · " + t.ro)}" title="Report a problem with this technique">⚑</button></div>
   </article>`;
 }
 const beltOf = new Map(JJ.belts.map(b => [b.id, b]));
@@ -47,7 +49,8 @@ for (const s of JJ.sections){
   html += `<section class="sec" id="s-${s.id}"><h2><small>${s.en}</small><span>${R(s.ja)}</span></h2>`;
   if (s.id === "map") html += `<p class="source">${JJ.beltNotBjj}</p>`;
   if (s.tree) html += `<div class="map"><ul>${tree(s.tree, true)}</ul></div>`;
-  if (s.pages) html += s.pages.map(pg => `<div class="page"><h3>${pg.t}<button class="btn" ${play("page", pg.t)}>▶ Read</button></h3>${pg.p.map(p => `<p data-x="${esc(p)}">${R(p)}</p>`).join("")}</div>`).join("");
+  if (s.pages) html += s.pages.map(pg => `<div class="page"><h3>${pg.t}<button class="btn" ${play("page", pg.t)}>▶ Read</button></h3>${pg.p.map(p => typeof p === "string" ? `<p data-x="${esc(p)}">${R(p)}</p>`
+    : `<p class="quote${p.ja ? " ja" : ""}" data-x="${esc(p.q)}">${R(p.q)}<cite>${esc(p.by)}</cite></p>`).join("")}</div>`).join("");
   if (s.id === "map") html += `<p class="source">${JJ.beltSource}</p>`;
   if (s.items) html += `<div class="grid">${s.items.map(wordCard).join("")}</div>`;
   if (s.techs){
