@@ -44,6 +44,17 @@ const beltOf = new Map(JJ.belts.map(b => [b.id, b]));
 const beltTag = id => { const b = beltOf.get(id); return `<span class="belt" style="--belt:${b.color}" title="${b.en}, ${b.kyu}"><i></i>${b.en.replace(" and above", "+")}</span>`; };
 // The map of judo: a tree of technique groups, every Japanese word tappable.
 const tree = ([k, r, en, kids], top) => `<li${top ? ' class="root"' : ""}>${k ? R(`{${k}|${r}}`) : ""}<span class="en">${en}</span>${kids ? `<ul>${kids.map(c => tree(c)).join("")}</ul>` : ""}</li>`;
+// The eight directions of kuzushi as a compass: you (tori) stand at the bottom, facing your partner in the middle.
+const CAT_ICON = { te: "手", koshi: "腰", ashi: "足", sutemi: "捨" };
+function compass(){
+  const cells = JJ.happo.map(c => c.centre
+    ? `<div class="kz-c kz-uke"><div class="kz-ukefig"><span>${R("{受|うけ}")}</span><small>facing you</small></div></div>`
+    : `<div class="kz-c"><a class="kz-dir" href="#${c.card}"><b class="kz-arr">${c.arrow}</b> ${R(`{${c.k}|${c.r}}`)}</a><small class="kz-tori">${c.tori}</small>
+        <div class="kz-th">${c.throws.map(t => `<a href="#${t.id}" title="${esc(t.ro)}"><i class="kz-cat">${CAT_ICON[t.cat]}</i><span>${t.k}<small>${t.ro}</small></span>${t.video ? '<em title="shown in the video lesson">●</em>' : ""}</a>`).join("")}</div></div>`).join("");
+  return `<div class="kz"><h3>${R("{八方|はっぽう}の{崩|くず}し")} <small>the eight directions</small></h3>
+    <p class="source">Seen from above: you stand at the bottom, your partner faces you in the middle. Each square is the way their balance goes, named from their body, with the throws that use it for a right-hander. A left-hander mirrors left and right. Tap a direction or a throw to go to its card. ● shown in the video lesson; the others are placed by the standard Kōdōkan reading, and the side groups are the least certain.</p>
+    <div class="kz-grid">${cells}</div><div class="kz-tori-row">↑ ${R("{取|とり}")} you stand here, facing your partner ↑</div></div>`;
+}
 let html = "";
 for (const s of JJ.sections){
   html += `<section class="sec" id="s-${s.id}"><h2><small>${s.en}</small><span>${R(s.ja)}</span></h2>`;
@@ -52,6 +63,7 @@ for (const s of JJ.sections){
   if (s.pages) html += s.pages.map(pg => `<div class="page"><h3>${pg.t}<button class="btn" ${play("page", pg.t)}>▶ Read</button></h3>${pg.p.map(p => typeof p === "string" ? `<p data-x="${esc(p)}">${R(p)}</p>`
     : `<p class="quote${p.ja ? " ja" : ""}" data-x="${esc(p.q)}">${R(p.q)}<cite>${esc(p.by)}</cite></p>`).join("")}</div>`).join("");
   if (s.id === "map") html += `<p class="source">${JJ.beltSource}</p>`;
+  if (s.id === "apply") html += compass();
   if (s.items) html += `<div class="grid">${s.items.map(wordCard).join("")}</div>`;
   if (s.techs){
     html += `<p class="source">Within each group the techniques are in the order they're usually learned, by belt. ${JJ.beltSource}</p>`;

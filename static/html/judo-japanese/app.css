@@ -129,3 +129,22 @@ dialog#fb::backdrop{background:rgba(0,0,0,.45)}
 .page p.quote cite{display:block;margin-top:4px;font-size:12.5px;font-style:normal;opacity:.75}
 .note.kj b,.note.famous{font-weight:600}
 .note.famous{font-weight:normal;border-top:1px dashed var(--line);padding-top:6px}
+
+/* Kuzushi compass */
+.kz{max-width:44em;margin:16px 0}
+.kz h3{font-size:18px;margin-bottom:4px}.kz h3 small{font-size:13px;font-weight:normal;opacity:.7}
+.kz-grid{display:grid;grid-template-columns:repeat(3,1fr);border:2px solid var(--line);border-radius:8px 8px 0 0;overflow:hidden}
+.kz-c{padding:8px;border:1px solid var(--line);background:var(--card);min-width:0}
+.kz-dir{display:block;text-decoration:none;color:inherit;font-weight:600;font-size:15px}
+.kz-arr{color:var(--mark);margin-right:2px}
+.kz-tori{display:block;font-size:11.5px;opacity:.7;margin:2px 0 6px}
+.kz-th{display:flex;flex-direction:column;gap:4px}
+.kz-th a{display:flex;align-items:center;gap:6px;text-decoration:none;color:inherit;background:var(--accent-soft);border-radius:6px;padding:3px 6px;font-size:14px}
+.kz-th a span{display:flex;flex-direction:column;line-height:1.2;min-width:0}.kz-th small{font-size:11px;opacity:.75;overflow-wrap:anywhere}
+.kz-cat{font-style:normal;font-size:11px;border:1px solid currentColor;border-radius:4px;padding:0 3px;opacity:.7}
+.kz-th em{color:var(--mark);font-style:normal;font-size:10px;margin-left:auto}
+.kz-uke{display:flex;align-items:center;justify-content:center;background:var(--tatami-soft)}
+.kz-ukefig{text-align:center;border:2px dashed var(--line);border-radius:50%;width:84px;height:84px;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.kz-ukefig span{font-size:20px}.kz-ukefig small{font-size:11px;opacity:.7}
+.kz-tori-row{border:2px solid var(--line);border-top:0;border-radius:0 0 8px 8px;text-align:center;padding:8px;font-size:14px}
+@media (max-width:520px){.kz-c{padding:5px}.kz-th a{font-size:12.5px;padding:2px 4px}.kz-dir{font-size:13px}.kz-cat{display:none}}
