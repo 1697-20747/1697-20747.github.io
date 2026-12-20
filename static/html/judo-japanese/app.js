@@ -167,7 +167,7 @@ function sayX(text, done){
   if (!h){ setTimeout(done, 300); return; }
   clip(`audio/${h}.mp3`, enRate(), done);
 }
-function stop(){ runId++; player.pause(); player.onended = player.onerror = null; document.querySelectorAll(".now").forEach(e => e.classList.remove("now")); $("p-stop").hidden = true; $("p-sec").hidden = false; }
+function stop(){ runId++; player.pause(); if (raOn){ raOn = false; raUI(); } player.onended = player.onerror = null; document.querySelectorAll(".now").forEach(e => e.classList.remove("now")); $("p-stop").hidden = true; $("p-sec").hidden = false; }
 // Run a list of steps: [element to highlight, kind, value].
 function run(steps){
   stop();
@@ -205,6 +205,93 @@ $("p-sec").onclick = () => {
   run(els.slice(Math.max(0, first)).flatMap(stepsFor));
 };
 $("p-stop").onclick = stop;
+
+// ---------- Read all: the whole app as one long listening track ----------
+// Position is remembered (section id + step) so you can stop any time and carry on later.
+let raOn = false, RA = null;
+const raPos = (() => { try { return JSON.parse(store.get("jj-ra-pos")) || { s: 0, i: 0 }; } catch { return { s: 0, i: 0 }; } })();
+function raBuild(){
+  RA = [...document.querySelectorAll(".sec")].map(sec => {
+    const steps = [...sec.querySelectorAll("h2 .say")].map(w => [w, "w", w.dataset.w]);
+    sec.querySelectorAll(".page, .card").forEach(el => steps.push(...stepsFor(el)));
+    return { id: sec.id.slice(2), name: sec.querySelector("h2 small").textContent, steps };
+  }).filter(x => x.steps.length);
+  // The saved position names its section by id, so it survives sections being added.
+  const at = RA.findIndex(x => x.id === raPos.id);
+  raPos.s = at >= 0 ? at : 0; if (at < 0) raPos.i = 0;
+  if (raPos.i >= RA[raPos.s].steps.length) raPos.i = 0;
+  $("ra-sec").innerHTML = RA.map((x, n) => `<option value="${n}">${n + 1}. ${esc(x.name)}</option>`).join("");
+}
+function raSave(){ raPos.id = RA[raPos.s].id; store.set("jj-ra-pos", JSON.stringify(raPos)); }
+function raUI(){
+  if (!RA) return;
+  const sec = RA[raPos.s];
+  $("ra-play").textContent = raOn ? "⏸" : "▶";
+  $("ra-sec").value = raPos.s;
+  $("ra-at").textContent = `Section ${raPos.s + 1} of ${RA.length} · ${Math.min(raPos.i + 1, sec.steps.length)} / ${sec.steps.length}`;
+  $("ra-fill").style.width = (100 * raPos.i / sec.steps.length).toFixed(1) + "%";
+  if ("mediaSession" in navigator){
+    navigator.mediaSession.playbackState = raOn ? "playing" : "paused";
+    try { navigator.mediaSession.metadata = new MediaMetadata({ title: sec.name, artist: "Judo Japanese", album: "Read all" }); } catch {}
+  }
+}
+function raPlay(){
+  if (!RA) raBuild();
+  if ($("q").value){ $("q").value = ""; $("q").dispatchEvent(new Event("input")); }
+  stop(); raOn = true; sleepStart();
+  const id = runId;
+  const next = () => {
+    if (id !== runId) return;
+    document.querySelectorAll(".now").forEach(e => e.classList.remove("now"));
+    if (raPos.i >= RA[raPos.s].steps.length){
+      const mode = $("ra-mode").value;
+      if (mode === "repeat") raPos.i = 0;
+      else { raPos.s = (raPos.s + 1) % RA.length; raPos.i = 0; }
+      raSave();
+      if (sleepCheck()){ stop(); $("ra-at").textContent = `Timer: stopped at the end of a section. ▶ goes on to: ${RA[raPos.s].name}`; return; }
+      if (mode === "pause"){ stop(); $("ra-at").textContent = `End of section. ▶ goes on to: ${RA[raPos.s].name}`; return; }
+    }
+    const [el, kind, v] = RA[raPos.s].steps[raPos.i];
+    if (el && !document.hidden){ el.classList.add("now"); const r = el.getBoundingClientRect(); if (r.top < 100 || r.bottom > innerHeight - 140) el.scrollIntoView({ behavior: "smooth", block: "center" }); }
+    raSave(); raUI();
+    // Move on only once a step has been heard, so a pause picks up with the same line.
+    const t0 = Date.now();
+    const go = () => { if (id !== runId) return; stepAvg = stepAvg * 0.95 + Math.min(Date.now() - t0, 60000) * 0.05; raPos.i++; raSave(); document.hidden ? next() : setTimeout(next, 250); };
+    if (kind === "w") sayWord(v, go); else sayX(v, go);
+  };
+  raUI(); next();
+}
+// Sleep timer, as in the story app: counts from when play starts. At each end of a section it stops if this is the
+// section end nearest the time: when the next section would finish further past the time than we are short of it now.
+let sleepAt = 0, stepAvg = +store.get("jj-ra-step") || 8000;
+function sleepStart(){ const m = +$("ra-sleep").value; if (m && (!sleepAt || sleepAt < Date.now())) sleepAt = Date.now() + m * 60000; sleepShow(); }
+function sleepShow(){ $("ra-sleep-v").textContent = sleepAt ? ` ${Math.max(0, Math.ceil((sleepAt - Date.now()) / 60000))} min left` : ""; }
+function sleepCheck(){
+  if (!sleepAt) return false;
+  store.set("jj-ra-step", Math.round(stepAvg));
+  const left = sleepAt - Date.now(), next = RA[raPos.s].steps.length * stepAvg;
+  if (left > next / 2) return false;
+  sleepAt = 0; $("ra-sleep").value = "0"; sleepShow(); return true;
+}
+setInterval(() => { if (sleepAt) sleepShow(); }, 30000);
+$("ra-sleep").onchange = () => { sleepAt = 0; if (raOn) sleepStart(); else sleepShow(); };
+function raJump(s, i){ const was = raOn; stop(); raPos.s = s; raPos.i = i; raSave(); raUI(); if (was) raPlay(); }
+$("ra-open").onclick = () => { if (!RA) raBuild(); $("ra").hidden = false; document.body.classList.add("ra-open"); store.set("jj-ra-open", "1"); raUI(); };
+$("ra-close").onclick = () => { stop(); $("ra").hidden = true; document.body.classList.remove("ra-open"); store.set("jj-ra-open", ""); };
+$("ra-play").onclick = () => raOn ? stop() : raPlay();
+$("ra-back").onclick = () => raJump(raPos.s, 0);
+$("ra-next").onclick = () => raJump((raPos.s + 1) % RA.length, 0);
+$("ra-top").onclick = () => raJump(0, 0);
+$("ra-sec").onchange = () => raJump(+$("ra-sec").value, 0);
+$("ra-mode").value = store.get("jj-ra-mode") || "pause";
+$("ra-mode").onchange = () => store.set("jj-ra-mode", $("ra-mode").value);
+if (store.get("jj-ra-open")) $("ra-open").click();
+// Lock-screen and headphone controls.
+if ("mediaSession" in navigator){
+  const ms = navigator.mediaSession, h = (a, f) => { try { ms.setActionHandler(a, f); } catch {} };
+  h("play", () => raPlay()); h("pause", () => stop());
+  h("nexttrack", () => raJump((raPos.s + 1) % RA.length, 0)); h("previoustrack", () => raJump(raPos.s, 0));
+}
 
 // ---------- settings ----------
 function bindToggle(id, key, cls){

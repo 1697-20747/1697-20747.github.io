@@ -31,10 +31,27 @@
   <input type="search" id="q" placeholder="Search: knee, hiza, 膝, reap…" aria-label="Search">
   <button class="btn primary" id="p-sec" title="Read every card in the section on screen, one after another">▶ Play section</button>
   <button class="btn" id="p-stop" hidden>■ Stop</button>
+  <button class="btn" id="ra-open" title="Listen to the whole app from start to finish, and pick up where you left off">🎧 Read all</button>
   <button class="btn" id="p-save" hidden title="Download all recorded audio so everything works with no connection">⤓ Save audio offline</button><span class="save-st" id="p-save-st"></span>
   <button class="btn" id="fb-open" title="Report a fault or suggest an improvement">✉ Feedback</button>
 </div>
 <main class="main" id="main"></main>
+<div class="ra" id="ra" hidden role="region" aria-label="Read all">
+  <div class="ra-row">
+    <button class="btn primary ra-play" id="ra-play" title="Play or pause">▶</button>
+    <button class="btn" id="ra-back" title="Back to the start of this section">⏮</button>
+    <button class="btn" id="ra-next" title="Skip to the next section">⏭</button>
+    <select id="ra-sec" aria-label="Section"></select>
+    <button class="btn ra-x" id="ra-close" title="Close the player">✕</button>
+  </div>
+  <div class="ra-row ra-sub">
+    <span id="ra-at"></span>
+    <label>At the end of a section <select id="ra-mode"><option value="pause">pause</option><option value="repeat">repeat it</option><option value="on">go on</option></select></label>
+    <label title="Stop after about this long, at whichever end of a section is nearest the time">Timer <select id="ra-sleep"><option value="0">off</option><option value="30">30 min</option><option value="60">60 min</option></select><span id="ra-sleep-v"></span></label>
+    <button class="btn ra-top" id="ra-top" title="Start again from the very beginning">↺ From the top</button>
+  </div>
+  <div class="ra-bar"><i id="ra-fill"></i></div>
+</div>
 <dialog id="fb" aria-labelledby="fb-title">
   <form method="dialog" id="fb-form">
     <h2 id="fb-title">Feedback</h2>
