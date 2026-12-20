@@ -44,44 +44,43 @@ const beltOf = new Map(JJ.belts.map(b => [b.id, b]));
 const beltTag = id => { const b = beltOf.get(id); return `<span class="belt" style="--belt:${b.color}" title="${b.en}, ${b.kyu}"><i></i>${b.en.replace(" and above", "+")}</span>`; };
 // The map of judo: a tree of technique groups, every Japanese word tappable.
 const tree = ([k, r, en, kids], top) => `<li${top ? ' class="root"' : ""}>${k ? R(`{${k}|${r}}`) : ""}<span class="en">${en}</span>${kids ? `<ul>${kids.map(c => tree(c)).join("")}</ul>` : ""}</li>`;
-// The eight directions of kuzushi as a compass: you (tori) stand at the bottom, facing your partner in the middle.
 const CAT_ICON = { te: "手", koshi: "腰", ashi: "足", sutemi: "捨" };
-function compass(){
-  const cells = JJ.happo.map(c => c.centre
-    ? `<div class="kz-c kz-uke"><div class="kz-ukefig"><span>${R("{受|うけ}")}</span><small>facing you</small></div></div>`
-    : `<div class="kz-c"><a class="kz-dir" href="#${c.card}"><b class="kz-arr">${c.arrow}</b> ${R(`{${c.k}|${c.r}}`)}</a><small class="kz-tori">${c.tori}</small>
-        <div class="kz-th">${c.throws.map(t => `<a href="#${t.id}" title="${esc(t.ro)}"><i class="kz-cat">${CAT_ICON[t.cat]}</i><span>${t.k}<small>${t.ro}</small></span>${t.video ? '<em title="shown in the video lesson">●</em>' : ""}</a>`).join("")}</div></div>`).join("");
-  return `<div class="kz"><h3>${R("{八方|はっぽう}の{崩|くず}し")} <small>the same, seen from where you stand</small></h3>
-    <p class="source">Seen from above: you stand at the bottom, your partner faces you in the middle. Each square is the way their balance goes, named from their body, with the throws that use it for a right-hander. A left-hander mirrors left and right. Tap a direction or a throw to go to its card. ● shown in the video lesson; the others are placed by the standard Kōdōkan reading, and the side groups are the least certain.</p>
-    <div class="kz-grid">${cells}</div><div class="kz-tori-row">↑ ${R("{取|とり}")} you stand here, facing your partner ↑</div></div>`;
-}
 // The same eight directions from uke's side: uke in the middle, seen from above, facing up towards tori.
 // Front means towards tori: to break uke forward, tori pulls them in.
 const UKE_VIEW = [
   ["左前隅", "↖", "left front corner", "pull to your right"], ["真前", "↑", "straight forward", "pull straight to you"], ["右前隅", "↗", "right front corner", "pull to your left"],
   ["左横", "←", "left side", "drive to your right"], null, ["右横", "→", "right side", "drive to your left"],
   ["左後隅", "↙", "left back corner", "push away, to your right"], ["真後", "↓", "straight back", "push straight away"], ["右後隅", "↘", "right back corner", "push away, to your left"]];
+// Uke seen from above, facing up towards tori, with the eight directions as labelled arrows.
 function ukeFigure(){
-  const ang = [-135, -90, -45, 180, 0, 135, 90, 45];
-  const arrows = ang.map(a => { const r = a * Math.PI / 180, c = Math.cos(r), s = Math.sin(r);
-    return `<line x1="${(60 + 30 * c).toFixed(1)}" y1="${(60 + 30 * s).toFixed(1)}" x2="${(60 + 54 * c).toFixed(1)}" y2="${(60 + 54 * s).toFixed(1)}" marker-end="url(#uv-tip)"/>`; }).join("");
-  return `<svg class="uv-fig" viewBox="0 0 120 120" role="img" aria-label="Uke seen from above, facing up towards tori, with arrows in eight directions">
-    <defs><marker id="uv-tip" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--mark)"/></marker></defs>
-    <g class="uv-arrows">${arrows}</g>
-    <rect x="44" y="70" width="9" height="16" rx="4" class="uv-foot"/><rect x="67" y="70" width="9" height="16" rx="4" class="uv-foot"/>
-    <ellipse cx="60" cy="62" rx="24" ry="9" class="uv-body"/><circle cx="60" cy="59" r="8" class="uv-head"/><path d="M56 51.5L60 46L64 51.5z" class="uv-nose"/>
-    <text x="38" y="66" class="uv-lr">L</text><text x="82" y="66" class="uv-lr">R</text></svg>`;
+  const C = 170, dirs = UKE_VIEW.filter(Boolean), ang = [-135, -90, -45, 180, 0, 135, 90, 45];
+  const byK = new Map(JJ.happo.filter(c => !c.centre).map(c => [c.k, c]));
+  const parts = dirs.map(([k, , en], i) => { const r = ang[i] * Math.PI / 180, c = Math.cos(r), s = Math.sin(r);
+    const lx = C + 128 * c, ly = C + 112 * s + 4, anchor = Math.abs(c) < .3 ? "middle" : c > 0 ? "end" : "start";
+    const tx = Math.abs(c) < .3 ? lx : c > 0 ? 338 : 2;
+    return `<line x1="${(C + 46 * c).toFixed(1)}" y1="${(C + 46 * s).toFixed(1)}" x2="${(C + 92 * c).toFixed(1)}" y2="${(C + 92 * s).toFixed(1)}" marker-end="url(#uv-tip)"/>
+      <a href="#${byK.get(k).card}"><text x="${tx.toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="${anchor}" class="uv-k">${k}</text><text x="${tx.toFixed(1)}" y="${(ly + 14).toFixed(1)}" text-anchor="${anchor}" class="uv-en">${en}</text></a>`; }).join("");
+  return `<svg class="uv-big" viewBox="0 -18 340 380" role="img" aria-label="Uke seen from above, facing up towards tori, with the eight directions of kuzushi">
+    <defs><marker id="uv-tip" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--mark)"/></marker></defs>
+    <text x="${C}" y="-2" text-anchor="middle" class="uv-tori">取 tori · you stand here</text>
+    <g class="uv-arrows">${parts}</g>
+    <rect x="${C - 22}" y="${C + 12}" width="13" height="26" rx="6" class="uv-foot"/><rect x="${C + 9}" y="${C + 12}" width="13" height="26" rx="6" class="uv-foot"/>
+    <ellipse cx="${C}" cy="${C + 2}" rx="38" ry="14" class="uv-body"/><circle cx="${C}" cy="${C - 3}" r="13" class="uv-head"/><path d="M${C - 6} ${C - 15}L${C} ${C - 25}L${C + 6} ${C - 15}z" class="uv-nose"/>
+    <text x="${C - 30}" y="${C - 16}" class="uv-lr">L</text><text x="${C + 30}" y="${C - 16}" class="uv-lr">R</text>
+    <text x="${C}" y="${C + 2}" text-anchor="middle" class="uv-head-k">受</text></svg>`;
 }
 function ukeView(){
   const byK = new Map(JJ.happo.filter(c => !c.centre).map(c => [c.k, c]));
   const cells = UKE_VIEW.map(d => {
-    if (!d) return `<div class="kz-c kz-uke uv-mid">${ukeFigure()}<small>${R("{受|うけ}")} from above, facing ${R("{取|とり}")}</small></div>`;
+    if (!d) return `<div class="kz-c kz-uke uv-mid"><span>${R("{受|うけ}")}</span><small>faces ↑ ${R("{取|とり}")}</small></div>`;
     const [k, arr, en, act] = d, c = byK.get(k);
     return `<div class="kz-c"><a class="kz-dir" href="#${c.card}"><b class="kz-arr">${arr}</b> ${R(`{${k}|${c.r}}`)}</a><small class="kz-tori"><b>${en}</b> · ${act}</small>
-      <div class="kz-th uv-th">${c.throws.map(t => `<a href="#${t.id}" title="${esc(t.ro)}"><span>${t.k}<small>${t.ro}</small></span></a>`).join("")}</div></div>`;
+      <div class="kz-th uv-th">${c.throws.map(t => `<a href="#${t.id}" title="${esc(t.ro)}"${t.cat === "sutemi" ? ' class="sut"' : ""}><span>${t.k}<small>${t.ro}</small></span>${t.cat === "sutemi" ? '<i class="kz-cat">捨</i>' : ""}${t.video ? '<em title="shown in the video lesson">●</em>' : ""}</a>`).join("")}</div></div>`;
   }).join("");
   return `<div class="kz uv"><h3>${R("{八方|はっぽう}の{崩|くず}し")} <small>through your partner's body</small></h3>
-    <p class="source">This is how the names work. Stand in your partner's (uke's) place: their front is towards you, so breaking them to the front means pulling them in towards you, onto their toes. Back is away from you, onto their heels. Right and left are uke's own right and left, the opposite of yours as you face them. Each square names the direction and what you do to send them there, for a right-handed thrower.</p>
+    <p class="source">This is how the names work. Stand in your partner's (uke's) place: their front is towards you, so breaking them to the front means pulling them in towards you, onto their toes. Back is away from you, onto their heels. Right and left are uke's own right and left, the opposite of yours as you face them. Each square names the direction, what you do to send them there, and the throws that use it, for a right-handed thrower; a left-hander mirrors left and right. Tap any name to go to its card.</p>
+    ${ukeFigure()}
+    <p class="source">An orange edge and 捨 mark a sacrifice throw (捨身技), where you fall to throw. ● marks throws shown in the video lesson the chart comes from; the rest are placed by the standard Kōdōkan reading, and the side groups are the least certain.</p>
     <div class="kz-tori-row uv-top">↓ ${R("{取|とり}")} you stand here, facing your partner ↓</div>
     <div class="kz-grid uv-grid">${cells}</div></div>`;
 }
@@ -93,7 +92,7 @@ for (const s of JJ.sections){
   if (s.pages) html += s.pages.map(pg => `<div class="page"><h3>${pg.t}<button class="btn" ${play("page", pg.t)}>▶ Read</button></h3>${pg.p.map(p => typeof p === "string" ? `<p data-x="${esc(p)}">${R(p)}</p>`
     : `<p class="quote${p.ja ? " ja" : ""}" data-x="${esc(p.q)}">${R(p.q)}<cite>${esc(p.by)}</cite></p>`).join("")}</div>`).join("");
   if (s.id === "map") html += `<p class="source">${JJ.beltSource}</p>`;
-  if (s.id === "apply") html += ukeView() + compass();
+  if (s.id === "apply") html += ukeView();
   if (s.items) html += `<div class="grid">${s.items.map(wordCard).join("")}</div>`;
   if (s.techs){
     html += `<p class="source">Within each group the techniques are in the order they're usually learned, by belt. ${JJ.beltSource}</p>`;

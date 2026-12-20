@@ -153,9 +153,13 @@ dialog#fb::backdrop{background:rgba(0,0,0,.45)}
 .uv-top{border-top:2px solid var(--line);border-bottom:0;border-radius:8px 8px 0 0}
 .uv-grid{border-radius:0 0 8px 8px}
 .uv-mid{flex-direction:column;gap:2px;text-align:center}.uv-mid small{font-size:11px;opacity:.75}
-.uv-fig{width:100%;max-width:130px;height:auto}
+.uv-big{display:block;width:100%;max-width:400px;height:auto;margin:8px auto 4px}
+.uv-k{font-size:15px;font-weight:700;fill:var(--ink)}.uv-en{font-size:11px;fill:var(--muted)}.uv-tori{font-size:13px;font-weight:700;fill:var(--mark)}
+.uv-mid span{font-size:20px}
+.uv-head-k{font-size:13px;font-weight:700;fill:var(--ink)}
+.uv-th a.sut{border-left:3px solid var(--mark)}.uv-th a .kz-cat{margin-left:auto}
 .uv-arrows line{stroke:var(--mark);stroke-width:2.2;stroke-linecap:round}
 .uv-body{fill:var(--card);stroke:currentColor;stroke-width:1.6}.uv-head{fill:var(--card);stroke:currentColor;stroke-width:1.6}
 .uv-foot{fill:currentColor;opacity:.35}.uv-nose{fill:var(--mark)}
-.uv-lr{font-size:9px;font-weight:700;fill:currentColor;opacity:.7;text-anchor:middle}
+.uv-lr{font-size:11px;font-weight:700;fill:currentColor;opacity:.7;text-anchor:middle}
 .uv-th a{padding:2px 6px}
