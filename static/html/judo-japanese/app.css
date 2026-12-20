@@ -156,6 +156,7 @@ dialog#fb::backdrop{background:rgba(0,0,0,.45)}
 .uv-big{display:block;width:100%;max-width:400px;height:auto;margin:8px auto 4px}
 .uv-k{font-size:15px;font-weight:700;fill:var(--ink)}.uv-en{font-size:11px;fill:var(--muted)}.uv-tori{font-size:13px;font-weight:700;fill:var(--mark)}
 .uv-mid span{font-size:20px}
+.uv-kana{font-size:10px;fill:var(--muted)}
 .uv-head-k{font-size:13px;font-weight:700;fill:var(--ink)}
 .uv-th a.sut{border-left:3px solid var(--mark)}.uv-th a .kz-cat{margin-left:auto}
 .uv-arrows line{stroke:var(--mark);stroke-width:2.2;stroke-linecap:round}

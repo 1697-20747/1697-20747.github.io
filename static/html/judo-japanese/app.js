@@ -56,18 +56,18 @@ function ukeFigure(){
   const C = 170, dirs = UKE_VIEW.filter(Boolean), ang = [-135, -90, -45, 180, 0, 135, 90, 45];
   const byK = new Map(JJ.happo.filter(c => !c.centre).map(c => [c.k, c]));
   const parts = dirs.map(([k, , en], i) => { const r = ang[i] * Math.PI / 180, c = Math.cos(r), s = Math.sin(r);
-    const lx = C + 128 * c, ly = C + 112 * s + 4, anchor = Math.abs(c) < .3 ? "middle" : c > 0 ? "end" : "start";
+    const lx = C + 128 * c, ly = C + 116 * s + 8, anchor = Math.abs(c) < .3 ? "middle" : c > 0 ? "end" : "start";
     const tx = Math.abs(c) < .3 ? lx : c > 0 ? 338 : 2;
     return `<line x1="${(C + 46 * c).toFixed(1)}" y1="${(C + 46 * s).toFixed(1)}" x2="${(C + 92 * c).toFixed(1)}" y2="${(C + 92 * s).toFixed(1)}" marker-end="url(#uv-tip)"/>
-      <a href="#${byK.get(k).card}"><text x="${tx.toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="${anchor}" class="uv-k">${k}</text><text x="${tx.toFixed(1)}" y="${(ly + 14).toFixed(1)}" text-anchor="${anchor}" class="uv-en">${en}</text></a>`; }).join("");
-  return `<svg class="uv-big" viewBox="0 -18 340 380" role="img" aria-label="Uke seen from above, facing up towards tori, with the eight directions of kuzushi">
+      <a href="#${byK.get(k).card}"><text x="${tx.toFixed(1)}" y="${(ly - 15).toFixed(1)}" text-anchor="${anchor}" class="uv-kana">${byK.get(k).r}</text><text x="${tx.toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="${anchor}" class="uv-k">${k}</text><text x="${tx.toFixed(1)}" y="${(ly + 14).toFixed(1)}" text-anchor="${anchor}" class="uv-en">${en}</text></a>`; }).join("");
+  return `<svg class="uv-big" viewBox="0 -34 340 400" role="img" aria-label="Uke seen from above, facing up towards tori, with the eight directions of kuzushi">
     <defs><marker id="uv-tip" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--mark)"/></marker></defs>
-    <text x="${C}" y="-2" text-anchor="middle" class="uv-tori">取 tori · you stand here</text>
+    <text x="${C - 74}" y="-18" text-anchor="middle" class="uv-kana">とり</text><text x="${C - 74}" y="-2" text-anchor="middle" class="uv-tori">取</text><text x="${C - 62}" y="-2" class="uv-tori">tori · you stand here</text>
     <g class="uv-arrows">${parts}</g>
     <rect x="${C - 22}" y="${C + 12}" width="13" height="26" rx="6" class="uv-foot"/><rect x="${C + 9}" y="${C + 12}" width="13" height="26" rx="6" class="uv-foot"/>
     <ellipse cx="${C}" cy="${C + 2}" rx="38" ry="14" class="uv-body"/><circle cx="${C}" cy="${C - 3}" r="13" class="uv-head"/><path d="M${C - 6} ${C - 15}L${C} ${C - 25}L${C + 6} ${C - 15}z" class="uv-nose"/>
     <text x="${C - 30}" y="${C - 16}" class="uv-lr">L</text><text x="${C + 30}" y="${C - 16}" class="uv-lr">R</text>
-    <text x="${C}" y="${C + 2}" text-anchor="middle" class="uv-head-k">受</text></svg>`;
+    <text x="${C}" y="${C + 2}" text-anchor="middle" class="uv-head-k">受</text><text x="${C + 9}" y="${C - 30}" class="uv-kana">うけ</text></svg>`;
 }
 function ukeView(){
   const byK = new Map(JJ.happo.filter(c => !c.centre).map(c => [c.k, c]));
