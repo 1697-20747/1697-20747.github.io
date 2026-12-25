@@ -217,4 +217,4 @@ time — just via prompt injection instead of weight updates.
 
 ---
 
-[Back to CAMELS LLM docs](..) | [How It Works](../how-it-works/) | [Main blog post](/blog/comp-science/llm-credit-paper-generator/)
+[Back to CAMELS LLM docs](/docs/camels-llm/) | [How It Works](../how-it-works/) | [Main blog post](/blog/comp-science/llm-credit-paper-generator/)

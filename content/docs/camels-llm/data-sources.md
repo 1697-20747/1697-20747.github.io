@@ -243,4 +243,4 @@ shown the way. The industry should follow.
 
 ---
 
-[Back to CAMELS LLM docs](..) | [How It Works](../how-it-works/) | [Main blog post](/blog/comp-science/llm-credit-paper-generator/)
+[Back to CAMELS LLM docs](/docs/camels-llm/) | [How It Works](../how-it-works/) | [Main blog post](/blog/comp-science/llm-credit-paper-generator/)

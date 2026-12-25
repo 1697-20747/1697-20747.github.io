@@ -327,4 +327,4 @@ For the detailed account of what went wrong with fine-tuning, see the
 
 ---
 
-[Back to CAMELS LLM docs](..) | [Main blog post](/blog/comp-science/llm-credit-paper-generator/)
+[Back to CAMELS LLM docs](/docs/camels-llm/) | [Main blog post](/blog/comp-science/llm-credit-paper-generator/)

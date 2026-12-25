@@ -56,6 +56,7 @@ h1, h2,
 #menu .active {
     color: #8FAC59 !important;
     border-bottom: 2px solid #8FAC59 !important;
+    text-decoration: none !important;
     font-weight: 600 !important;
 }
 
@@ -97,10 +98,10 @@ h1, h2,
 
 /* ── Light mode text fix ── */
 [data-theme="light"] body,
-[data-theme="light"] .post-content,
-[data-theme="light"] .post-content p,
-[data-theme="light"] .post-content li,
-[data-theme="light"] .post-content blockquote,
+[data-theme="light"] .md-content,
+[data-theme="light"] .md-content p,
+[data-theme="light"] .md-content li,
+[data-theme="light"] .md-content blockquote,
 [data-theme="light"] .entry-content,
 [data-theme="light"] main p,
 [data-theme="light"] main li {
@@ -134,4 +135,10 @@ div.bookcover-wrap span {
     height: auto !important;
     margin: 0 auto !important;
     display: block !important;
+}
+
+/* ── Home intro: no extra gap under the greeting ── */
+.home-info .entry-content p {
+    margin-block-start: 0 !important;
+    margin-block-end: 0 !important;
 }
