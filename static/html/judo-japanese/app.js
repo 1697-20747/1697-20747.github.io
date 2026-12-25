@@ -65,10 +65,10 @@ function ukeFigure(){
   return `<svg class="uv-big" viewBox="0 16 340 358" role="img" aria-label="Uke seen from above, facing down towards tori at the bottom, with the eight directions of kuzushi">
     <defs><marker id="uv-tip" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--mark)"/></marker></defs>
     <g class="uv-arrows">${parts}</g>
-    <rect x="${C - 22}" y="${C - 38}" width="13" height="26" rx="6" class="uv-foot"/><rect x="${C + 9}" y="${C - 38}" width="13" height="26" rx="6" class="uv-foot"/>
+    <rect x="${C - 22}" y="${C + 1}" width="13" height="27" rx="6" class="uv-foot"/><rect x="${C + 9}" y="${C + 1}" width="13" height="27" rx="6" class="uv-foot"/>
     <ellipse cx="${C}" cy="${C - 2}" rx="38" ry="14" class="uv-body"/><circle cx="${C}" cy="${C + 3}" r="13" class="uv-head"/><path d="M${C - 6} ${C + 15}L${C} ${C + 25}L${C + 6} ${C + 15}z" class="uv-nose"/>
-    <text x="${C - 30}" y="${C + 24}" class="uv-lr">R</text><text x="${C + 30}" y="${C + 24}" class="uv-lr">L</text>
-    <text x="${C}" y="${C + 8}" text-anchor="middle" class="uv-head-k">受</text><text x="${C - 8}" y="${C + 37}" text-anchor="end" class="uv-kana">うけ</text><text x="${C + 8}" y="${C + 37}" class="uv-ro ro">uke</text>
+    <text x="${C - 34}" y="${C + 24}" class="uv-lr">R</text><text x="${C + 34}" y="${C + 24}" class="uv-lr">L</text>
+    <text x="${C}" y="${C + 8}" text-anchor="middle" class="uv-head-k">受</text><text x="${C - 8}" y="${C + 40}" text-anchor="end" class="uv-kana">うけ</text><text x="${C + 8}" y="${C + 40}" class="uv-ro ro">uke</text>
     <text x="${C - 74}" y="350" text-anchor="middle" class="uv-kana">とり</text><text x="${C - 74}" y="366" text-anchor="middle" class="uv-tori">取</text><text x="${C - 62}" y="366" class="uv-tori">tori · you stand here</text></svg>`;
 }
 function ukeView(){
