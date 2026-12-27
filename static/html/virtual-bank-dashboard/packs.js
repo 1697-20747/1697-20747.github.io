@@ -2,8 +2,8 @@ window.VB_PACKS = {
  "intragroup": {
   "file": "pack_intragroup.pdf",
   "audit": "",
-  "pages": 19,
-  "generated": "2026-12-03 22:45:22 GMT (UTC+0000)",
+  "pages": 20,
+  "generated": "2026-12-27 14:05:51 GMT (UTC+0000)",
   "compared": [
    "-1M",
    "-6M",
@@ -13,14 +13,14 @@ window.VB_PACKS = {
    "-4Y",
    "-5Y"
   ],
-  "exposures": 13458,
-  "conforming": 13458
+  "exposures": 13683,
+  "conforming": 13683
  },
  "external": {
   "file": "pack_external.pdf",
   "audit": "",
   "pages": 17,
-  "generated": "2026-12-03 22:45:27 GMT (UTC+0000)",
+  "generated": "2026-12-27 14:05:56 GMT (UTC+0000)",
   "compared": [
    "-1M",
    "-6M",
@@ -30,7 +30,7 @@ window.VB_PACKS = {
    "-4Y",
    "-5Y"
   ],
-  "exposures": 14233,
-  "conforming": 14233
+  "exposures": 14232,
+  "conforming": 14232
  }
 };

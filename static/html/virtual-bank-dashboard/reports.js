@@ -35,6 +35,20 @@ window.VB_REPORTS = [
   "note": ""
  },
  {
+  "group": "Portfolio",
+  "title": "Entity limits (split screen)",
+  "href": "limits.html",
+  "kind": "Page",
+  "note": "the entity tree beside the facilities and limits between the entities shown"
+ },
+ {
+  "group": "Portfolio",
+  "title": "Data entities (all IDs)",
+  "href": "data_entities.html",
+  "kind": "Page",
+  "note": "the legal entity tree with every counterparty ID and system record"
+ },
+ {
   "group": "Regulatory reporting",
   "title": "Intragroup reporting pack",
   "href": "pack_intragroup.pdf",
@@ -54,6 +68,13 @@ window.VB_REPORTS = [
   "href": "disclosure_rfb.pdf",
   "kind": "PDF",
   "note": "key metrics, RWAs by risk type, exposure class by risk weight, sector, geography"
+ },
+ {
+  "group": "Regulatory reporting",
+  "title": "Regulatory disclosures (non-ring-fenced bank)",
+  "href": "disclosure_nrfb.pdf",
+  "kind": "PDF",
+  "note": "key metrics, own funds, RWAs, leverage; its book as generated (mostly intragroup)"
  },
  {
   "group": "Financial reporting",

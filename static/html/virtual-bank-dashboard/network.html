@@ -28,7 +28,7 @@
   .edge.OUTSIDE_RFB { stroke: var(--nrfb); }
   .edge.EXT { stroke: var(--ext); stroke-dasharray: 4 3; }
   #edges { opacity: 1; }
-  .dim .edge { stroke-opacity: .04 !important; }
+  .dim .edge { stroke-opacity: .06 !important; }
   .dim .edge.on { stroke-opacity: .95 !important; }
   .node circle { stroke: var(--page); stroke-width: 1; }
   .node.rfb circle { fill: var(--rfb); }
@@ -254,7 +254,8 @@
   function drawNet() {
     const scope = $("scope").value;
     layout(scope !== "ig");
-    let list = edges();
+    // an entity with itself (operational, ADR 0030) has no line to draw; the matrix shows it on the diagonal
+    let list = edges().filter(e => e.h !== e.c);
     const top = +$("top").value;
     if (top && list.length > top) list = list.slice(list.length - top);
     current = list;
@@ -290,7 +291,7 @@
     const ge = el("g", { id: "edges" }, root);
     for (const e of list) {
       const p = el("path", { class: "edge " + e.cls, d: pathD(e.h, e.c),
-        "stroke-width": (0.4 + 3.2 * Math.sqrt(e.v / vmax)).toFixed(2), "stroke-opacity": (0.18 + 0.5 * Math.sqrt(e.v / vmax)).toFixed(2) }, ge);
+        "stroke-width": (1.0 + 5.5 * Math.sqrt(e.v / vmax)).toFixed(2), "stroke-opacity": (0.45 + 0.5 * Math.sqrt(e.v / vmax)).toFixed(2) }, ge);
       p.__e = e;
     }
     ge.addEventListener("mousemove", ev => { const e = ev.target.__e; if (e) tip(edgeTip(e), ev); });
