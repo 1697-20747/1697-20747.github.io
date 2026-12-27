@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PRA waivers and permissions</title>
+<link rel="icon" href="icon.svg">
+<link rel="stylesheet" href="theme.css">
+<link rel="stylesheet" href="common.css">
+<style>
+  main { padding: 16px; display: grid; gap: 16px; max-width: 1280px; margin: 0 auto; }
+  .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+  .tile { background: var(--surface); border: 1px solid var(--ring); border-radius: 10px; padding: 10px 12px; }
+  .tile .k { color: var(--muted); font-size: 12px; }
+  .tile .v { font-size: 20px; font-weight: 600; margin-top: 2px; font-variant-numeric: tabular-nums; }
+  .panel { background: var(--surface); border: 1px solid var(--ring); border-radius: 10px; padding: 12px 14px; overflow-x: auto; }
+  .panel h2 { font-size: 14px; margin: 0 0 4px; }
+  .panel p { color: var(--ink-2); font-size: 12.5px; margin: 0 0 8px; }
+  svg.tl { width: 100%; display: block; }
+  .gl { stroke: var(--grid); stroke-width: 1; }
+  .ax { fill: var(--muted); font-size: 11px; }
+  .lab { fill: var(--ink-2); font-size: 11.5px; }
+  .now { stroke: var(--ink); stroke-width: 1.5; stroke-dasharray: 4 3; }
+  .nowt { fill: var(--ink); font-size: 11px; font-weight: 600; }
+  .bar.rfb { fill: var(--rfb); } .bar.nrfb { fill: var(--nrfb); } .bar.hold { fill: var(--cross); }
+  .bar.expired { opacity: .35; }
+  .bar:hover { stroke: var(--ink); stroke-width: 1.5; }
+  .leg { display: flex; gap: 16px; color: var(--ink-2); font-size: 12px; margin-top: 6px; flex-wrap: wrap; }
+  .leg i { display: inline-block; width: 14px; height: 10px; vertical-align: -1px; margin-right: 5px; border-radius: 2px; }
+  table { width: 100%; border-collapse: collapse; font-size: 12.5px; font-variant-numeric: tabular-nums; }
+  th, td { padding: 5px 8px; border-bottom: 1px solid var(--grid); text-align: left; vertical-align: top; }
+  th { color: var(--muted); font-weight: 600; }
+  td.c, th.c { text-align: center; }
+  #matrix td:first-child { min-width: 260px; }
+  #matrix .d, #notices .d { color: var(--muted); font-size: 11px; }
+  td.n, th.n { text-align: right; }
+  .st { font-size: 11.5px; white-space: nowrap; }
+  .st.expiring::before { content: "⚠ "; } .st.expired::before { content: "✕ "; } .st.in_force::before { content: "✓ "; }
+  .st.future::before { content: "◷ "; } .st.superseded::before { content: "↻ "; }
+  .mk { font-weight: 700; color: var(--ink); }
+  details summary { cursor: pointer; color: var(--accent); }
+  .find li { margin: 2px 0; }
+  #tip { position: fixed; pointer-events: none; background: var(--surface-2); border: 1px solid var(--ring);
+         border-radius: 8px; padding: 8px 10px; font-size: 12px; display: none; z-index: 9; max-width: 380px; }
+</style>
+</head>
+<body>
+<div class="controls">
+  <label class="ctl">Timeline <select id="show">
+    <option value="notices">Written notices</option><option value="register">Register entries</option>
+    <option value="both">Both</option></select></label>
+  <label class="ctl">Firm <select id="firm"><option value="">All firms</option></select></label>
+  <label class="ctl">Register status <select id="status"><option value="">All</option><option value="in_force">In force</option>
+    <option value="expiring">Expiring</option><option value="expired">Expired</option><option value="superseded">Replaced</option><option value="future">Not yet in force</option></select></label>
+</div>
+<main>
+  <p class="note" style="margin:0"><b>Synthetic data.</b> The firms are fictitious, and none of these notices or permissions was issued by the Prudential Regulation Authority.</p>
+  <div class="tiles" id="tiles"></div>
+  <div class="panel"><h2>When each permission runs</h2>
+    <p id="tl-p">Bars run from the date a permission takes effect to its expiry; an open bar has no expiry. The dashed line is the reporting date.</p>
+    <svg class="tl" id="tl" role="img" aria-label="Timeline of PRA permissions by firm"></svg>
+    <div class="leg"><span><i style="background:var(--rfb)"></i>Ring-fenced sub-group</span>
+      <span><i style="background:var(--nrfb)"></i>Non-ring-fenced bank</span>
+      <span><i style="background:var(--cross)"></i>Holding company</span>
+      <span><i style="background:var(--muted);opacity:.35"></i>Expired or replaced</span></div></div>
+  <div class="panel"><h2>Legal entities by permission</h2>
+    <p>The counterparties each written notice in force lists in its Annex (●), and the firms it is addressed to (A).
+      An entity in a core UK group and in an NCLEG annex is treated by the holder's permission (PRA.LE6, LE7).</p>
+    <table id="matrix"></table></div>
+  <div class="panel"><h2>Written notices on file</h2><p>A permission has an Annex of counterparties; a direction changes a limit and names the share of Tier 1 it sets.</p>
+    <table id="notices"></table></div>
+  <div class="panel"><h2>Coded tests</h2><div id="tests"></div></div>
+  <div class="panel"><h2>Register (consolidated-list shape)</h2>
+    <p>One row per firm and permission. A row granted by a written notice on file links to it.</p><table id="reg"></table></div>
+  <p class="note" id="note"></p>
+</main>
+<div id="tip"></div>
+<script src="data.js"></script>
+<script src="waivers.js"></script>
+<script src="common.js"></script>
+<script>
+(function () {
+  const { D, esc, gbp, tip, topbar } = VBU;
+  topbar("PRA waivers and permissions");
+  const W = window.VB_WAIVERS;
+  const $ = id => document.getElementById(id);
+  if (!W) { document.querySelector("main").innerHTML = '<p class="note">No PRA permissions on file: run vbank waivers build, then vbank visuals.</p>'; return; }
+  const ent = Object.fromEntries(D.entities.map(e => [e.id, e]));
+  const KIND = { core_uk_group: "Core UK group", ncleg_non_trading: "NCLEG, non-trading book",
+                 ncleg_trading: "NCLEG, trading book", liquidity_sub_group: "Liquidity sub-group",
+                 limit_non_trading: "NCLEG limit, non-trading book", limit_trading: "NCLEG limit, trading book" };
+  const pctT1 = n => n.limit_share ? `${Math.round(100 * n.limit_share)}% of Tier 1` : "";
+  const STATUS = { in_force: "In force", expiring: "Expiring", expired: "Expired", superseded: "Replaced", future: "Not yet in force" };
+  const side = id => id === "E0000" || (ent[id] && ent[id].roles && ent[id].roles.includes("ultimate_parent")) ? "hold"
+                   : (ent[id] && ent[id].rfb ? "rfb" : "nrfb");
+  const st = s => `<span class="st ${s}">${STATUS[s]}</span>`;
+  const firms = [...new Map([...W.register.map(r => [r.entity_ref, r.firm_name]),
+                            ...W.notices.flatMap(n => n.addressees.map(a => [a.entity_ref, a.firm_name]))])];
+  for (const [id, name] of firms) $("firm").add(new Option(name, id));
+
+  // tiles
+  const live = x => x.status === "in_force" || x.status === "expiring";
+  const t = W.treatment, tc = W.tests.find(x => x.test === "waiver_conditions") || { items: [] };
+  const tiles = [
+    [W.notices.filter(live).length + " of " + W.notices.length, "written notices in force"],
+    [W.register.filter(live).length + " of " + W.register.length, "register entries in force"],
+    [W.register.filter(r => r.status === "expiring").length + W.notices.filter(n => n.status === "expiring").length,
+     `expiring within ${W.near} days`],
+    [W.notices.filter(live).reduce((s, n) => s + n.annex.length, 0), "annex memberships in force"],
+    [gbp((t.EXEMPT_CORE_GROUP || {}).gbp || 0), `exempt, core UK group · ${((t.EXEMPT_CORE_GROUP || {}).n || 0).toLocaleString()} exposures`],
+    [gbp((t.NON_CORE_GROUP || {}).gbp || 0), `on the NCLEG aggregate · ${((t.NON_CORE_GROUP || {}).n || 0).toLocaleString()} exposures`],
+    [tc.items.length, "annex findings against LEDS"],
+  ];
+  $("tiles").innerHTML = tiles.map(([v, l]) => `<div class="tile"><div class="v">${esc(v)}</div><div class="k">${esc(l)}</div></div>`).join("");
+
+  // timeline
+  function timeline() {
+    const show = $("show").value, f = $("firm").value;
+    const items = [];
+    if (show !== "register") for (const n of W.notices) {
+      if (f && !n.addressees.some(a => a.entity_ref === f)) continue;
+      items.push({ label: `${n.notice_id} ${KIND[n.kind]}`, sub: n.addressees.map(a => a.firm_name).join(", "),
+                   s: n.start_date, e: n.end_date, status: n.status, cls: side(n.addressees[0].entity_ref),
+                   tip: `<b>${esc(n.notice_id)} · ${esc(n.title)}</b><br>${esc(n.addressees.map(a => a.firm_name).join(", "))}<br>` +
+                        `${esc(n.start_date)} to ${esc(n.end_date || "no expiry")} · ${STATUS[n.status]}<br>${pctT1(n) || n.annex.length + " counterparties in the Annex"}` });
+    }
+    if (show !== "notices") for (const r of W.register) {
+      if (f && r.entity_ref !== f) continue;
+      items.push({ label: `${r.waiver_id} ${r.title}`.slice(0, 58), sub: r.firm_name, s: r.start_date, e: r.end_date,
+                   status: r.status, cls: side(r.entity_ref),
+                   tip: `<b>${esc(r.waiver_id)} · ${esc(r.title)}</b><br>${esc(r.firm_name)} · ${esc(r.kind.replace(/_/g, " "))}<br>` +
+                        `${esc(r.rules)}<br>${esc(r.start_date)} to ${esc(r.end_date || "no expiry")} · ${STATUS[r.status]}` +
+                        (r.notice_id ? `<br>Written notice ${esc(r.notice_id)}` : "") });
+    }
+    items.sort((a, b) => a.cls.localeCompare(b.cls) || a.s.localeCompare(b.s) || a.label.localeCompare(b.label));
+    const asOf = W.asOf, y0 = Math.min(+asOf.slice(0, 4) - 3, ...items.map(i => +i.s.slice(0, 4)));
+    const y1 = Math.max(+asOf.slice(0, 4) + 2, ...items.map(i => i.e ? +i.e.slice(0, 4) + 1 : 0));
+    const svg = $("tl"), L = 330, R = 16, top = 22, rh = 22, wd = svg.clientWidth || 1200, H = top + items.length * rh + 26;
+    svg.setAttribute("viewBox", `0 0 ${wd} ${H}`); svg.style.height = H + "px";
+    const yr = d => +d.slice(0, 4) + (+d.slice(5, 7) - 1) / 12 + (+d.slice(8, 10) - 1) / 365;
+    const x = d => L + (yr(d) - y0) / (y1 - y0) * (wd - L - R);
+    let h = "";
+    for (let y = y0; y <= y1; y++) {
+      const xx = L + (y - y0) / (y1 - y0) * (wd - L - R);
+      h += `<line class="gl" x1="${xx}" x2="${xx}" y1="${top - 6}" y2="${H - 22}"/><text class="ax" x="${xx}" y="${H - 8}" text-anchor="middle">${y}</text>`;
+    }
+    items.forEach((it, i) => {
+      const yy = top + i * rh, x0 = x(it.s < `${y0}` ? `${y0}-01-01` : it.s), x1 = it.e ? x(it.e) : wd - R;
+      h += `<text class="lab" x="${L - 8}" y="${yy + 14}" text-anchor="end">${esc(it.label.length > 52 ? it.label.slice(0, 51) + "…" : it.label)}</text>`;
+      h += `<rect class="bar ${it.cls}${it.status === "expired" || it.status === "superseded" ? " expired" : ""}" data-i="${i}" x="${x0}" y="${yy + 5}" width="${Math.max(3, x1 - x0)}" height="12" rx="4"` +
+           (it.e ? "" : ` style="stroke-dasharray:3 2"`) + `/>`;
+      h += `<rect class="hit" data-i="${i}" x="${L}" y="${yy}" width="${wd - L - R}" height="${rh}" fill="transparent"/>`;
+    });
+    const xn = x(asOf);
+    h += `<line class="now" x1="${xn}" x2="${xn}" y1="${top - 10}" y2="${H - 22}"/><text class="nowt" x="${xn > wd - 90 ? xn - 4 : xn + 4}" y="${top - 10}" text-anchor="${xn > wd - 90 ? "end" : "start"}">${esc(asOf)}</text>`;
+    svg.innerHTML = h;
+    svg.querySelectorAll("[data-i]").forEach(el => {
+      el.addEventListener("mousemove", ev => tip(items[+el.dataset.i].tip, ev));
+      el.addEventListener("mouseleave", () => tip(null));
+    });
+    $("tl-p").textContent = `${items.length} permissions. Bars run from the date each takes effect to its expiry; ` +
+      "an open-ended bar has no expiry. The dashed line is the reporting date.";
+  }
+
+  // entity x permission matrix (notices in force)
+  function matrix() {
+    const f = $("firm").value;
+    const cols = W.notices.filter(n => live(n) && !n.limit_share && (!f || n.addressees.some(a => a.entity_ref === f)));
+    const rowsM = new Map();
+    for (const n of cols) for (const m of n.annex) if (!rowsM.has(m.member_ref)) rowsM.set(m.member_ref, m);
+    for (const n of cols) for (const a of n.addressees) if (!rowsM.has(a.entity_ref)) rowsM.set(a.entity_ref, { member_ref: a.entity_ref, member_name: a.firm_name, member_country: "GB" });
+    const head = `<tr><th>Legal entity</th><th>Country</th>` + cols.map(n => `<th class="c" title="${esc(n.title)}">${esc(n.notice_id)}<br><span class="st">${esc(KIND[n.kind])}</span></th>`).join("") + "</tr>";
+    $("matrix").innerHTML = head + [...rowsM.values()].map(m => `<tr><td>${esc(m.member_name)} <span class="d">${esc(m.member_ref || "")}</span></td><td>${esc(m.member_country)}</td>` +
+      cols.map(n => {
+        const a = n.addressees.some(x => x.entity_ref === m.member_ref), i = n.annex.some(x => x.member_ref === m.member_ref);
+        return `<td class="c mk">${a && i ? "A ●" : a ? "A" : i ? "●" : ""}</td>`;
+      }).join("") + "</tr>").join("");
+  }
+
+  function notices() {
+    $("notices").innerHTML = "<tr><th>Notice</th><th>Permission</th><th>Addressed to</th><th>Provisions</th><th>Effect</th><th>Status</th><th class='n'>Annex</th></tr>" +
+      W.notices.map(n => `<tr><td>${esc(n.notice_id)}${n.supersedes ? `<br><span class="d">replaces ${esc(n.supersedes)}</span>` : ""}</td>` +
+        `<td>${esc(n.title)}${n.limit_share ? ` · <b>${pctT1(n)}</b>` : ""}<br><span class="d">${esc(n.series)} · ${esc({initial: "first issue", variation: "variation: new entities", renewal: "renewal"}[n.reason] || n.reason)}</span></td><td>${n.addressees.map(a => esc(a.firm_name) + ` <span class="d">${esc(a.firm_ref)}</span>`).join("<br>")}</td>` +
+        `<td>${esc(n.articles.join("; "))}</td><td>${esc(n.start_date)} to ${esc(n.end_date || "no expiry")}</td><td>${st(n.status)}` +
+        (n.days_to_expiry != null && n.status !== "expired" && n.status !== "superseded" ? `<br><span class="d">${n.days_to_expiry} days left</span>` : "") + `</td>` +
+        `<td class="n">${n.limit_share ? "–" : `<details><summary>${n.annex.length}</summary>${n.annex.map(m => esc(m.member_name)).join("<br>")}</details>`}</td></tr>`).join("");
+  }
+
+  function tests() {
+    const S = { breach: "✕ Breach", near: "⚠ Near", pass: "✓ Pass", not_tested: "– Not tested" };
+    $("tests").innerHTML = W.tests.map(x => `<p><b>${esc(x.title)}</b>: ${S[x.status]}. ${esc(x.note || "")}</p>` +
+      (x.items.length ? `<ul class="find">${x.items.map(i => `<li>${S[i.status]}: ${esc(i.name)}` +
+        (i.value != null ? ` · ${i.value} days` : "") + "</li>").join("")}</ul>` : "")).join("");
+  }
+
+  function register() {
+    const f = $("firm").value, s = $("status").value;
+    const R = W.register.filter(r => (!f || r.entity_ref === f) && (!s || r.status === s));
+    $("reg").innerHTML = "<tr><th>Entry</th><th>Firm</th><th>Kind</th><th>Title</th><th>Rules</th><th>Start</th><th>End</th><th>Status</th><th>Notice</th></tr>" +
+      R.map(r => `<tr><td>${esc(r.waiver_id)}</td><td>${esc(r.firm_name)}</td><td>${esc(r.kind.replace(/_/g, " "))}</td><td>${esc(r.title)}</td>` +
+        `<td>${esc(r.rules)}</td><td>${esc(r.start_date)}</td><td>${esc(r.end_date || "")}</td><td>${st(r.status)}</td><td>${esc(r.notice_id || "")}</td></tr>`).join("");
+  }
+
+  const all = () => { timeline(); matrix(); register(); };
+  for (const id of ["show", "firm", "status"]) $(id).onchange = all;
+  window.addEventListener("resize", timeline);
+  notices(); tests(); all();
+  $("note").textContent = `Data: ${D.bank}, as of ${W.asOf}. The notices and register are synthetic (ADR 0029): shape from a UK banking group's published permissions, every name and word invented.`;
+})();
+</script>
+</body>
+</html>

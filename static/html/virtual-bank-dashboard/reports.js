@@ -117,5 +117,33 @@ window.VB_REPORTS = [
   "href": "distribution.html",
   "kind": "Page",
   "note": "fat tails, top-N, nominal and real"
+ },
+ {
+  "group": "PRA permissions",
+  "title": "PRA waivers and permissions",
+  "href": "waivers.html",
+  "kind": "Page",
+  "note": "synthetic notices, entities per permission, register, expiry timeline"
+ },
+ {
+  "group": "PRA permissions",
+  "title": "Written notices extract",
+  "href": "pra_notices.csv",
+  "kind": "CSV",
+  "note": "one row per notice and addressee"
+ },
+ {
+  "group": "PRA permissions",
+  "title": "Notice annexes extract",
+  "href": "pra_notice_annex.csv",
+  "kind": "CSV",
+  "note": "one row per notice and counterparty"
+ },
+ {
+  "group": "PRA permissions",
+  "title": "Waiver register extract",
+  "href": "pra_waiver_register.csv",
+  "kind": "CSV",
+  "note": "consolidated-list shape, one row per firm and permission"
  }
 ];

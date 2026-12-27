@@ -1,0 +1,87 @@
+waiver_id,entity_ref,firm_name,firm_ref,kind,title,rules,start_date,end_date,status,days_to_expiry,notice_id
+PDWR-0001,E0002,Pearl Delta Bank plc,VBF100003,crr_permission,Capital Requirements Regulation,CRR Art. 352(1),2014-12-01,,in_force,,
+PDWR-0002,E0002,Pearl Delta Bank plc,VBF100003,crr_permission,Capital Requirements Regulation,CRR Art. 329(1),2014-12-01,,in_force,,
+PDWR-0003,E0002,Pearl Delta Bank plc,VBF100003,modification,MBC of Leverage Ratio rule 1.2 and Reporting Leverage Ratio rule 1.2,Reporting requirements for CRR firms: rule 1.2; Requirements in relation to leverage ratio calculation: rule 1.2,2017-04-01,,in_force,,
+PDWR-0004,E0001,PD UK Bank plc,VBF100002,crr_permission,Capital Requirements Regulation,CRR Art. 26(3),2017-12-06,,in_force,,
+PDWR-0005,E0001,PD UK Bank plc,VBF100002,crr_permission,Permissions and Waivers (Non CRR Firms),CRR Art. 13(2)(d),2019-01-01,,in_force,,
+PDWR-0006,E0001,PD UK Bank plc,VBF100002,crr_permission,Permissions and Waivers (Non CRR Firms),CRR Art. 13.2 (d),2019-01-01,,in_force,,
+PDWR-0007,E0001,PD UK Bank plc,VBF100002,crr_permission,Permissions and Waivers (Non CRR Firms),CRR Art. 13(2)(d),2019-01-03,,in_force,,
+PDWR-0008,E0002,Pearl Delta Bank plc,VBF100003,crr_permission,Capital Requirements Regulation,CRR Art. 358(3),2019-04-05,,in_force,,
+PDWR-0009,E0002,Pearl Delta Bank plc,VBF100003,crr_permission,Capital Requirements Regulation,CRR Art. 143(1); CRR Art. 149(1),2019-11-01,,in_force,,
+PDWR-0010,E0001,PD UK Bank plc,VBF100002,crr_permission,Permissions and Waivers (Non CRR Firms),CRR Art. 13(2)(d),2020-01-01,,in_force,,
+PDWR-0011,E0002,Pearl Delta Bank plc,VBF100003,modification,Modification of reporting and disclosure rules,"Requirements to carry out adequate assessment of resolution preparations: rule 3.1(1), 4.1(1)",2020-05-15,,in_force,,
+PDWR-0012,E0002,Pearl Delta Bank plc,VBF100003,modification,Reporting Leverage Ratio,"Public Disclosure (CRR Firms): rule 3.7, 3.8, 3.8A; Requirements in relation to leverage ratio calculation: rule 1.2; Reporting requirements for CRR firms: rule 3.1, 4.2, 4.2A",2020-06-24,,in_force,,
+PDWR-0013,E0001,PD UK Bank plc,VBF100002,modification,Reporting Leverage Ratio,"Public Disclosure (CRR Firms): rule 3.7, 3.8, 3.8A; Requirements in relation to leverage ratio calculation: rule 1.2; Reporting requirements for CRR firms: rule 3.1, 4.2, 4.2A",2020-06-24,,in_force,,
+PDWR-0014,E0002,Pearl Delta Bank plc,VBF100003,modification,Reporting Leverage Ratio,"Public Disclosure (CRR Firms): rule 3.7, 3.8; Requirements in relation to leverage ratio calculation: rule 1.2; Reporting requirements for CRR firms: rule 3.1, 4.2",2020-09-15,,in_force,,
+PDWR-0015,E0001,PD UK Bank plc,VBF100002,modification,Reporting Leverage Ratio,"Public Disclosure (CRR Firms): rule 3.7, 3.8; Requirements in relation to leverage ratio calculation: rule 1.2; Reporting requirements for CRR firms: rule 3.1, 4.2",2020-09-15,,in_force,,
+PDWR-0016,E0002,Pearl Delta Bank plc,VBF100003,modification,Modification of reporting and disclosure rules,CRR Art. 143(1),2020-10-26,,in_force,,
+PDWR-0017,E0000,Pearl Delta Holdings plc,VBF100001,crr_permission,Standardised approach for options delta calculations,CRR: Art. 329,2021-12-20,,in_force,,
+PDWR-0018,E0000,Pearl Delta Holdings plc,VBF100001,crr_permission,Distribution on Own Funds,CRR: Art. 73(1) & (2),2021-12-20,,in_force,,
+PDWR-0019,E0000,Pearl Delta Holdings plc,VBF100001,crr_permission,IMM Model Permission,CRR: Art. 283 (1),2021-12-21,,in_force,,
+PDWR-0020,E0000,Pearl Delta Holdings plc,VBF100001,crr_permission,Permission of classify new instrument as CET1,CRR: Art. 26(3),2021-12-22,,in_force,,
+PDWR-0021,E0002,Pearl Delta Bank plc,VBF100003,modification,"MBC - PRA Rulebook - Liquidity Coverage Ratio (CRR) - Art. 10(1)(c)(i),(ii) &(iv), Art. 10(1)(d)(i), Art. 11(1)(b)","Requirements for meeting liquidity coverage ratio: Art. 10(1)(c)(i), (ii), (iv), Art. 10(1)(d)(i), Art. 11(1)(b)",2022-01-01,,in_force,,
+PDWR-0022,E0001,PD UK Bank plc,VBF100002,crr_permission,DolSub Permission,Requirements in relation to liquidity: rule 2.2,2022-01-01,2027-02-01,in_force,94,
+PDWR-0023,E0001,PD UK Bank plc,VBF100002,modification,"MBC - PRA Rulebook - Liquidity Coverage Ratio (CRR) - Art. 10(1)(c)(i),(ii) &(iv), Art. 10(1)(d)(i), Art. 11(1)(b)","Requirements for meeting liquidity coverage ratio: Art. 10(1)(c)(i), (ii), (iv), Art. 10(1)(d)(i), Art. 11(1)(b)",2022-01-01,,in_force,,
+PDWR-0024,E0002,Pearl Delta Bank plc,VBF100003,rule_permission,PRA Rulebook - Liquidity (CRR) - Article 411 and 428da,"Requirements in relation to liquidity: Art. 411, Art. 428da",2022-03-17,,in_force,,
+PDWR-0025,E0010,PD Innovation Banking Limited,VBF100004,crr_permission,Permission of classify new instrument as CET1,CRR Art. 26(3),2022-05-31,,in_force,,
+PDWR-0026,E0001,PD UK Bank plc,VBF100002,rule_permission,Rule 2.7 of the Reporting (CRR) part of the PRA Rulebook,Reporting requirements for CRR firms: rule 2.7,2022-09-23,2027-09-23,in_force,328,
+PDWR-0027,E0002,Pearl Delta Bank plc,VBF100003,crr_permission,Calculation of the overall net foreign exchange (market risk),CRR Art. 352(2),2023-03-06,,in_force,,
+PDWR-0028,E0001,PD UK Bank plc,VBF100002,crr_permission,Calculation of the overall net foreign exchange (market risk),CRR Art. 352(2),2023-03-06,,in_force,,
+PDWR-0029,E0000,Pearl Delta Holdings plc,VBF100001,crr_permission,Calculation of the overall net foreign exchange (market risk),CRR: Art. 352(2),2023-03-07,,in_force,,
+PDWR-0030,E0000,Pearl Delta Holdings plc,VBF100001,crr_permission,IMA Model Permission,CRR: Art. 363 (1),2023-07-12,,in_force,,
+PDWR-0031,E0001,PD UK Bank plc,VBF100002,rule_permission,Regulatory Reporting Rule 21.2,Requirements for regulatory reporting: rule 21.2,2023-07-14,,in_force,,
+PDWR-0032,E0002,Pearl Delta Bank plc,VBF100003,modification,MBC Regulatory Reporting Rule 21.2,Requirements for regulatory reporting: rule 21.2,2023-08-10,,in_force,,
+PDWR-0033,E0002,Pearl Delta Bank plc,VBF100003,modification,Direction for modification by consent of 5.1 to 5.3 of the Capital Buffers Part of the PRA Rulebook.,Permissions and Waivers (CRR Firms): rule CA.BU. 5.1-5.3,2023-12-22,,in_force,,
+PDWR-0034,E0002,Pearl Delta Bank plc,VBF100003,crr_permission,IMA Model Permission,CRR Art. 363(1),2024-03-05,,in_force,,
+PDWR-0035,E0001,PD UK Bank plc,VBF100002,crr_permission,IRB Model Permission,CRR Art. 143(1),2024-03-06,,in_force,,
+PDWR-0036,E0000,Pearl Delta Holdings plc,VBF100001,crr_permission,IRB Model Permission,CRR: Art. 143(1),2024-04-11,,in_force,,
+PDWR-0037,E0000,Pearl Delta Holdings plc,VBF100001,crr_permission,IMA Model Permission,CRR: Art. 363(1),2024-05-28,,in_force,,
+PDWR-0038,E0000,Pearl Delta Holdings plc,VBF100001,rule_permission,PRA Rulebook- CRR Firms- Rule 4.1 of the Resolutions Assessment Part,Resolution Assessment: rule 4.1,2024-06-12,,in_force,,
+PDWR-0039,E0000,Pearl Delta Holdings plc,VBF100001,crr_permission,"Permission to amend calculation of the Operational Risk Capital Requirement, Capital Requirements Regulation",CRR: Art. 317,2024-06-14,2027-06-14,in_force,227,
+PDWR-0040,E0002,Pearl Delta Bank plc,VBF100003,rule_permission,PRA Rulebook - Financial Conglomerates - Rule 2.1,Permissions and Waivers (CRR Firms): rule 2.1,2024-07-14,2027-07-14,in_force,257,
+PDWR-0041,E0001,PD UK Bank plc,VBF100002,rule_permission,PRA Rulebook - Financial Conglomerates - Rule 2.1,Permissions and Waivers (CRR Firms): rule 2.1,2024-07-14,2027-07-14,in_force,257,
+PDWR-0042,E0002,Pearl Delta Bank plc,VBF100003,crr_permission,IMM Model Permission,CRR Art. 283 (1),2024-08-30,,in_force,,
+PDWR-0043,E0000,Pearl Delta Holdings plc,VBF100001,crr_permission,IMM Model Permission,CRR: Art. 283 (1),2024-08-30,,in_force,,
+PDWR-0049,E0000,Pearl Delta Holdings plc,VBF100001,crr_permission,"Permission to amend calculation of the Operational Risk Capital Requirement, Capital Requirements Regulation",CRR: Art. 317(4),2024-10-21,2027-10-21,in_force,356,
+PDWR-0050,E0002,Pearl Delta Bank plc,VBF100003,rule_permission,PRA Rulebook - CRR Firms - Remuneration Rule 15.15,Requirements in relation to remuneration: rule 15.15,2025-01-10,,in_force,,
+PDWR-0051,E0010,PD Innovation Banking Limited,VBF100004,rule_permission,PRA Rulebook - CRR Firms - Remuneration Rule 15.15,Requirements in relation to remuneration: rule 15.15,2025-01-10,,in_force,,
+PDWR-0052,E0001,PD UK Bank plc,VBF100002,rule_permission,PRA Rulebook - CRR Firms - Remuneration Rule 15.15,Requirements in relation to remuneration: rule 15.15,2025-01-10,,in_force,,
+PDWR-0053,E0002,Pearl Delta Bank plc,VBF100003,crr_permission,"Permission to amend calculation of the Operational Risk Capital Requirement, Capital Requirements Regulation",CRR Art. 317(4),2025-02-17,2028-02-17,in_force,475,
+PDWR-0054,E0000,Pearl Delta Holdings plc,VBF100001,crr_permission,"Permission to amend calculation of the Operational Risk Capital Requirement, Capital Requirements Regulation",CRR: Art. 317,2025-02-17,2028-02-17,in_force,475,
+PDWR-0057,E0002,Pearl Delta Bank plc,VBF100003,rule_permission,PRA Rulebook - CRR Firms - Credit Risk - Rule 6.1,Credit Risk (CRR Firms): rule 6.1,2025-03-14,2027-01-01,expiring,63,
+PDWR-0058,E0000,Pearl Delta Holdings plc,VBF100001,crr_permission,"Permission to amend calculation of the Operational Risk Capital Requirement, Capital Requirements Regulation",CRR: Art. 317,2025-06-27,2028-06-27,in_force,606,
+PDWR-0059,E0000,Pearl Delta Holdings plc,VBF100001,crr_permission,Own funds requirements for market risk - allowances for consolidated requirements,CRR: Art. 325,2025-06-30,2028-06-30,in_force,609,
+PDWR-0060,E0002,Pearl Delta Bank plc,VBF100003,crr_permission,IMA Model Permission,CRR Art. 363 (1),2025-09-04,,in_force,,
+PDWR-0061,E0000,Pearl Delta Holdings plc,VBF100001,crr_permission,IMA Model Permission,CRR: Art. 363 (1),2025-09-04,,in_force,,
+PDWR-0062,E0002,Pearl Delta Bank plc,VBF100003,rule_permission,PRA Rulebook - CRR Firms - Leverage Ratio - Capital Requirements and Buffers Rule 2.1B,Requirements in relation to capital & buffers covering leverage ratio: rule 2.1B,2025-10-08,,in_force,,
+PDWR-0063,E0010,PD Innovation Banking Limited,VBF100004,rule_permission,PRA Rulebook - CRR Firms - Regulatory Reporting Rule 7.1,Requirements for regulatory reporting: rule 7.1,2025-10-22,2030-10-22,in_force,1453,
+PDWR-0064,E0001,PD UK Bank plc,VBF100002,rule_permission,PRA Rulebook - CRR Firms - Regulatory Reporting Rule 7.1,Requirements for regulatory reporting: rule 7.1,2025-10-22,2030-10-22,in_force,1453,
+PDWR-0065,E0002,Pearl Delta Bank plc,VBF100003,rule_permission,PRA Rulebook - CRR Firms - Remuneration Rule 3.1,Requirements in relation to remuneration: rule 3.1,2025-12-04,,in_force,,
+PDWR-0066,E0010,PD Innovation Banking Limited,VBF100004,rule_permission,PRA Rulebook - CRR Firms - Remuneration Rule 3.1,Requirements in relation to remuneration: rule 3.1,2025-12-04,,in_force,,
+PDWR-0067,E0001,PD UK Bank plc,VBF100002,rule_permission,PRA Rulebook - CRR Firms - Remuneration Rule 3.1,Requirements in relation to remuneration: rule 3.1,2025-12-04,,in_force,,
+PDWR-0068,E0000,Pearl Delta Holdings plc,VBF100001,crr_permission,Capital Instruments - reducing own funds not replacing instruments,"CRR: Art. 77, Art. 78(1)(b)",2025-12-19,2026-12-19,expiring,50,
+PDWR-0069,E0002,Pearl Delta Bank plc,VBF100003,rule_permission,PRA Rulebook - CRR Firms - Large Exposures - Rule 2.1 (Non-Trading Book exemption),Large Exposures (CRR Firms): rule 2.1,2026-01-06,2027-10-01,in_force,336,
+PDWR-0070,E0002,Pearl Delta Bank plc,VBF100003,rule_permission,PRA Rulebook - CRR Firms - Large Exposures - Rule 2.2 (Trading Book exemption),Large Exposures (CRR Firms): rule 2.2,2026-01-06,2027-10-01,in_force,336,
+PDWR-0071,E0000,Pearl Delta Holdings plc,VBF100001,crr_permission,"Permission to reduce, redeem, repurchase, call, repay or reclassify own funds instruments","Own Funds and Eligible Liabilities (CRR): Article 77(1), Para (1)(b), Appendix 5 SoP",2026-02-09,2026-11-09,expiring,10,
+PDWR-0072,E0001,PD UK Bank plc,VBF100002,rule_permission,PRA Rulebook - CRR Firms - Remuneration Rule 15.15,Requirements in relation to remuneration: rule 15.15; Requirements in relation to remuneration: rule 15.17; Requirements in relation to remuneration: rule 15.18,2026-02-19,,in_force,,
+PDWR-0073,E0002,Pearl Delta Bank plc,VBF100003,crr_permission,Net Stable Funding Ratio Interdependent Assets and Liabilities Permission for Precious Metals,Requirements in relation to liquidity: Art. 428f (2) and (3),2026-03-19,2029-03-31,in_force,883,
+PDWR-0074,E0002,Pearl Delta Bank plc,VBF100003,crr_permission,IRB Model Permission,CRR Art. 143(1),2026-04-17,,in_force,,
+PDWR-0075,E0000,Pearl Delta Holdings plc,VBF100001,crr_permission,IRB Model Permission,CRR: Art. 143(1),2026-04-17,,in_force,,
+PDWR-0076,E0001,PD UK Bank plc,VBF100002,crr_permission,IRB Model Permission,CRR Art. 143(1),2026-04-17,,in_force,,
+PDWR-1001,E0001,PD UK Bank plc,VBF100002,crr_permission,Core Large Exposures,CRR Art. 113(6); CRR Art. 429a(1),2021-10-01,2023-04-27,expired,,PDWN-01
+PDWR-1002,E0002,Pearl Delta Bank plc,VBF100003,crr_permission,Core Large Exposures,CRR Art. 113(6); CRR Art. 429a(1),2021-10-01,2024-10-01,expired,,PDWN-02
+PDWR-1003,E0002,Pearl Delta Bank plc,VBF100003,crr_permission,Non Core Large Exposures - NTB,CRR Art. 400(2)(c); CRR Art. 395(1),2021-10-01,2024-10-01,expired,,PDWN-03
+PDWR-1004,E0002,Pearl Delta Bank plc,VBF100003,crr_permission,Non Core Large Exposures - TB,CRR Art. 400(2)(c); CRR Art. 395(1),2021-10-01,2024-10-01,expired,,PDWN-04
+PDWR-1005,E0001,PD UK Bank plc,VBF100002,crr_permission,Core Large Exposures,CRR Art. 113(6); CRR Art. 429a(1),2023-04-27,2026-04-27,expired,,PDWN-05
+PDWR-1006,E0010,PD Innovation Banking Limited,VBF100004,crr_permission,Core Large Exposures,CRR Art. 113(6); CRR Art. 429a(1),2023-04-27,2026-04-27,expired,,PDWN-05
+PDWR-1007,E0002,Pearl Delta Bank plc,VBF100003,crr_permission,Core Large Exposures,CRR Art. 113(6); CRR Art. 429a(1),2024-10-01,2027-10-01,in_force,336,PDWN-06
+PDWR-1008,E0002,Pearl Delta Bank plc,VBF100003,crr_permission,Non Core Large Exposures - NTB,CRR Art. 400(2)(c); CRR Art. 395(1),2024-10-01,2027-10-01,in_force,336,PDWN-07
+PDWR-1009,E0002,Pearl Delta Bank plc,VBF100003,crr_permission,Non Core Large Exposures - TB,CRR Art. 400(2)(c); CRR Art. 395(1),2024-10-01,2027-10-01,in_force,336,PDWN-08
+PDWR-1010,E0001,PD UK Bank plc,VBF100002,rule_permission,CRR Firms - Liquidity (CRR) - Rule 2.2,Liquidity (CRR) Part: rule 2.2,2025-02-28,2028-02-28,in_force,486,PDWN-09
+PDWR-1011,E0010,PD Innovation Banking Limited,VBF100004,rule_permission,CRR Firms - Liquidity (CRR) - Rule 2.2,Liquidity (CRR) Part: rule 2.2,2025-02-28,2028-02-28,in_force,486,PDWN-09
+PDWR-1012,E0001,PD UK Bank plc,VBF100002,crr_permission,Core Large Exposures,CRR Art. 113(6); CRR Art. 429a(1),2026-04-27,2029-04-27,in_force,910,PDWN-10
+PDWR-1013,E0010,PD Innovation Banking Limited,VBF100004,crr_permission,Core Large Exposures,CRR Art. 113(6); CRR Art. 429a(1),2026-04-27,2029-04-27,in_force,910,PDWN-10
+PDWR-1014,E0002,Pearl Delta Bank plc,VBF100003,modification,Modification of Large Exposures 2.1,Large Exposures Part: rule 2.1(2); FSMA 2000 s.138A,2022-01-01,2025-01-01,expired,,PDWN-D01
+PDWR-1015,E0002,Pearl Delta Bank plc,VBF100003,modification,Modification of Large Exposures 2.2,Large Exposures Part: rule 2.2(2); FSMA 2000 s.138A,2022-01-01,2025-01-01,expired,,PDWN-D02
+PDWR-1016,E0002,Pearl Delta Bank plc,VBF100003,modification,Modification of Large Exposures 2.1,Large Exposures Part: rule 2.1(2); FSMA 2000 s.138A,2025-01-01,2028-01-01,in_force,428,PDWN-D03
+PDWR-1017,E0002,Pearl Delta Bank plc,VBF100003,modification,Modification of Large Exposures 2.2,Large Exposures Part: rule 2.2(2); FSMA 2000 s.138A,2025-01-01,2028-01-01,in_force,428,PDWN-D04

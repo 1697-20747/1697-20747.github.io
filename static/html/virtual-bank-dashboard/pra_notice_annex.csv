@@ -1,0 +1,172 @@
+notice_id,kind,status,seq,member_entity,member_name,member_country
+PDWN-01,core_uk_group,superseded,1,E0001,PD UK Bank plc,GB
+PDWN-01,core_uk_group,superseded,2,E0011,PD Receivables Finance (UK) Limited,GB
+PDWN-01,core_uk_group,superseded,3,E0159,PD Consumer Finance (Sheffield) Limited,GB
+PDWN-01,core_uk_group,superseded,4,E0012,PD UK Mortgages Limited,GB
+PDWN-01,core_uk_group,superseded,5,E0176,PD Overseas Holdings (Leeds) Limited,GB
+PDWN-01,core_uk_group,superseded,6,E0194,PD Property (Leeds) Limited,GB
+PDWN-01,core_uk_group,superseded,7,E0013,PD UK Covered Bonds LLP,GB
+PDWN-01,core_uk_group,superseded,8,E0015,PD UK Card Services Limited,GB
+PDWN-01,core_uk_group,superseded,9,E0103,PD Securitisation (Birmingham) Limited,GB
+PDWN-01,core_uk_group,superseded,10,E0130,PD Funding (Birmingham) Limited,GB
+PDWN-01,core_uk_group,superseded,11,E0133,PD Asset Finance (Birmingham) Limited,GB
+PDWN-01,core_uk_group,superseded,12,E0138,PD Capital Funding (Birmingham) Limited,GB
+PDWN-01,core_uk_group,superseded,13,E0135,PD Shared Services (Birmingham) Limited,GB
+PDWN-01,core_uk_group,superseded,14,E0184,PD Holdings (Birmingham) Limited,GB
+PDWN-01,core_uk_group,superseded,15,E0187,PD Leasing (Birmingham) Limited,GB
+PDWN-02,core_uk_group,superseded,1,E0002,Pearl Delta Bank plc,GB
+PDWN-02,core_uk_group,superseded,2,E0019,PD Securities Services Limited,GB
+PDWN-02,core_uk_group,superseded,3,E0074,PD Asset Finance (London) Limited,GB
+PDWN-02,core_uk_group,superseded,4,E0020,PD Markets (Europe) Limited,GB
+PDWN-02,core_uk_group,superseded,5,E0101,PD Capital Funding (London) Limited,GB
+PDWN-03,ncleg_non_trading,superseded,1,E0017,PD Continental Europe SA,FR
+PDWN-03,ncleg_non_trading,superseded,2,E0022,PD Deutschland AG,DE
+PDWN-03,ncleg_non_trading,superseded,3,E0023,PD Bank Malta plc,MT
+PDWN-03,ncleg_non_trading,superseded,4,E0024,PD Ireland DAC,IE
+PDWN-03,ncleg_non_trading,superseded,5,E0025,PD Luxembourg SA,LU
+PDWN-03,ncleg_non_trading,superseded,6,E0026,PD Polska SA,PL
+PDWN-03,ncleg_non_trading,superseded,7,E0018,PD Bank Middle East Limited,AE
+PDWN-03,ncleg_non_trading,superseded,8,E0027,PD Saudi Arabia Limited,SA
+PDWN-03,ncleg_non_trading,superseded,9,E0028,PD Bank Qatar LLC,QA
+PDWN-03,ncleg_non_trading,superseded,10,E0003,The Pearl Delta Banking Corporation Limited,HK
+PDWN-03,ncleg_non_trading,superseded,11,E0029,PD Bank (China) Company Limited,CN
+PDWN-03,ncleg_non_trading,superseded,12,E0030,PD Bank Australia Limited,AU
+PDWN-03,ncleg_non_trading,superseded,13,E0031,PD Bank (Singapore) Limited,SG
+PDWN-03,ncleg_non_trading,superseded,14,E0032,PD Bank Malaysia Berhad,MY
+PDWN-03,ncleg_non_trading,superseded,15,E0033,PT Bank PD Indonesia,ID
+PDWN-03,ncleg_non_trading,superseded,16,E0034,PD Bank (Taiwan) Limited,TW
+PDWN-03,ncleg_non_trading,superseded,17,E0035,PD Bank (Vietnam) Limited,VN
+PDWN-03,ncleg_non_trading,superseded,18,E0036,PD Harbour Bank Limited,HK
+PDWN-03,ncleg_non_trading,superseded,19,E0037,PD Harbour Bank (China) Company Limited,CN
+PDWN-03,ncleg_non_trading,superseded,20,E0004,PD North America Holdings Inc.,US
+PDWN-03,ncleg_non_trading,superseded,21,E0040,"PD Bank USA, N.A.",US
+PDWN-03,ncleg_non_trading,superseded,22,E0041,PD Securities (USA) Inc.,US
+PDWN-03,ncleg_non_trading,superseded,23,E0005,PD Latin America Holdings (UK) Limited,GB
+PDWN-03,ncleg_non_trading,superseded,24,E0043,PD Bank Mexico SA,MX
+PDWN-03,ncleg_non_trading,superseded,25,E0007,PD Private Bank (Suisse) SA,CH
+PDWN-03,ncleg_non_trading,superseded,26,E0002,Pearl Delta Bank plc,GB
+PDWN-04,ncleg_trading,superseded,1,E0017,PD Continental Europe SA,FR
+PDWN-04,ncleg_trading,superseded,2,E0022,PD Deutschland AG,DE
+PDWN-04,ncleg_trading,superseded,3,E0023,PD Bank Malta plc,MT
+PDWN-04,ncleg_trading,superseded,4,E0024,PD Ireland DAC,IE
+PDWN-04,ncleg_trading,superseded,5,E0025,PD Luxembourg SA,LU
+PDWN-04,ncleg_trading,superseded,6,E0026,PD Polska SA,PL
+PDWN-04,ncleg_trading,superseded,7,E0018,PD Bank Middle East Limited,AE
+PDWN-04,ncleg_trading,superseded,8,E0027,PD Saudi Arabia Limited,SA
+PDWN-04,ncleg_trading,superseded,9,E0028,PD Bank Qatar LLC,QA
+PDWN-04,ncleg_trading,superseded,10,E0003,The Pearl Delta Banking Corporation Limited,HK
+PDWN-04,ncleg_trading,superseded,11,E0029,PD Bank (China) Company Limited,CN
+PDWN-04,ncleg_trading,superseded,12,E0030,PD Bank Australia Limited,AU
+PDWN-04,ncleg_trading,superseded,13,E0031,PD Bank (Singapore) Limited,SG
+PDWN-04,ncleg_trading,superseded,14,E0032,PD Bank Malaysia Berhad,MY
+PDWN-04,ncleg_trading,superseded,15,E0033,PT Bank PD Indonesia,ID
+PDWN-04,ncleg_trading,superseded,16,E0034,PD Bank (Taiwan) Limited,TW
+PDWN-04,ncleg_trading,superseded,17,E0035,PD Bank (Vietnam) Limited,VN
+PDWN-04,ncleg_trading,superseded,18,E0036,PD Harbour Bank Limited,HK
+PDWN-04,ncleg_trading,superseded,19,E0037,PD Harbour Bank (China) Company Limited,CN
+PDWN-04,ncleg_trading,superseded,20,E0004,PD North America Holdings Inc.,US
+PDWN-04,ncleg_trading,superseded,21,E0040,"PD Bank USA, N.A.",US
+PDWN-04,ncleg_trading,superseded,22,E0041,PD Securities (USA) Inc.,US
+PDWN-04,ncleg_trading,superseded,23,E0005,PD Latin America Holdings (UK) Limited,GB
+PDWN-04,ncleg_trading,superseded,24,E0043,PD Bank Mexico SA,MX
+PDWN-04,ncleg_trading,superseded,25,E0007,PD Private Bank (Suisse) SA,CH
+PDWN-04,ncleg_trading,superseded,26,E0002,Pearl Delta Bank plc,GB
+PDWN-05,core_uk_group,superseded,1,E0001,PD UK Bank plc,GB
+PDWN-05,core_uk_group,superseded,2,E0010,PD Innovation Banking Limited,GB
+PDWN-05,core_uk_group,superseded,3,E0076,PD Leasing (London) Limited,GB
+PDWN-05,core_uk_group,superseded,4,E0094,PD Consumer Finance (London) Limited,GB
+PDWN-05,core_uk_group,superseded,5,E0095,PD Covered Bond (London) Limited,GB
+PDWN-05,core_uk_group,superseded,6,E0153,PD Premises (London) Limited,GB
+PDWN-05,core_uk_group,superseded,7,E0190,PD Services (London) Limited,GB
+PDWN-05,core_uk_group,superseded,8,E0011,PD Receivables Finance (UK) Limited,GB
+PDWN-05,core_uk_group,superseded,9,E0159,PD Consumer Finance (Sheffield) Limited,GB
+PDWN-05,core_uk_group,superseded,10,E0012,PD UK Mortgages Limited,GB
+PDWN-05,core_uk_group,superseded,11,E0176,PD Overseas Holdings (Leeds) Limited,GB
+PDWN-05,core_uk_group,superseded,12,E0194,PD Property (Leeds) Limited,GB
+PDWN-05,core_uk_group,superseded,13,E0013,PD UK Covered Bonds LLP,GB
+PDWN-05,core_uk_group,superseded,14,E0015,PD UK Card Services Limited,GB
+PDWN-05,core_uk_group,superseded,15,E0103,PD Securitisation (Birmingham) Limited,GB
+PDWN-05,core_uk_group,superseded,16,E0130,PD Funding (Birmingham) Limited,GB
+PDWN-05,core_uk_group,superseded,17,E0133,PD Asset Finance (Birmingham) Limited,GB
+PDWN-05,core_uk_group,superseded,18,E0138,PD Capital Funding (Birmingham) Limited,GB
+PDWN-05,core_uk_group,superseded,19,E0135,PD Shared Services (Birmingham) Limited,GB
+PDWN-05,core_uk_group,superseded,20,E0184,PD Holdings (Birmingham) Limited,GB
+PDWN-05,core_uk_group,superseded,21,E0187,PD Leasing (Birmingham) Limited,GB
+PDWN-06,core_uk_group,in_force,1,E0002,Pearl Delta Bank plc,GB
+PDWN-06,core_uk_group,in_force,2,E0019,PD Securities Services Limited,GB
+PDWN-06,core_uk_group,in_force,3,E0074,PD Asset Finance (London) Limited,GB
+PDWN-06,core_uk_group,in_force,4,E0020,PD Markets (Europe) Limited,GB
+PDWN-06,core_uk_group,in_force,5,E0101,PD Capital Funding (London) Limited,GB
+PDWN-07,ncleg_non_trading,in_force,1,E0017,PD Continental Europe SA,FR
+PDWN-07,ncleg_non_trading,in_force,2,E0022,PD Deutschland AG,DE
+PDWN-07,ncleg_non_trading,in_force,3,E0023,PD Bank Malta plc,MT
+PDWN-07,ncleg_non_trading,in_force,4,E0025,PD Luxembourg SA,LU
+PDWN-07,ncleg_non_trading,in_force,5,E0018,PD Bank Middle East Limited,AE
+PDWN-07,ncleg_non_trading,in_force,6,E0027,PD Saudi Arabia Limited,SA
+PDWN-07,ncleg_non_trading,in_force,7,E0028,PD Bank Qatar LLC,QA
+PDWN-07,ncleg_non_trading,in_force,8,E0024,PD Ireland DAC,IE
+PDWN-07,ncleg_non_trading,in_force,9,E0003,The Pearl Delta Banking Corporation Limited,HK
+PDWN-07,ncleg_non_trading,in_force,10,E0029,PD Bank (China) Company Limited,CN
+PDWN-07,ncleg_non_trading,in_force,11,E0030,PD Bank Australia Limited,AU
+PDWN-07,ncleg_non_trading,in_force,12,E0031,PD Bank (Singapore) Limited,SG
+PDWN-07,ncleg_non_trading,in_force,13,E0032,PD Bank Malaysia Berhad,MY
+PDWN-07,ncleg_non_trading,in_force,14,E0033,PT Bank PD Indonesia,ID
+PDWN-07,ncleg_non_trading,in_force,15,E0034,PD Bank (Taiwan) Limited,TW
+PDWN-07,ncleg_non_trading,in_force,16,E0035,PD Bank (Vietnam) Limited,VN
+PDWN-07,ncleg_non_trading,in_force,17,E0036,PD Harbour Bank Limited,HK
+PDWN-07,ncleg_non_trading,in_force,18,E0037,PD Harbour Bank (China) Company Limited,CN
+PDWN-07,ncleg_non_trading,in_force,19,E0004,PD North America Holdings Inc.,US
+PDWN-07,ncleg_non_trading,in_force,20,E0040,"PD Bank USA, N.A.",US
+PDWN-07,ncleg_non_trading,in_force,21,E0041,PD Securities (USA) Inc.,US
+PDWN-07,ncleg_non_trading,in_force,22,E0005,PD Latin America Holdings (UK) Limited,GB
+PDWN-07,ncleg_non_trading,in_force,23,E0043,PD Bank Mexico SA,MX
+PDWN-07,ncleg_non_trading,in_force,24,E0007,PD Private Bank (Suisse) SA,CH
+PDWN-07,ncleg_non_trading,in_force,25,E0002,Pearl Delta Bank plc,GB
+PDWN-08,ncleg_trading,in_force,1,E0017,PD Continental Europe SA,FR
+PDWN-08,ncleg_trading,in_force,2,E0022,PD Deutschland AG,DE
+PDWN-08,ncleg_trading,in_force,3,E0023,PD Bank Malta plc,MT
+PDWN-08,ncleg_trading,in_force,4,E0025,PD Luxembourg SA,LU
+PDWN-08,ncleg_trading,in_force,5,E0018,PD Bank Middle East Limited,AE
+PDWN-08,ncleg_trading,in_force,6,E0027,PD Saudi Arabia Limited,SA
+PDWN-08,ncleg_trading,in_force,7,E0028,PD Bank Qatar LLC,QA
+PDWN-08,ncleg_trading,in_force,8,E0024,PD Ireland DAC,IE
+PDWN-08,ncleg_trading,in_force,9,E0003,The Pearl Delta Banking Corporation Limited,HK
+PDWN-08,ncleg_trading,in_force,10,E0029,PD Bank (China) Company Limited,CN
+PDWN-08,ncleg_trading,in_force,11,E0030,PD Bank Australia Limited,AU
+PDWN-08,ncleg_trading,in_force,12,E0031,PD Bank (Singapore) Limited,SG
+PDWN-08,ncleg_trading,in_force,13,E0032,PD Bank Malaysia Berhad,MY
+PDWN-08,ncleg_trading,in_force,14,E0033,PT Bank PD Indonesia,ID
+PDWN-08,ncleg_trading,in_force,15,E0034,PD Bank (Taiwan) Limited,TW
+PDWN-08,ncleg_trading,in_force,16,E0035,PD Bank (Vietnam) Limited,VN
+PDWN-08,ncleg_trading,in_force,17,E0036,PD Harbour Bank Limited,HK
+PDWN-08,ncleg_trading,in_force,18,E0037,PD Harbour Bank (China) Company Limited,CN
+PDWN-08,ncleg_trading,in_force,19,E0004,PD North America Holdings Inc.,US
+PDWN-08,ncleg_trading,in_force,20,E0040,"PD Bank USA, N.A.",US
+PDWN-08,ncleg_trading,in_force,21,E0041,PD Securities (USA) Inc.,US
+PDWN-08,ncleg_trading,in_force,22,E0005,PD Latin America Holdings (UK) Limited,GB
+PDWN-08,ncleg_trading,in_force,23,E0043,PD Bank Mexico SA,MX
+PDWN-08,ncleg_trading,in_force,24,E0007,PD Private Bank (Suisse) SA,CH
+PDWN-08,ncleg_trading,in_force,25,E0002,Pearl Delta Bank plc,GB
+PDWN-09,liquidity_sub_group,in_force,1,E0001,PD UK Bank plc,GB
+PDWN-09,liquidity_sub_group,in_force,2,E0010,PD Innovation Banking Limited,GB
+PDWN-10,core_uk_group,in_force,1,E0001,PD UK Bank plc,GB
+PDWN-10,core_uk_group,in_force,2,E0010,PD Innovation Banking Limited,GB
+PDWN-10,core_uk_group,in_force,3,E0076,PD Leasing (London) Limited,GB
+PDWN-10,core_uk_group,in_force,4,E0094,PD Consumer Finance (London) Limited,GB
+PDWN-10,core_uk_group,in_force,5,E0095,PD Covered Bond (London) Limited,GB
+PDWN-10,core_uk_group,in_force,6,E0153,PD Premises (London) Limited,GB
+PDWN-10,core_uk_group,in_force,7,E0190,PD Services (London) Limited,GB
+PDWN-10,core_uk_group,in_force,8,E0011,PD Receivables Finance (UK) Limited,GB
+PDWN-10,core_uk_group,in_force,9,E0159,PD Consumer Finance (Sheffield) Limited,GB
+PDWN-10,core_uk_group,in_force,10,E0012,PD UK Mortgages Limited,GB
+PDWN-10,core_uk_group,in_force,11,E0176,PD Overseas Holdings (Leeds) Limited,GB
+PDWN-10,core_uk_group,in_force,12,E0194,PD Property (Leeds) Limited,GB
+PDWN-10,core_uk_group,in_force,13,E0013,PD UK Covered Bonds LLP,GB
+PDWN-10,core_uk_group,in_force,14,E0015,PD UK Card Services Limited,GB
+PDWN-10,core_uk_group,in_force,15,E0103,PD Securitisation (Birmingham) Limited,GB
+PDWN-10,core_uk_group,in_force,16,E0130,PD Funding (Birmingham) Limited,GB
+PDWN-10,core_uk_group,in_force,17,E0133,PD Asset Finance (Birmingham) Limited,GB
+PDWN-10,core_uk_group,in_force,18,E0138,PD Capital Funding (Birmingham) Limited,GB
+PDWN-10,core_uk_group,in_force,19,E0135,PD Shared Services (Birmingham) Limited,GB
+PDWN-10,core_uk_group,in_force,20,E0184,PD Holdings (Birmingham) Limited,GB
+PDWN-10,core_uk_group,in_force,21,E0187,PD Leasing (Birmingham) Limited,GB
