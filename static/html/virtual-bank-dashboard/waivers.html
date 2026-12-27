@@ -67,7 +67,7 @@
     <p>The counterparties each written notice in force lists in its Annex (●), and the firms it is addressed to (A).
       An entity in a core UK group and in an NCLEG annex is treated by the holder's permission (PRA.LE6, LE7).</p>
     <table id="matrix"></table></div>
-  <div class="panel"><h2>Written notices on file</h2><p>A permission has an Annex of counterparties; a direction changes a limit and names the share of Tier 1 it sets.</p>
+  <div class="panel"><h2>Written notices on file</h2><p>One pseudo letter per notice: the letter the relevant regulatory body would be expected to issue, citing the actual regulations. None is a PRA document. A permission has an Annex of counterparties; a direction changes a limit and names the share of Tier 1 it sets.</p>
     <table id="notices"></table></div>
   <div class="panel"><h2>Coded tests</h2><div id="tests"></div></div>
   <div class="panel"><h2>Register (consolidated-list shape)</h2>
@@ -178,12 +178,13 @@
   }
 
   function notices() {
-    $("notices").innerHTML = "<tr><th>Notice</th><th>Permission</th><th>Addressed to</th><th>Provisions</th><th>Effect</th><th>Status</th><th class='n'>Annex</th></tr>" +
+    $("notices").innerHTML = "<tr><th>Notice</th><th>Permission</th><th>Addressed to</th><th>Provisions</th><th>Effect</th><th>Status</th><th class='n'>Annex</th><th>Pseudo letter</th></tr>" +
       W.notices.map(n => `<tr><td>${esc(n.notice_id)}${n.supersedes ? `<br><span class="d">replaces ${esc(n.supersedes)}</span>` : ""}</td>` +
         `<td>${esc(n.title)}${n.limit_share ? ` · <b>${pctT1(n)}</b>` : ""}<br><span class="d">${esc(n.series)} · ${esc({initial: "first issue", variation: "variation: new entities", renewal: "renewal"}[n.reason] || n.reason)}</span></td><td>${n.addressees.map(a => esc(a.firm_name) + ` <span class="d">${esc(a.firm_ref)}</span>`).join("<br>")}</td>` +
         `<td>${esc(n.articles.join("; "))}</td><td>${esc(n.start_date)} to ${esc(n.end_date || "no expiry")}</td><td>${st(n.status)}` +
         (n.days_to_expiry != null && n.status !== "expired" && n.status !== "superseded" ? `<br><span class="d">${n.days_to_expiry} days left</span>` : "") + `</td>` +
-        `<td class="n">${n.limit_share ? "–" : `<details><summary>${n.annex.length}</summary>${n.annex.map(m => esc(m.member_name)).join("<br>")}</details>`}</td></tr>`).join("");
+        `<td class="n">${n.limit_share ? "–" : `<details><summary>${n.annex.length}</summary>${n.annex.map(m => esc(m.member_name)).join("<br>")}</details>`}</td>` +
+        `<td>${n.letter ? `<a href="${esc(n.letter)}" target="_blank">PDF · ${n.pages} pp</a>` : ""}</td></tr>`).join("");
   }
 
   function tests() {
