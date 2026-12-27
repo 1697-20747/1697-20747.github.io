@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PRA waivers and permissions</title>
+<title>Regulator Permissions</title>
 <link rel="icon" href="icon.svg">
 <link rel="stylesheet" href="theme.css">
 <link rel="stylesheet" href="common.css">
@@ -58,7 +58,7 @@
   <div class="tiles" id="tiles"></div>
   <div class="panel"><h2>When each permission runs</h2>
     <p id="tl-p">Bars run from the date a permission takes effect to its expiry; an open bar has no expiry. The dashed line is the reporting date.</p>
-    <svg class="tl" id="tl" role="img" aria-label="Timeline of PRA permissions by firm"></svg>
+    <svg class="tl" id="tl" role="img" aria-label="Timeline of regulator permissions by firm"></svg>
     <div class="leg"><span><i style="background:var(--rfb)"></i>Ring-fenced sub-group</span>
       <span><i style="background:var(--nrfb)"></i>Non-ring-fenced bank</span>
       <span><i style="background:var(--cross)"></i>Holding company</span>
@@ -81,10 +81,10 @@
 <script>
 (function () {
   const { D, esc, gbp, tip, topbar } = VBU;
-  topbar("PRA waivers and permissions");
+  topbar("Regulator Permissions");
   const W = window.VB_WAIVERS;
   const $ = id => document.getElementById(id);
-  if (!W) { document.querySelector("main").innerHTML = '<p class="note">No PRA permissions on file: run vbank waivers build, then vbank visuals.</p>'; return; }
+  if (!W) { document.querySelector("main").innerHTML = '<p class="note">No regulator permissions on file: run vbank waivers build, then vbank visuals.</p>'; return; }
   const ent = Object.fromEntries(D.entities.map(e => [e.id, e]));
   const KIND = { core_uk_group: "Core UK group", ncleg_non_trading: "NCLEG, non-trading book",
                  ncleg_trading: "NCLEG, trading book", liquidity_sub_group: "Liquidity sub-group",

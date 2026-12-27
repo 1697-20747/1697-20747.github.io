@@ -119,28 +119,28 @@ window.VB_REPORTS = [
   "note": "fat tails, top-N, nominal and real"
  },
  {
-  "group": "PRA permissions",
-  "title": "PRA waivers and permissions",
+  "group": "Regulator Permissions",
+  "title": "Regulator Permissions",
   "href": "waivers.html",
   "kind": "Page",
   "note": "synthetic notices, entities per permission, register, expiry timeline"
  },
  {
-  "group": "PRA permissions",
+  "group": "Regulator Permissions",
   "title": "Written notices extract",
   "href": "pra_notices.csv",
   "kind": "CSV",
   "note": "one row per notice and addressee"
  },
  {
-  "group": "PRA permissions",
+  "group": "Regulator Permissions",
   "title": "Notice annexes extract",
   "href": "pra_notice_annex.csv",
   "kind": "CSV",
   "note": "one row per notice and counterparty"
  },
  {
-  "group": "PRA permissions",
+  "group": "Regulator Permissions",
   "title": "Waiver register extract",
   "href": "pra_waiver_register.csv",
   "kind": "CSV",
