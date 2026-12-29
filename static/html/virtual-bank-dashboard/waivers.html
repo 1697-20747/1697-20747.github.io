@@ -54,7 +54,7 @@
     <option value="expiring">Expiring</option><option value="expired">Expired</option><option value="superseded">Replaced</option><option value="future">Not yet in force</option></select></label>
 </div>
 <main>
-  <p class="note" style="margin:0"><b>Synthetic data.</b> The firms are fictitious, and none of these notices or permissions was issued by the Prudential Regulation Authority.</p>
+  <p class="note" id="source" style="margin:0"><b>Synthetic data.</b> The firms are fictitious, and none of these notices or permissions was issued by the Prudential Regulation Authority.</p>
   <div class="tiles" id="tiles"></div>
   <div class="panel"><h2>When each permission runs</h2>
     <p id="tl-p">Bars run from the date a permission takes effect to its expiry; an open bar has no expiry. The dashed line is the reporting date.</p>
@@ -67,7 +67,7 @@
     <p>The counterparties each written notice in force lists in its Annex (●), and the firms it is addressed to (A).
       An entity in a core UK group and in an NCLEG annex is treated by the holder's permission (PRA.LE6, LE7).</p>
     <table id="matrix"></table></div>
-  <div class="panel"><h2>Written notices on file</h2><p>One pseudo letter per notice: the letter the relevant regulatory body would be expected to issue, citing the actual regulations. None is a PRA document. A permission has an Annex of counterparties; a direction changes a limit and names the share of Tier 1 it sets.</p>
+  <div class="panel"><h2>Written notices on file</h2><p id="notices-p">One pseudo letter per notice: the letter the relevant regulatory body would be expected to issue, citing the actual regulations. None is a PRA document. A permission has an Annex of counterparties; a direction changes a limit and names the share of Tier 1 it sets.</p>
     <table id="notices"></table></div>
   <div class="panel"><h2>Coded tests</h2><div id="tests"></div></div>
   <div class="panel"><h2>Register (consolidated-list shape)</h2>
@@ -84,11 +84,13 @@
   topbar("Regulator Permissions");
   const W = window.VB_WAIVERS;
   const $ = id => document.getElementById(id);
-  if (!W) { document.querySelector("main").innerHTML = '<p class="note">No regulator permissions on file: run vbank waivers build, then vbank visuals.</p>'; return; }
+  if (!W) { document.querySelector("main").innerHTML = '<p class="note">No regulator permissions on file for this bank.</p>'; return; }
   const ent = Object.fromEntries(D.entities.map(e => [e.id, e]));
   const KIND = { core_uk_group: "Core UK group", ncleg_non_trading: "NCLEG, non-trading book",
                  ncleg_trading: "NCLEG, trading book", liquidity_sub_group: "Liquidity sub-group",
-                 limit_non_trading: "NCLEG limit, non-trading book", limit_trading: "NCLEG limit, trading book" };
+                 limit_non_trading: "NCLEG limit, non-trading book", limit_trading: "NCLEG limit, trading book",
+                 other: "Other permission" };
+  const kind = k => KIND[k] || k.replace(/_/g, " ");
   const pctT1 = n => n.limit_share ? `${Math.round(100 * n.limit_share)}% of Tier 1` : "";
   const STATUS = { in_force: "In force", expiring: "Expiring", expired: "Expired", superseded: "Replaced", future: "Not yet in force" };
   const side = id => id === "E0000" || (ent[id] && ent[id].roles && ent[id].roles.includes("ultimate_parent")) ? "hold"
@@ -119,7 +121,7 @@
     const items = [];
     if (show !== "register") for (const n of W.notices) {
       if (f && !n.addressees.some(a => a.entity_ref === f)) continue;
-      items.push({ label: `${n.notice_id} ${KIND[n.kind]}`, sub: n.addressees.map(a => a.firm_name).join(", "),
+      items.push({ label: `${n.notice_id} ${kind(n.kind)}`, sub: n.addressees.map(a => a.firm_name).join(", "),
                    s: n.start_date, e: n.end_date, status: n.status, cls: side(n.addressees[0].entity_ref),
                    tip: `<b>${esc(n.notice_id)} · ${esc(n.title)}</b><br>${esc(n.addressees.map(a => a.firm_name).join(", "))}<br>` +
                         `${esc(n.start_date)} to ${esc(n.end_date || "no expiry")} · ${STATUS[n.status]}<br>${pctT1(n) || n.annex.length + " counterparties in the Annex"}` });
@@ -169,7 +171,7 @@
     const rowsM = new Map();
     for (const n of cols) for (const m of n.annex) if (!rowsM.has(m.member_ref)) rowsM.set(m.member_ref, m);
     for (const n of cols) for (const a of n.addressees) if (!rowsM.has(a.entity_ref)) rowsM.set(a.entity_ref, { member_ref: a.entity_ref, member_name: a.firm_name, member_country: "GB" });
-    const head = `<tr><th>Legal entity</th><th>Country</th>` + cols.map(n => `<th class="c" title="${esc(n.title)}">${esc(n.notice_id)}<br><span class="st">${esc(KIND[n.kind])}</span></th>`).join("") + "</tr>";
+    const head = `<tr><th>Legal entity</th><th>Country</th>` + cols.map(n => `<th class="c" title="${esc(n.title)}">${esc(n.notice_id)}<br><span class="st">${esc(kind(n.kind))}</span></th>`).join("") + "</tr>";
     $("matrix").innerHTML = head + [...rowsM.values()].map(m => `<tr><td>${esc(m.member_name)} <span class="d">${esc(m.member_ref || "")}</span></td><td>${esc(m.member_country)}</td>` +
       cols.map(n => {
         const a = n.addressees.some(x => x.entity_ref === m.member_ref), i = n.annex.some(x => x.member_ref === m.member_ref);
@@ -178,7 +180,7 @@
   }
 
   function notices() {
-    $("notices").innerHTML = "<tr><th>Notice</th><th>Permission</th><th>Addressed to</th><th>Provisions</th><th>Effect</th><th>Status</th><th class='n'>Annex</th><th>Pseudo letter</th></tr>" +
+    $("notices").innerHTML = `<tr><th>Notice</th><th>Permission</th><th>Addressed to</th><th>Provisions</th><th>Effect</th><th>Status</th><th class='n'>Annex</th><th>${W.suppliedBy ? "Letter" : "Pseudo letter"}</th></tr>` +
       W.notices.map(n => `<tr><td>${esc(n.notice_id)}${n.supersedes ? `<br><span class="d">replaces ${esc(n.supersedes)}</span>` : ""}</td>` +
         `<td>${esc(n.title)}${n.limit_share ? ` · <b>${pctT1(n)}</b>` : ""}<br><span class="d">${esc(n.series)} · ${esc({initial: "first issue", variation: "variation: new entities", renewal: "renewal"}[n.reason] || n.reason)}</span></td><td>${n.addressees.map(a => esc(a.firm_name) + ` <span class="d">${esc(a.firm_ref)}</span>`).join("<br>")}</td>` +
         `<td>${esc(n.articles.join("; "))}</td><td>${esc(n.start_date)} to ${esc(n.end_date || "no expiry")}</td><td>${st(n.status)}` +
@@ -191,7 +193,8 @@
     const S = { breach: "✕ Breach", near: "⚠ Near", pass: "✓ Pass", not_tested: "– Not tested" };
     $("tests").innerHTML = W.tests.map(x => `<p><b>${esc(x.title)}</b>: ${S[x.status]}. ${esc(x.note || "")}</p>` +
       (x.items.length ? `<ul class="find">${x.items.map(i => `<li>${S[i.status]}: ${esc(i.name)}` +
-        (i.value != null ? ` · ${i.value} days` : "") + "</li>").join("")}</ul>` : "")).join("");
+        (i.value != null ? ` · ${i.value} days` : "") + "</li>").join("")}</ul>` : "")).join("") + (W.faults ? `<p><b>Permissions on file that do not hold together</b>: ${W.faults.length ? "⚠ " + W.faults.length : "✓ None"}.</p>` +
+      (W.faults.length ? `<ul class="find">${W.faults.map(p => `<li>⚠ <b>${esc(p.ref)}</b>: ${esc(p.detail)}</li>`).join("")}</ul>` : "") : "");
   }
 
   function register() {
@@ -206,7 +209,11 @@
   for (const id of ["show", "firm", "status"]) $(id).onchange = all;
   window.addEventListener("resize", timeline);
   notices(); tests(); all();
-  $("note").textContent = `Data: ${D.bank}, as of ${W.asOf}. The notices and register are synthetic (ADR 0029): shape from a UK banking group's published permissions, every name and word invented.`;
+  if (W.suppliedBy) {
+    $("source").innerHTML = `<b>Source:</b> the records supplied for ${esc(W.suppliedBy)}, as loaded. This page does not show that a regulator gave a permission: only its own notice does.`;
+    $("notices-p").textContent = "One row per notice in the bank's records. A permission has an annex of counterparties; a direction changes a limit and names the share of Tier 1 it sets.";
+    $("note").textContent = `Data: ${W.suppliedBy}, as of ${W.asOf}. An end date is the first day a permission no longer applies.`;
+  } else $("note").textContent = `Data: ${D.bank}, as of ${W.asOf}. The notices and register are synthetic (ADR 0029): shape from a UK banking group's published permissions, every name and word invented.`;
 })();
 </script>
 </body>
