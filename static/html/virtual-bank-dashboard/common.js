@@ -79,15 +79,50 @@
     tipEl.style.top = Math.max(8, y) + "px";
   }
 
+  /** The website's menu (config/site.yaml, written to site.js). Nothing if a page is used on its own. */
+  function navMenu() {
+    const S = window.VB_SITE;
+    if (!S) return "";
+    const here = location.pathname.split("/").pop() || "index.html";
+    return `<details class="vb-nav"><summary>Sections</summary><nav aria-label="Sections">` + S.menu.map(m =>
+      `<a href="${esc(m.file)}"${m.file === here ? ' aria-current="page"' : ""}><b>${esc(m.title)}</b><span>${esc(m.about)}</span></a>`).join("") +
+      `<p>Signed in as ${esc(S.access.roleName)}. Access control is ${S.access.enforced ? "on" : "not switched on"}.</p></nav></details>`;
+  }
+  document.addEventListener("click", e => {
+    document.querySelectorAll(".vb-nav[open]").forEach(d => { if (!d.contains(e.target)) d.removeAttribute("open"); });
+  });
+  document.addEventListener("keydown", e => {
+    if (e.key === "Escape") document.querySelectorAll(".vb-nav[open]").forEach(d => { d.removeAttribute("open"); d.querySelector("summary").focus(); });
+  });
+
+  /** What a limit is for, who runs it and who answers for it, as text. Blank where nothing is recorded (ADR 0046, 0047). */
+  function limitInfo(id) {
+    const I = window.VB_LIMIT_INFO, x = I && I.limits[id], out = { purpose: "", pname2: "", text: "", desk: "", func: "", as: "", runs: "", rm: "", co: "", owner: "", exec: "" };
+    if (!x) return out;
+    const d = I.desks[x[2]], roles = Object.keys(I.roles);
+    const held = k => { const h = x[6][roles.indexOf(k)]; return h && h[0] === "CURRENT" ? h[1].map(p => I.people[p][0] || p).join(", ") : ""; };
+    return { purpose: x[0] || "", pname2: x[0] ? I.purposes[x[0]].name : "", text: x[1] == null ? "" : I.texts[x[1]], desk: x[2] || "", func: d ? d[1] || "" : "", as: x[3] || "",
+             runs: d ? `${d[0]}, ${I.as[x[3]] || "capacity not recorded"}` : "", rm: held("relationship_manager"), co: held("credit_officer"),
+             owner: held("risk_owner"), exec: held("accountable_executive") };
+  }
+  /** To the part of the help page about this page. */
+  function helpLink() {
+    const here = (location.pathname.split("/").pop() || "index.html").replace(".html", "");
+    if (!window.VB_SITE || here === "help") return "";
+    const part = { entity: "entities", limit: "limit", radial: "entity_tree", geo: "network", distribution: "network", regulation_audit: "guidance", index: "portfolio" }[here] || here;
+    return `<a class="home help" href="help.html#${part}" title="What this view is and how to use it">How to use this</a>`;
+  }
+
   /** Standard top bar with the return-to-menu button. */
   function topbar(title) {
     const bar = document.createElement("header");
     bar.className = "topbar";
     bar.innerHTML = `<a class="vb-brand" href="index.html" title="virtual_bank reporting menu"><img src="icon.svg" alt="virtual_bank"></a>
       <a class="home" href="index.html" title="Return to the reporting menu">← Main menu</a>
+      ${navMenu()}
       <div><h1>${esc(title)}</h1>
       <div class="sub">${esc(D.bank)} · as of ${esc(D.asOf)} · ruleset ${esc(D.ruleset)}</div></div>
-      <div class="spacer"></div>`;
+      <div class="spacer"></div>${helpLink()}`;
     document.body.prepend(bar);
     document.title = title + " · virtual_bank";
     return bar;
@@ -233,5 +268,5 @@
   else setTimeout(exportBar, 0);
 
   window.VBU = { D, byId, kids, roots, flag, gbp, esc, params, dfs, ancestors, rfClass, entityTip, tip,
-                 topbar, panZoom, el, css, ramp, exportHTML, exportCSV, exportPDF };
+                 topbar, navMenu, helpLink, limitInfo, panZoom, el, css, ramp, exportHTML, exportCSV, exportPDF };
 })();

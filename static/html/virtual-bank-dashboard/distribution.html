@@ -8,12 +8,12 @@
 <link rel="stylesheet" href="theme.css">
 <link rel="stylesheet" href="common.css">
 <style>
-  main { padding: 16px; display: grid; gap: 16px; max-width: 1280px; margin: 0 auto; }
+  main { padding: 16px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; max-width: 1280px; margin: 0 auto; }
   .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
   .tile { background: var(--surface); border: 1px solid var(--ring); border-radius: 10px; padding: 10px 12px; }
   .tile .k { color: var(--muted); font-size: 12px; }
   .tile .v { font-size: 20px; font-weight: 600; margin-top: 2px; font-variant-numeric: tabular-nums; }
-  .panel { background: var(--surface); border: 1px solid var(--ring); border-radius: 10px; padding: 12px 14px; }
+  .panel { min-width: 0; overflow-x: auto; background: var(--surface); border: 1px solid var(--ring); border-radius: 10px; padding: 12px 14px; }
   .panel h2 { font-size: 14px; margin: 0 0 4px; }
   .panel p { color: var(--ink-2); font-size: 12.5px; margin: 0 0 8px; }
   .charts { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
@@ -32,7 +32,7 @@
   td.n, th.n { text-align: right; }
   #tip { position: fixed; pointer-events: none; background: var(--surface-2); border: 1px solid var(--ring);
          border-radius: 8px; padding: 8px 10px; font-size: 12px; display: none; z-index: 9; }
-  @media (max-width: 900px) { .charts { grid-template-columns: 1fr; } }
+  @media (max-width: 900px) { .charts { grid-template-columns: minmax(0, 1fr); } }
 </style>
 </head>
 <body>
@@ -61,6 +61,7 @@
 </main>
 <div id="tip"></div>
 <script src="data.js"></script>
+<script src="site.js"></script>
 <script src="common.js"></script>
 <script src="dist.js"></script>
 <script>

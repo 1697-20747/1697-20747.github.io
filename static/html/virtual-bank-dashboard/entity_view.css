@@ -51,7 +51,7 @@ table.data tbody tr:hover { background: var(--surface-2); }
 }
 @media print { #side { width: 100% !important; } #tree, #split { display: none; } #ring { flex: 0 0 420px; } #list { overflow: visible; } }
 
-/* the chord diagram: outer arc a legal entity, inner arcs its counterparty IDs, chords the limits */
+/* the chord diagram, outside in: holding company, intragroups, legal entities, their lender and counterparty ID arcs, limits */
 #ring { display: flex; }
 #key { flex: 0 0 214px; padding: 8px 2px 6px 8px; font-size: 11px; color: var(--muted); overflow: auto; }
 #key h3 { margin: 0 0 4px; font-size: 11px; color: var(--ink-2); font-weight: 600; }
@@ -73,6 +73,9 @@ table.data tbody tr:hover { background: var(--surface-2); }
 .arc { fill: none; stroke: var(--other); cursor: pointer; }
 .arc.on { stroke: var(--ink-2); cursor: pointer; } .arc.far { stroke: var(--ink-2); }
 .mini { fill: none; stroke: var(--g); stroke-opacity: .32; cursor: pointer; } .mini.used { stroke-opacity: 1; }
+.band { fill: none; cursor: pointer; } .band.hold { stroke: var(--g); } .band.ig { stroke: var(--g); stroke-opacity: .45; }
+.band.holdbase { stroke: var(--ink-2); } .band.holdbase.one { stroke: var(--cross); fill: transparent; }
+.band.sel { stroke-width: 32; stroke-opacity: 1; }
 .mini.sel, .arc.sel { stroke: var(--ink); stroke-opacity: 1; }
 #net text { fill: var(--ink); pointer-events: none; } #net text.far { fill: var(--muted); } #net text.code { font-weight: 600; dominant-baseline: central; text-anchor: middle; }
 #net text.code.idle { fill: var(--muted); font-weight: 400; }
@@ -93,3 +96,5 @@ body.nolist #list { display: none; } body.nolist #ring { flex: 1; }
 .ids [data-id] { cursor: pointer; border-radius: 3px; } .ids [data-id]:hover, .ids [data-id].sel { background: var(--axis); }
 #lost { font-size: 12px; color: var(--muted); align-self: center; }
 @media (max-width: 900px) { #key { flex-basis: 150px; } }
+
+#list .none { color: var(--muted); font-family: inherit; }

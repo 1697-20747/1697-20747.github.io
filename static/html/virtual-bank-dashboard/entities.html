@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Legal entities</title>
+<link rel="icon" href="icon.svg">
+<link rel="stylesheet" href="theme.css">
+<link rel="stylesheet" href="common.css">
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+<main class="site">
+  <div class="bar-row">
+    <label class="ctl">Find <input id="q" size="26" placeholder="name, ID or mnemonic"></label>
+    <label class="ctl">Level <select id="level"><option value="">All</option></select></label>
+    <label class="ctl">Type <select id="type"><option value="">All</option></select></label>
+    <label class="ctl">Country <select id="country"><option value="">All</option></select></label>
+    <label class="ctl">Ring fence <select id="fence"><option value="">All</option><option value="1">Inside</option><option value="0">Outside</option></select></label>
+    <span class="d" id="count" aria-live="polite"></span>
+  </div>
+  <section class="panel"><div class="scroll"><table id="list" data-title="Legal entities"></table></div></section>
+  <p class="d" id="note"></p>
+</main>
+<script src="data.js"></script>
+<script src="profiles.js"></script>
+<script src="site.js"></script>
+<script src="common.js"></script>
+<script>
+(function () {
+  const { D, esc, gbp, flag, topbar, dfs, params } = VBU, P = window.VB_PROFILES, $ = id => document.getElementById(id);
+  topbar("Legal entities");
+  const words = t => (t || "").replace(/_/g, " "), rows = dfs();
+  const fill = (id, vals) => vals.forEach(([v, t]) => $(id).add(new Option(t, v)));
+  fill("level", [...new Set(rows.map(e => e.level))].sort().map(l => [l, `Level ${l}`]));
+  fill("type", [...new Set(rows.map(e => e.type))].filter(Boolean).sort().map(t => [t, words(t)]));
+  fill("country", [...new Map(rows.map(e => [e.country, e.countryName || e.country]))].sort((a, b) => a[1].localeCompare(b[1])));
+  const ctl = ["q", "level", "type", "country", "fence"], first = params();
+  ctl.forEach(c => { if (first.get(c)) $(c).value = first.get(c); $(c).addEventListener("input", draw); });
+  function draw() {
+    const q = $("q").value.trim().toLowerCase();
+    const show = rows.filter(e => (!q || `${e.id} ${e.name} ${e.mnemonic}`.toLowerCase().includes(q)) && ($("level").value === "" || e.level === +$("level").value)
+      && (!$("type").value || e.type === $("type").value) && (!$("country").value || e.country === $("country").value)
+      && ($("fence").value === "" || e.rfb === ($("fence").value === "1")));
+    $("count").textContent = `${show.length} of ${rows.length} entities`;
+    const tot = (p, t) => p ? `${p.largest[t].both.n}` : "–";
+    $("list").innerHTML = `<thead><tr><th>Entity</th><th>Level</th><th>Type</th><th>Country</th><th>Started</th><th>Ring fence</th>
+      <th class="n">Hard limits</th><th class="n">Soft limits</th><th class="n">Balance sheet</th></tr></thead><tbody>` + show.map(e => {
+      const p = P.entities[e.id];
+      const name = p ? `<a href="entity.html?id=${esc(e.id)}">${esc(e.name)}</a>` : esc(e.name);
+      return `<tr><td>${name}<div class="d"><span class="mono">${esc(e.id)}</span> · ${esc(e.mnemonic)}</div></td><td>${e.level}</td><td>${esc(words(e.type))}</td>
+        <td>${flag(e.country)} ${esc(e.countryName || e.country)}</td><td class="w">${esc(p && p.incorporated ? p.incorporated.slice(0, 4) : "–")}</td>
+        <td><span class="tag ${e.rfb ? "rfb" : "nrfb"}">${e.rfb ? "Inside" : "Outside"}</span></td><td class="n">${tot(p, "Hard")}</td><td class="n">${tot(p, "Soft")}</td>
+        <td class="n">${gbp(e.assets)}</td></tr>`;
+    }).join("") + "</tbody>";
+  }
+  draw();
+  $("note").textContent = `Entities at levels ${P.levels[0]} to ${P.levels[1]} have a page. Limits are intragroup, as lender or borrower.` +
+    (P.synthetic ? " Fictitious bank: names, dates and descriptions are made up." : "");
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Limit</title>
+<link rel="icon" href="icon.svg">
+<link rel="stylesheet" href="theme.css">
+<link rel="stylesheet" href="common.css">
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+<main class="site" id="main"></main>
+<script src="data.js"></script>
+<script src="limits.js"></script>
+<script src="limit_info.js"></script>
+<script src="regulation.js"></script>
+<script src="site.js"></script>
+<script src="common.js"></script>
+<script>
+(function () {
+  const { D, byId, esc, gbp, flag, topbar, params, limitInfo } = VBU, L = window.VB_LIMITS, I = window.VB_LIMIT_INFO, R = window.VB_REGULATION;
+  const id = params().get("id"), x = L.limits.find(r => r[0] === id), main = document.getElementById("main");
+  topbar(x ? `Limit ${id}` : "Limit");
+  if (!x) { main.innerHTML = `<section class="panel"><h2>No such limit</h2><p>${id ? `There is no approved limit ${esc(id)} at ${esc(L.asOf)}.` : "Choose a limit from the list."}</p><p><a href="limits.html">Entity limits</a></p></section>`; return; }
+  const [, h, c, p, lim, used, n, com, appr, rev, iid, notice] = x, [pname, type, sub] = L.products[p], party = L.parties[c], i = limitInfo(id), raw = I.limits[id];
+  const none = '<span class="d">Not supplied</span>', day = v => v ? new Date(v + "T00:00:00Z").toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }) : null;
+  const ent = e => byId.has(e) ? `${flag(byId.get(e).country)} <a href="entity.html?id=${esc(e)}">${esc(byId.get(e).name)}</a>` : esc(e);
+  const borrower = party ? esc(party[0]) : ent(c), over = used > lim + 0.01, late = rev && rev < L.asOf, inside = [h, c].filter(e => byId.get(e)?.rfb).length;
+  const fence = party ? (party[1] === "EXTERNAL" ? "Outside client" : "Borrower not matched to a live entity") : ["Both outside the ring fence", "Crosses the ring fence", "Both inside the ring fence"][inside];
+  const desk = raw && I.desks[raw[2]], topic = R.guidance.find(t => t.id === I.topics[id]), acts = raw && raw[4];
+  const cap = Object.fromEntries(L.instances.map(r => [r[0], r[2]]))[iid];
+  main.innerHTML = `
+  <section class="head"><div class="crumbs"><a href="limits.html">Entity limits</a></div>
+    <h2>${esc(pname)}</h2>
+    <p class="lead">${ent(h)} lends to ${borrower}</p>
+    <p class="d"><span class="mono">${esc(id)}</span> · ${esc(type)} · ${esc(sub)} · ${com ? "committed" : "uncommitted"} · <span class="tag ${party ? "" : ["nrfb", "cross", "rfb"][inside]}">${fence}</span></p></section>
+  <section class="panel"><h2>What it is for${i.pname2 ? `: ${esc(i.pname2.toLowerCase())}` : ""}</h2><p>${esc(i.text) || none}</p>
+    <p class="d">${raw && raw[5] ? `Confirmed ${day(raw[5])}` : "Not reviewed by a relationship manager"}${I.purposes[i.purpose] ? `. ${esc(i.pname2)}: ${esc(I.purposes[i.purpose].does.toLowerCase())}.` : "."}</p></section>
+  <div class="cols">
+    <section class="panel"><h2>Who runs it</h2><dl>
+      <dt>Desk</dt><dd>${desk ? `${esc(desk[0])} (${esc(raw[2])})` : none}</dd>
+      <dt>Kind of desk</dt><dd>${desk && desk[1] ? esc(I.functions[desk[1]]) : none}</dd>
+      <dt>Belongs to</dt><dd>${desk && desk[2] ? ent(desk[2]) : none}</dd>
+      <dt>Acts</dt><dd>${i.as ? esc(i.as === "AGENT" ? "As agent" : "For itself") : none}${acts ? `, for ${ent(acts)}` : ""}</dd></dl>
+      <p class="d">${i.as === "AGENT" ? "The desk decides day-to-day use, but the risk stays with the entity it acts for." : "The desk may not be the one that answers for the limit."}</p></section>
+    <section class="panel"><h2>Size and use</h2><dl>
+      <dt>Limit</dt><dd>${gbp(lim)}</dd><dt>Used</dt><dd>${gbp(used)}${lim ? `, ${Math.round(100 * used / lim)}%` : ""}${over ? ' <span class="over">▲ over limit</span>' : ""}</dd>
+      <dt>Available</dt><dd>${gbp(Math.max(0, lim - used))}</dd><dt>Deals using it</dt><dd>${n}</dd>
+      <dt>Approved</dt><dd>${day(appr) || none}</dd><dt>Next review</dt><dd>${day(rev) || none}${late ? ' <span class="over">▲ overdue</span>' : ""}</dd></dl></section>
+  </div>
+  <section class="panel" id="people"><h2>Who answers for it</h2><div class="scroll"><table data-title="Who answers for it"><thead><tr><th>Role</th><th>What they do</th><th>Held by</th></tr></thead><tbody>
+    ${Object.entries(I.roles).map(([k, r], j) => { const o = raw && raw[6][j]; return `<tr><td>${esc(r.name)}</td><td>${esc(r.does)}</td><td>${o ? o[1].map(q => { const [name, title] = I.people[q]; return `<div>${name ? esc(name) + " · " : ""}<span class="mono">${esc(q)}</span>${title ? `<div class="d">${esc(title)}</div>` : ""}</div>`; }).join("")
+      + ({ LEFT: '<div class="over">▲ someone here has left</div>', MORE_THAN_ONE: '<div class="over">▲ more than one person named</div>' }[o[0]] || "") : none}</td></tr>`; }).join("")}</tbody></table></div></section>
+  <section class="panel"><h2>Rules that apply</h2><p>${topic ? `<a href="guidance.html?topic=${esc(topic.id)}">${esc(topic.title)}</a>` : "The guidance here covers limits between live group entities."}</p>
+    ${cap ? `<p class="d">Borrower's ID: <span class="mono">${esc(iid)}</span>, ${esc(L.capacities[cap].name)}.${notice ? ` Relies on notice <a class="mono" href="waivers.html">${esc(notice)}</a>.` : ""}</p>` : ""}
+    ${L.wrong[id] ? `<p class="over">▲ ${esc(L.wrong[id])}</p>` : ""}</section>
+  <p class="d">${I.synthetic ? "Fictitious bank: this limit, its purpose, desk and people are made up. " : ""}At ${day(L.asOf)}.</p>`;
+})();
+</script>
+</body>
+</html>

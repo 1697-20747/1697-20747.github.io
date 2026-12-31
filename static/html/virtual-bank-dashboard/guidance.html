@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Regulatory guidance</title>
+<link rel="icon" href="icon.svg">
+<link rel="stylesheet" href="theme.css">
+<link rel="stylesheet" href="common.css">
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+<main class="site"><div class="guide"><aside id="toc" aria-label="Topics"></aside><article id="art"></article></div></main>
+<script src="data.js"></script>
+<script src="regulation.js"></script>
+<script src="site.js"></script>
+<script src="common.js"></script>
+<script src="regtext.js"></script>
+<script>
+(function () {
+  const { esc, params, topbar } = VBU, R = window.VB_REGULATION, { inline, block, at } = VBT;
+  topbar("Regulatory guidance");
+  const T = R.guidance, t = T.find(x => x.id === params().get("topic")) || T[0], byId = Object.fromEntries(R.entries.map(e => [e.id, e]));
+  document.getElementById("toc").innerHTML = T.map(x => `<a href="guidance.html?topic=${esc(x.id)}"${x === t ? ' aria-current="page"' : ""}>${esc(x.title)}</a>`).join("");
+  document.title = `${t.title} · virtual_bank`;
+  const S = { "in force": "yes", "not yet in force": "no", "no longer in force": "no" };
+  document.getElementById("art").innerHTML = `<h2>${esc(t.title)}</h2><p class="lead">${inline(t.summary.replace(/\s*\n\s*/g, " "))}</p>
+    <section class="panel warn"><p><b>Rule</b> is law or a PRA rule. <b>PRA expects</b> is a supervisory statement. <b>Practice</b> is a suggestion, not regulation.
+      Not legal advice: no lawyer or compliance officer has reviewed this yet.</p></section>` +
+    t.sections.map(s => `<h3>${esc(s.title)}</h3>${s.blocks.map(block).join("")}`).join("") +
+    `<h3>Rules cited on this page</h3><div class="scroll"><table><thead><tr><th>Ref</th><th>Rule</th><th>Source</th><th>At ${esc(R.asOf)}</th></tr></thead><tbody>` + t.cites.map(c => {
+      const e = byId[c], [st] = at(e, R.asOf);
+      return `<tr><td>${inline(`[${c}]`)}</td><td>${esc(e.title)}</td><td class="d">${esc(e.source)}</td><td><span class="when ${S[st] || "gap"}">${esc(st)}</span></td></tr>`;
+    }).join("") + "</tbody></table></div>";
+})();
+</script>
+</body>
+</html>

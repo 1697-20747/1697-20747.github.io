@@ -18,6 +18,7 @@ button:focus-visible, select:focus-visible, input:focus-visible, a:focus-visible
 label.ctl { display: inline-flex; flex-direction: column; gap: 2px; font-size: 11px; color: var(--muted);
   text-transform: uppercase; letter-spacing: .04em; }
 label.ctl select, label.ctl input { text-transform: none; letter-spacing: 0; font-size: 13px; }
+label.ctl, label.ctl select { max-width: 100%; }
 
 .topbar {
   position: sticky; top: 0; z-index: 20; display: flex; align-items: center; gap: 16px;
@@ -75,3 +76,20 @@ svg g:focus-visible circle { stroke: var(--accent); stroke-width: 3; }
   body { -webkit-print-color-adjust: exact; print-color-adjust: exact; height: auto; }
   html, body, main { overflow: visible !important; }
 }
+
+/* the website's menu, in the top bar of every page (common.js) */
+.vb-nav { position: relative; font-size: 13px; }
+.vb-nav summary { list-style: none; cursor: pointer; background: var(--surface-2); border: 1px solid var(--axis); border-radius: 6px; padding: 5px 10px; }
+.vb-nav summary::-webkit-details-marker { display: none; }
+.vb-nav summary::after { content: " ▾"; color: var(--muted); }
+.vb-nav summary:hover { border-color: var(--muted); }
+.vb-nav summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.vb-nav nav { position: absolute; left: 0; top: calc(100% + 6px); z-index: 40; width: min(340px, 86vw); max-height: 78vh; overflow: auto; background: var(--surface-2);
+  border: 1px solid var(--axis); border-radius: 10px; padding: 6px; box-shadow: 0 10px 30px rgba(0, 0, 0, .5); }
+.vb-nav nav a { display: block; padding: 7px 10px; border-radius: 6px; color: var(--ink); text-decoration: none; }
+.vb-nav nav a:hover, .vb-nav nav a[aria-current] { background: var(--grid); }
+.vb-nav nav b { display: block; font-weight: 600; }
+.vb-nav nav span { display: block; color: var(--muted); font-size: 12px; }
+.vb-nav nav p { margin: 6px 10px 4px; padding-top: 6px; border-top: 1px solid var(--axis); color: var(--muted); font-size: 11.5px; }
+@media (max-width: 620px) { .vb-nav { position: static; } .vb-nav nav { left: 8px; right: 8px; width: auto; top: 52px; } }
+@media print { .vb-nav { display: none; } }

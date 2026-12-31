@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Regulation audit</title>
+<link rel="icon" href="icon.svg">
+<link rel="stylesheet" href="theme.css">
+<link rel="stylesheet" href="common.css">
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+<main class="site">
+  <section class="panel warn"><h2>Legal sign-off: none</h2>
+    <p>Every row was read at source and written by an AI assistant. No lawyer, compliance officer or regulator has reviewed it. A bank must check and sign each row it relies on. The linked source is the authority.</p></section>
+  <div class="bar-row">
+    <label class="ctl">Rules on this date <input type="date" id="day"></label>
+    <span class="seg" id="quick" role="group" aria-label="Dates"></span>
+    <label class="ctl">Topic <select id="topic"><option value="">All</option></select></label>
+    <label class="ctl">Kind <select id="kind"><option value="">All</option></select></label>
+    <label class="ctl">Status <select id="status"><option value="">All</option></select></label>
+  </div>
+  <p id="sum" aria-live="polite"></p>
+  <section class="panel"><div class="scroll"><table id="reg"></table></div></section>
+  <section class="panel"><h2>Dated changes</h2><p class="d">Every change held in the register, newest first.</p><div class="scroll"><table id="chg"></table></div></section>
+  <section class="panel"><h2>Not covered</h2><p class="d">Known gaps in this register.</p><ul id="gaps"></ul></section>
+  <section class="panel"><h2>Change log</h2><div class="scroll"><table id="log"></table></div></section>
+  <p class="d" id="src"></p>
+</main>
+<script src="data.js"></script>
+<script src="regulation.js"></script>
+<script src="site.js"></script>
+<script src="common.js"></script>
+<script src="regtext.js"></script>
+<script>
+(function () {
+  const { D, esc, params, topbar } = VBU, R = window.VB_REGULATION, { inline, at } = VBT, $ = id => document.getElementById(id);
+  topbar("Regulation audit");
+  const uniq = k => [...new Set(R.entries.map(e => e[k]))], pick = params().get("id");
+  uniq("topic").forEach(v => $("topic").add(new Option(v))); uniq("kind").forEach(v => $("kind").add(new Option(v)));
+  ["in force", "not reviewed", "start date not established", "not yet in force", "no longer in force"].forEach(v => $("status").add(new Option(v[0].toUpperCase() + v.slice(1), v)));
+  const today = new Date().toISOString().slice(0, 10);
+  const next = [...new Set(R.changes.map(c => c.date))].filter(d => d > R.asOf);
+  const quick = [["Data date", R.asOf], ["Today", today], ...next.map(d => [d, d])];
+  $("quick").innerHTML = quick.map(([t, d]) => `<button data-d="${esc(d)}">${esc(t)}</button>`).join("");
+  $("day").value = /^\d{4}-\d\d-\d\d$/.test(params().get("date") || "") ? params().get("date") : R.asOf;
+  const CLS = { "in force": "yes", "not yet in force": "no", "no longer in force": "no" }, span = v => `${v.from || "?"} to ${v.to || "open"}`;
+  let shown = [];
+  function draw() {
+    const day = $("day").value || R.asOf;
+    document.querySelectorAll("#quick button").forEach(b => b.setAttribute("aria-pressed", b.dataset.d === day));
+    const all = R.entries.map(e => { const [st, i] = at(e, day); return { e, st, v: i == null ? null : e.versions[i] }; });
+    shown = all.filter(x => (!$("topic").value || x.e.topic === $("topic").value) && (!$("kind").value || x.e.kind === $("kind").value) && (!$("status").value || x.st === $("status").value));
+    const n = s => all.filter(x => x.st === s).length;
+    $("sum").innerHTML = `On <b>${esc(day)}</b>, <b>${n("in force")}</b> of ${all.length} listed rules were in force and read. ` +
+      `${n("not reviewed") + n("start date not established")} may have applied but the text of that date was not read or its start was not established. ${n("not yet in force")} had not started and ${n("no longer in force")} had ended.`;
+    $("reg").innerHTML = `<thead><tr><th>Ref</th><th>Rule</th><th>On this date</th><th>What it requires</th><th>Evidence</th></tr></thead><tbody>` + shown.map(({ e, st, v }) =>
+      `<tr id="${e.id}"${e.id === pick ? ' class="pick"' : ""}><td class="mono w">${e.id}</td><td>${esc(e.title)}<div class="d">${esc(e.source)}</div><div class="d">${esc(e.kind)} · binds: ${esc(e.appliesTo)}</div></td>
+        <td><span class="when ${CLS[st] || "gap"}">${esc(st)}</span>${v ? `<div class="d w">${esc(v.from || "?")} to<br>${esc(v.to || "open")}</div>` : ""}</td>
+        <td>${v ? inline(v.says) : '<span class="d">Nothing to apply on this date.</span>'}<div class="d" style="margin-top:4px">Used here: ${esc(e.usedHere)}</div>
+          <details><summary>All versions (${e.versions.length})</summary>${e.versions.map(x => `<p><b>${esc(span(x))}</b> · ${esc(x.state)}<br>${inline(x.says)}<br>${inline(x.evidence)}</p>`).join("")}</details></td>
+        <td>${v ? inline(v.evidence) : ""}<div class="d">Read ${esc(e.checked)}</div>${e.textCheck == null ? '<div class="d">No local copy to compare</div>'
+          : e.textCheck ? `<div class="d">✓ matches rulebook copy of ${esc(R.check.corpus)}</div>` : '<div class="over">▲ rule text has changed: read again</div>'}</td></tr>`).join("") + "</tbody>";
+  }
+  ["day", "topic", "kind", "status"].forEach(i => $(i).addEventListener("input", draw));
+  $("quick").onclick = e => { if (e.target.dataset.d) { $("day").value = e.target.dataset.d; draw(); } };
+  draw();
+  $("chg").innerHTML = "<thead><tr><th>Date</th><th>Ref</th><th>Rule</th><th>State from then</th></tr></thead><tbody>" + [...R.changes].reverse().map(c =>
+    `<tr><td class="w">${esc(c.date)}${c.date > R.asOf ? '<div class="d">after the data date</div>' : ""}</td><td>${inline(`[${c.id}]`)}</td><td>${esc(c.title)}</td><td>${esc(c.state)}</td></tr>`).join("") + "</tbody>";
+  $("gaps").innerHTML = R.gaps.map(g => `<li>${inline(g.replace(/\s*\n\s*/g, " "))}</li>`).join("");
+  $("log").innerHTML = "<thead><tr><th>Date</th><th>Rows</th><th>What changed</th><th>Checked by</th></tr></thead><tbody>" + R.log.map(r => `<tr>${r.map(c => `<td>${inline(c)}</td>`).join("")}</tr>`).join("") + "</tbody>";
+  $("src").textContent = `Built from ${R.source}, version ${R.hash}. ` + (R.check.corpus ? `${R.check.compared} entries match the local copy of the PRA Rulebook as at ${R.check.corpus}.` : "No local copy of the PRA Rulebook to compare with.") +
+    (R.check.problems.length ? ` Problems: ${R.check.problems.join("; ")}.` : "");
+  if (pick && $(pick)) setTimeout(() => $(pick).scrollIntoView({ block: "center" }), 0);
+  const q = s => /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+  window.VB_EXPORT_CSV = () => [["as_at", "ref", "title", "kind", "topic", "source", "binds", "status", "from", "to", "requires", "evidence", "read_on", "legal_sign_off", "register_version"],
+    ...shown.map(({ e, st, v }) => [$("day").value, e.id, e.title, e.kind, e.topic, e.source, e.appliesTo, st, v ? v.from || "?" : "", v ? v.to || "" : "", v ? v.says : "", v ? v.evidence : "", e.checked, "none", R.hash])]
+    .map(r => r.map(c => q(String(c))).join(",")).join("\n");
+})();
+</script>
+</body>
+</html>

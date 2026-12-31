@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How to use this site</title>
+<link rel="icon" href="icon.svg">
+<link rel="stylesheet" href="theme.css">
+<link rel="stylesheet" href="common.css">
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+<main class="site"><div class="guide"><aside id="toc" aria-label="Contents"></aside><article>
+  <h2>How to use this site</h2>
+  <p class="lead">What each view shows, how to work it, and what to be careful about.</p>
+  <section class="panel warn"><p><b>Fictitious bank, made-up numbers.</b> The regulations are real, but no lawyer has reviewed the guidance.</p></section>
+
+  <h3 id="portfolio">The portfolio in brief</h3>
+  <p id="brief"></p>
+  <div class="scroll"><table><tbody>
+    <tr><td class="w"><b>Legal entity</b></td><td>A company in the group. It has one ID, such as E0001, and a short name, such as PDUK. All of them consolidate to the holding company.</td></tr>
+    <tr><td class="w"><b>Limit</b></td><td>The most one entity may owe another for one product. The credit system holds it.</td></tr>
+    <tr><td class="w"><b>Used</b></td><td>How much of the limit is taken up now. <b>Available</b> is what is left, and never below zero.</td></tr>
+    <tr><td class="w"><b>Hard limit</b></td><td>Credit risk: money can be lost if the borrower fails.</td></tr>
+    <tr><td class="w"><b>Soft limit</b></td><td>Settlement risk that normally clears within days, and letters of comfort.</td></tr>
+    <tr><td class="w"><b>Exposure</b></td><td>What a deal puts at risk today. It is measured from the deal, so it can differ from the use the credit system records.</td></tr>
+    <tr><td class="w"><b>Ring fence</b></td><td>The line around the UK retail bank and its subsidiaries. Dealing across it must be on arm's length terms.</td></tr>
+    <tr><td class="w"><b>Intragroup</b></td><td>The rule set a limit falls under. One borrower can be in several, with a separate ID in each:
+      core UK group (CORE), non-core group non-trading (NCNT) and trading (NCTB), or no permission, lent to from inside (RFB) or outside (NRFB) the ring fence.</td></tr>
+    <tr><td class="w"><b>Accountable people</b></td><td>Each entity needs an accountable executive, a treasurer and signatories. Each limit and deal needs a risk owner and an accountable executive. None are recorded for this made-up bank, so they read “Not supplied”.</td></tr>
+  </tbody></table></div>
+
+  <h3 id="limits">Entity limits</h3>
+  <p><a href="limits.html">Open</a>. Shows the limits between the entities you choose: tree on the left, diagram and list on the right.</p>
+  <ul>
+    <li><b>Outer ring</b>: the holding company, because everything consolidates to it.</li>
+    <li><b>Next ring</b>: each legal entity. <b>Inner arcs</b>: its IDs, first as lender, then one per intragroup it borrows in.</li>
+    <li><b>Lines inside</b> run from lender to borrower. Colour is the intragroup and thickness is the limit. Grey lines are the rest of the group.</li>
+    <li><b>Lines outside the entities</b> link those you tick: blue if all inside the ring fence, green if not.</li>
+  </ul>
+  <p><b>To use it</b></p>
+  <ol>
+    <li>Click a card's button to open the level below. Tick two or more entities to compare them. Tick “+ subs” to include everything below one.</li>
+    <li>Narrow by limit type, product, intragroup, purpose, desk or use in the top bar.</li>
+    <li>Click any line, arc or intragroup to list only its limits. Click again to undo.</li>
+    <li>Point at anything for its figures. Scroll to zoom and drag to move.</li>
+  </ol>
+  <p><b>Diagram menu.</b> “Whole group” shows each entity once, so you see how relationships cross. “Split by intragroup” gives each intragroup its own part of the circle, so you see what each one holds. The limits are the same.</p>
+  <p><b>Take care.</b> Limits whose borrower cannot be matched to a live entity are counted in the note under the diagram, not drawn.</p>
+
+  <h3 id="limit">A limit's page</h3>
+  <p>Click a limit's number in the list. The page says what the limit is for, who runs it and who answers for it. These can be three different things:</p>
+  <ul>
+    <li><b>The lender</b> carries the risk.</li>
+    <li><b>The desk</b> runs the products under the limit. It is often treasury, acting <b>as agent</b> for a lender it does not belong to.</li>
+    <li><b>The people responsible</b>: a relationship manager and a credit officer for every intragroup limit, with a risk owner and an accountable executive above them.</li>
+  </ul>
+  <p>Use “Purpose” and “Run by” above the diagram to see, for example, only what treasury runs. Names with FAKE numbers are made up.</p>
+
+  <h3 id="data_entities">Data entities</h3>
+  <p><a href="data_entities.html">Open</a>. The same tree, with every ID each entity has in every system. Use it to trace a code back to a legal entity.</p>
+
+  <h3 id="entities">Legal entities</h3>
+  <p><a href="entities.html">Open</a>. A list to search and filter. Click a name for its page: purpose, activities, start date, owner, accountable people and ten largest Hard and Soft limits. Switch between lender and borrower. The last column opens the guidance for that limit.</p>
+
+  <h3 id="entity_tree">Entity tree and group by level</h3>
+  <p><a href="entity_tree.html">Tree</a>: click a card to open it, shift-click for its whole branch. <a href="radial.html">Group by level</a>: the holding company in the centre and one ring per level. Bubble size is the balance sheet.</p>
+
+  <h3 id="network">Exposure network, map and sizes</h3>
+  <ul>
+    <li><a href="network.html">Network</a>: who is exposed to whom, holder to counterparty. The matrix view gives the same as a grid.</li>
+    <li><a href="geo.html">Map</a>: the same exposures by place. Group entities sit in their city, outside clients in their country's financial centre.</li>
+    <li><a href="distribution.html">Size distribution</a>: how many exposures there are of each size, and how that has changed.</li>
+  </ul>
+  <p><b>Take care.</b> These pages show exposures, not limits. The menus show only the largest links until you choose All.</p>
+
+  <h3 id="waivers">Regulator permissions</h3>
+  <p><a href="waivers.html">Open</a>. Which permissions are in force, which entities each one names, and when it ends. The letters are examples written for this site. No regulator issued them.</p>
+
+  <h3 id="guidance">Regulatory guidance and audit</h3>
+  <ul>
+    <li><a href="guidance.html">Guidance</a>: how to apply the rules to a limit. Labels tell you what is a rule, what the PRA expects, and what is only a suggestion.</li>
+    <li><a href="regulation_audit.html">Audit</a>: pick a date to see which rules applied, with sources. A code such as AL-2 links the two.</li>
+  </ul>
+
+  <h3 id="index">Saving and sharing</h3>
+  <ul>
+    <li><b>Export HTML</b> saves the page as you see it. <b>CSV</b> saves its data. <b>PDF</b> prints it.</li>
+    <li>On Entity limits, the address bar keeps your choices, so you can bookmark or send a view.</li>
+    <li>Everything is at one business date, shown under each title. Nothing you do here changes the data.</li>
+  </ul>
+</article></div></main>
+<script src="data.js"></script>
+<script src="site.js"></script>
+<script src="common.js"></script>
+<script>
+(function () {
+  const { D, esc, gbp, topbar } = VBU, $ = id => document.getElementById(id);
+  topbar("How to use this site");
+  const live = D.entities, fence = live.filter(e => e.rfb).length, lands = new Set(live.map(e => e.country)).size;
+  $("brief").innerHTML = `${esc(VBU.roots[0].name)} and the companies below it: <b>${live.length}</b> legal entities in <b>${lands}</b> countries and territories, <b>${fence}</b> of them inside the UK ring fence, at ${esc(D.asOf)}. This site shows what they may lend each other, what they do lend, and which rules apply.`;
+  $("toc").innerHTML = [...document.querySelectorAll("article h3[id]")].map(h => `<a href="#${h.id}">${esc(h.textContent)}</a>`).join("");
+  if (location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView();
+})();
+</script>
+</body>
+</html>

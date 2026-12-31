@@ -1,5 +1,26 @@
 window.VB_REPORTS = [
  {
+  "group": "Regulation",
+  "title": "Regulatory guidance",
+  "href": "guidance.html",
+  "kind": "Page",
+  "note": "arm's length, large exposures, group permissions"
+ },
+ {
+  "group": "Regulation",
+  "title": "Regulation audit",
+  "href": "regulation_audit.html",
+  "kind": "Page",
+  "note": "which rule applied on any date, with evidence"
+ },
+ {
+  "group": "Legal entity structure",
+  "title": "Legal entities",
+  "href": "entities.html",
+  "kind": "Page",
+  "note": "purpose, start date and largest limits of each"
+ },
+ {
   "group": "Legal entity structure",
   "title": "Entity tree",
   "href": "entity_tree.html",
@@ -123,7 +144,7 @@ window.VB_REPORTS = [
   "title": "Regulator Permissions",
   "href": "waivers.html",
   "kind": "Page",
-  "note": "synthetic notices, entities per permission, register, expiry timeline"
+  "note": "written notices, entities per permission, register, expiry timeline"
  },
  {
   "group": "Regulator Permissions",

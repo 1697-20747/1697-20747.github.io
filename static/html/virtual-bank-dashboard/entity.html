@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Legal entity</title>
+<link rel="icon" href="icon.svg">
+<link rel="stylesheet" href="theme.css">
+<link rel="stylesheet" href="common.css">
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+<main class="site" id="main"></main>
+<script src="data.js"></script>
+<script src="profiles.js"></script>
+<script src="regulation.js"></script>
+<script src="site.js"></script>
+<script src="common.js"></script>
+<script>
+(function () {
+  const { D, byId, kids, esc, gbp, flag, topbar, params, ancestors } = VBU, P = window.VB_PROFILES, R = window.VB_REGULATION;
+  const id = params().get("id") || (VBU.roots[0] || {}).id, e = byId.get(id), p = P.entities[id], main = document.getElementById("main");
+  topbar(e ? e.name : "Legal entity");
+  if (!e || !p) {
+    main.innerHTML = `<section class="panel"><h2>No page for this entity</h2><p>${e ? `${esc(e.name)} is at level ${e.level}. Pages cover levels ${P.levels[0]} to ${P.levels[1]}.`
+      : `There is no live entity with the ID ${esc(id)} at ${esc(D.asOf)}.`}</p><p><a href="entities.html">All legal entities</a></p></section>`;
+    return;
+  }
+  const words = t => (t || "").replace(/_/g, " "), cap = s => s ? s[0].toUpperCase() + s.slice(1) : s;
+  const day = v => v ? new Date(v + "T00:00:00Z").toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }) : null;
+  const link = x => { const y = byId.get(x); return !y ? esc(x) : P.entities[x] ? `<a href="entity.html?id=${esc(x)}">${esc(y.name)}</a>` : esc(y.name); };
+  const topics = Object.fromEntries(R.guidance.map(t => [t.id, t.title]));
+  const SHORT = { "arms-length": "Arm's length", "core-uk-group": "Core UK group", "non-core-group": "Non-core group", "large-exposures": "Large exposures", "which-rules": "Check local rules" };
+  const FENCE = { WITHIN: ["Inside", "rfb"], CROSSING: ["Crossing", "cross"], OUTSIDE: ["Outside", "nrfb"] };
+  const up = ancestors(id).slice(1).reverse(), below = kids.get(id) || [], missing = '<span class="d">Not supplied</span>';
+  const roles = (e.roles || []).map(words);
+
+  main.innerHTML = `
+  <section class="head">
+    <div class="crumbs"><a href="entities.html">Legal entities</a>${up.map(x => " › " + link(x)).join("")}</div>
+    <h2>${flag(e.country)} ${esc(e.name)}</h2>
+    <p class="d"><span class="mono">${esc(e.id)}</span> · ${esc(e.mnemonic)} · level ${e.level} · <span class="tag ${e.rfb ? "rfb" : "nrfb"}">${e.rfb ? "Inside the ring fence" : "Outside the ring fence"}</span>
+      ${roles.map(r => `<span class="tag">${esc(cap(r))}</span>`).join(" ")}</p>
+    <p class="lead">${p.description ? esc(p.description) : missing}</p>
+  </section>
+  <div class="cols">
+    <section class="panel"><h2>Purpose in the group</h2><p>${p.purpose ? esc(p.purpose) : missing}</p>
+      <h2 style="margin-top:14px">What it does</h2>${p.activities.length ? `<ul>${p.activities.map(a => `<li>${esc(a)}</li>`).join("")}</ul>` : `<p>${missing}</p>`}</section>
+    <section class="panel"><h2>Facts</h2><dl>
+      <dt>Started</dt><dd>${day(p.incorporated) || missing}</dd>
+      ${p.joined ? `<dt>Joined the group</dt><dd>${day(p.joined)}</dd>` : ""}
+      <dt>Country of incorporation</dt><dd>${esc(e.countryName || e.country)}${e.city && e.city !== e.countryName ? `, ${esc(e.city)}` : ""}</dd>
+      <dt>Type</dt><dd>${esc(cap(words(e.type)) || "")}</dd>
+      <dt>Regulator</dt><dd>${e.regulator ? esc(e.regulator) : '<span class="d">None recorded</span>'}</dd>
+      <dt>Owner</dt><dd>${e.parent ? `${link(e.parent)}${e.pct == null ? "" : `, ${+e.pct.toFixed(2)}%${e.controlling ? "" : " (does not control)"}`}` : "Outside shareholders"}</dd>
+      <dt>Owns</dt><dd>${below.length ? `${below.length} direct ${below.length === 1 ? "subsidiary" : "subsidiaries"}` : "No group companies"}</dd>
+      <dt>Balance sheet</dt><dd>${gbp(e.assets)}</dd></dl></section>
+  </div>
+  <section class="panel" id="people"><h2>Accountable people</h2><div class="scroll"><table data-title="Accountable people"><thead><tr><th>Role</th><th>Answers for</th><th>Held by</th></tr></thead><tbody>
+    ${(p.roles || []).map(([k, st, who]) => { const r = P.roles[k]; return `<tr><td>${esc(r.name)}${r.required ? "" : '<div class="d">if the entity has one</div>'}</td><td>${esc(r.does)}</td>
+      <td>${who.length ? who.map(x => `<div>${x.name ? esc(x.name) + " · " : ""}<span class="mono">${esc(x.ref)}</span>${x.title ? " · " + esc(x.title) : ""}${x.authority_gbp == null ? "" : ` · up to ${gbp(x.authority_gbp)}`}</div>`).join("")
+        + ({ LEFT: '<div class="over">▲ someone here has left</div>', MORE_THAN_ONE: '<div class="over">▲ more than one person named</div>' }[st] || "") : missing}</td></tr>`; }).join("")}</tbody></table></div>
+    ${P.synthetic ? '<p class="d">None are recorded for this fictitious bank. A real bank fills these from its own systems.</p>' : ""}</section>
+  <div class="bar-row"><span class="d">Show limits where this entity is</span><span class="seg" id="side" role="group" aria-label="Side of the limit">
+    <button data-s="both" aria-pressed="true">Lender or borrower</button><button data-s="lender" aria-pressed="false">Lender</button><button data-s="borrower" aria-pressed="false">Borrower</button></span></div>
+  <section class="panel" id="Hard"></section>
+  <section class="panel" id="Soft"></section>
+  ${below.length ? `<section class="panel"><h2>Direct subsidiaries</h2><div class="scroll"><table><thead><tr><th>Entity</th><th>Type</th><th>Country</th><th class="n">Owned</th><th class="n">Balance sheet</th></tr></thead><tbody>
+    ${below.map(k => `<tr><td>${link(k.id)}</td><td>${esc(cap(words(k.type)))}</td><td>${flag(k.country)} ${esc(k.countryName || k.country)}</td><td class="n">${k.pct == null ? "–" : +k.pct.toFixed(2) + "%"}</td><td class="n">${gbp(k.assets)}</td></tr>`).join("")}</tbody></table></div></section>` : ""}
+  <section class="panel"><h2>Recorded changes</h2>${p.history.length ? `<div class="scroll"><table><tbody>${p.history.map(h => `<tr><td class="w">${day(h[0])}</td><td>${esc(h[1])}</td></tr>`).join("")}</tbody></table></div>`
+    : "<p>No change of name, country or owner in the entity master.</p>"}</section>
+  <p class="d">${P.synthetic ? "Fictitious bank: the description, dates and limits are made up." : `Profile from ${esc(p.source || "no source given")}, ${p.reviewed ? `confirmed ${day(p.reviewed)}` : "not reviewed"}.`}
+    Limits at ${day(P.asOf)}. ${P.unplaced.limits ? `${P.unplaced.limits} group limits name a borrower the credit system cannot match to a live entity, so they are on no page.` : ""}</p>`;
+
+  const ABOUT = { Hard: "Credit risk: loans, deposits, derivatives, guarantees and capital instruments. Money can be lost if the borrower fails.",
+                  Soft: "Settlement risk and letters of comfort. Settlement exposures normally clear within a day or two." };
+  function table(kind, side) {
+    const z = p.largest[kind][side], rows = z.top.map(i => P.limits[i]);
+    document.getElementById(kind).innerHTML = `<div class="phead"><h2>${kind} limits: ${z.n > P.top ? `${P.top} largest of ${z.n}` : z.n}</h2>
+      ${z.n ? `<span class="d">All ${z.n}: ${gbp(z.limit)} limit, ${gbp(z.used)} used</span>` : ""}</div><p class="d">${ABOUT[kind]}</p>` + (rows.length ? `<div class="scroll"><table data-title="${kind} limits">
+      <thead><tr><th>Lender</th><th>Borrower</th><th>Product</th><th class="n">Limit</th><th class="n">Used</th><th>Next review</th><th>Ring fence</th><th>Guidance</th></tr></thead><tbody>` + rows.map(x => {
+      const [f, c] = FENCE[x.fence], late = x.review && x.review < P.asOf;
+      return `<tr><td>${x.lender === id ? "This entity" : link(x.lender)}</td><td>${x.borrower === id ? "This entity" : link(x.borrower)}</td>
+        <td>${esc(x.product)}<div class="d">${esc(x.sub)} · <a class="mono" href="limit.html?id=${esc(x.id)}">${esc(x.id)}</a></div></td><td class="n">${gbp(x.limit)}</td>
+        <td class="n">${gbp(x.used)}<div class="${x.over ? "over" : "d"}">${x.over ? "▲ over limit" : x.limit ? Math.round(100 * x.used / x.limit) + "%" : ""}</div></td>
+        <td class="w">${esc(x.review || "–")}${late ? '<div class="over">▲ overdue</div>' : ""}</td><td><span class="tag ${c}">${f}</span></td>
+        <td><a href="guidance.html?topic=${esc(x.topic)}" title="${esc(topics[x.topic] || "")}">${esc(SHORT[x.topic] || x.topic)}</a>${x.notice ? `<div class="d mono">${esc(x.notice)}</div>` : ""}</td></tr>`;
+    }).join("") + "</tbody></table></div>" : `<p>No ${kind} intragroup limits ${side === "both" ? "" : `as ${side}`}.</p>`);
+  }
+  const draw = s => ["Hard", "Soft"].forEach(k => table(k, s));
+  document.getElementById("side").onclick = ev => {
+    const s = ev.target.dataset.s; if (!s) return;
+    document.querySelectorAll("#side button").forEach(b => b.setAttribute("aria-pressed", b.dataset.s === s));
+    draw(s);
+  };
+  draw("both");
+})();
+</script>
+</body>
+</html>
