@@ -53,7 +53,7 @@
       <dt>Acts</dt><dd>${i.as ? esc(i.as === "AGENT" ? "As agent" : "For itself") : none}${acts ? `, for ${ent(acts)}` : ""}</dd></dl>
       <div class="d">${VBT.note(i.as === "AGENT" ? "limit-desk-agent" : "limit-desk-own")}</div></section>
     <section class="panel"><h2>Size and use</h2><dl>
-      <dt>Limit</dt><dd>${gbp(lim)}</dd><dt>Used</dt><dd>${gbp(used)}${lim ? `, ${Math.round(100 * used / lim)}%` : ""}${over ? ' <span class="over">▲ over limit</span>' : ""}</dd>
+      <dt>Limit</dt><dd>${gbp(lim)}</dd><dt>Used</dt><dd>${gbp(used)}${lim ? `, ${Math.round(100 * used / lim)}%` : ""}${over ? ' <span class="over">▲ over limit</span>' : ""}${L.usedOn[id] ? ` <span class="d">oldest balance ${day(L.usedOn[id])}</span>` : ""}</dd>
       <dt>Available</dt><dd>${gbp(Math.max(0, lim - used))}</dd><dt>Deals using it</dt><dd>${n}</dd>
       <dt>Approved</dt><dd>${day(appr) || none}</dd><dt>Next review</dt><dd>${day(rev) || none}${late ? ' <span class="over">▲ overdue</span>' : ""}</dd></dl></section>
   </div>
@@ -63,7 +63,7 @@
   <section class="panel"><h2>Rules that apply</h2><p>${topic ? `<a href="guidance.html?topic=${esc(topic.id)}">${esc(topic.title)}</a>` : "The guidance here covers limits between live group entities."}</p>
     ${cap ? `<p class="d">Borrower's ID: <span class="mono">${esc(iid)}</span>, ${esc(L.capacities[cap].name)}.${notice ? ` Relies on notice <a class="mono" href="waivers.html">${esc(notice)}</a>.` : ""}</p>` : ""}
     ${L.wrong[id] ? `<p class="over">▲ ${esc(L.wrong[id])}</p>` : ""}</section>
-  <p class="d">${I.synthetic ? "Fictitious bank: this limit, its purpose, desk and people are made up. " : ""}At ${day(L.asOf)}.</p>`;
+  <p class="d">${I.synthetic ? "Fictitious bank: this limit, its purpose, desk and people are made up. " : ""}At ${day(L.asOf)}.${L.termsOn !== L.asOf ? ` Limit register of ${day(L.termsOn)}.` : ""}</p>`;
 })();
 </script>
 </body>

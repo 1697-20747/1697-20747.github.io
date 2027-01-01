@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What changed</title>
+<link rel="icon" href="icon.svg">
+<link rel="stylesheet" href="theme.css">
+<link rel="stylesheet" href="common.css">
+<link rel="stylesheet" href="site.css">
+<style>
+  .pickrow { display: flex; flex-wrap: wrap; gap: 12px 18px; align-items: flex-end; }
+  .pickrow .slide { flex: 1 1 260px; min-width: 0; display: flex; flex-direction: column; gap: 2px; font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+  .slide input { width: 100%; padding: 0; margin: 6px 0 2px; accent-color: var(--accent); background: transparent; border: 0; }
+  .slide .ends { display: flex; justify-content: space-between; text-transform: none; letter-spacing: 0; font-size: 12px; }
+  .quick { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+  .quick button { font-size: 12.5px; padding: 4px 10px; }
+  .quick button[aria-pressed="true"] { background: var(--grid); font-weight: 600; border-color: var(--accent); }
+  .stamps { margin-top: 12px; font-size: 13px; color: var(--ink-2); }
+  .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; }
+  .tile { background: var(--surface); border: 1px solid var(--ring); border-radius: 10px; padding: 10px 12px; }
+  .tile .k, .tile .s { color: var(--muted); font-size: 12px; }
+  .tile .v { font-size: 20px; font-weight: 600; margin-top: 2px; }
+  .kinds { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 10px; }
+  .kinds button { font-size: 12.5px; padding: 4px 10px; }
+  .kinds button[aria-pressed="true"] { background: var(--grid); font-weight: 600; border-color: var(--accent); }
+  .lv { white-space: nowrap; font-weight: 600; } .lv.act { color: var(--alert); } .lv.act::before { content: "● "; } .lv.watch::before { content: "○ "; }
+  .stamp { color: var(--muted); font-size: 12px; white-space: nowrap; }
+  .more { margin-top: 8px; }
+  tr.sum td { font-weight: 600; }
+  #made ul { margin: 0; padding-left: 16px; }
+  .mono.fp { min-width: 200px; overflow-wrap: anywhere; font-size: 12px; }
+</style>
+</head>
+<body>
+<main class="site">
+  <section class="panel"><h2 id="title">Compare with an earlier date</h2>
+    <div class="pickrow">
+      <label class="slide"><span>Drag to an earlier date</span><input type="range" id="slide" min="0" step="1"><span class="ends"><span id="first"></span><span id="last"></span></span></label>
+      <label class="ctl">Compare with <select id="since"></select></label>
+    </div>
+    <div class="quick" id="quick" role="group" aria-label="Common dates"></div>
+    <div class="stamps" id="stamps" aria-live="polite"></div></section>
+  <div class="tiles" id="tiles"></div>
+  <section class="panel"><h2>Needs attention now</h2><div class="kinds" id="kinds" role="group" aria-label="Show one kind"></div>
+    <div class="scroll"><table id="att" data-title="Needs attention"></table></div><div class="more" id="attmore"></div></section>
+  <section class="panel" id="p-total"><h2>Exposure: from then to now</h2><div class="d" data-note="changes-balances"></div>
+    <div class="scroll"><table id="bridge" data-title="Exposure from then to now, GBP"></table></div></section>
+  <section class="panel"><h2>Changes to records</h2><div class="scroll"><table id="reg" data-title="Changes to records"></table></div><div class="more" id="regmore"></div></section>
+  <section class="panel" id="p-pairs"><h2>Largest moves between group entities</h2><div class="scroll"><table id="pairs" data-title="Largest moves between group entities, GBP"></table></div><div class="more" id="pairsmore"></div></section>
+  <section class="panel" id="p-use"><h2>Largest moves in limit use</h2><p id="lost"></p><div class="scroll"><table id="use" data-title="Largest moves in limit use, GBP"></table></div><div class="more" id="usemore"></div></section>
+  <section class="panel"><h2>Where these figures come from</h2><div class="d" data-note="changes-source"></div>
+    <div class="scroll"><table id="made" data-title="How each date was published"></table></div><p class="d" id="example"></p></section>
+</main>
+<script src="data.js"></script>
+<script src="site.js"></script>
+<script src="text.js"></script>
+<script src="common.js"></script>
+<script src="regtext.js"></script>
+<script src="changes.js"></script>
+<script>
+(function () {
+  const X = window.VB_CHANGES, { gbp, esc, topbar, byId, params, mayExport } = VBU, $ = id => document.getElementById(id);
+  topbar("What changed");
+  const DATES = X.dates.map(d => d.date), held = new Map();
+  let S = null, kind = "new", want = null;
+  const day = d => new Date(d + "T00:00:00Z").toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
+  const span = (a, b) => !a ? "–" : a === b || !b ? day(a) : `${day(a)} to ${day(b)}`;
+  const signed = v => Math.round(v) === 0 ? "–" : (v > 0 ? "+" : "−") + gbp(Math.abs(v));
+  const num = n => n.toLocaleString("en-GB"), cell = (v, c) => `<td class="n${c ? " " + c : ""}">${v}</td>`;
+  const many = (n, one, more) => `${num(n)} ${n === 1 ? one : more || one + "s"}`;
+  const party = id => { const e = byId.get(id); return e ? `<a href="entity.html?id=${encodeURIComponent(id)}" title="${esc(e.name)}">${esc(e.mnemonic || e.name)}</a>` : esc(X.parties[id] || id); };
+  const limit = id => `<a class="mono" href="limit.html?id=${encodeURIComponent(id)}">${esc(id)}</a>`;
+  const product = c => esc(X.products[c] || c);
+  const RHYTHM = { traded: "Traded", other: "Loans, deposits and other" };
+
+  /** A long list shows its first rows, and a button for the rest. Everything is in the CSV export only once shown. */
+  function table(id, head, rows, none, first = 25) {
+    const open = held.get(id) === S?.date;
+    $(id).innerHTML = rows.length ? `<thead><tr>${head}</tr></thead><tbody>${(open ? rows : rows.slice(0, first)).join("")}</tbody>` : `<tbody><tr><td class="muted">${none}</td></tr></tbody>`;
+    const more = $(id + "more");
+    if (!more) return;
+    more.innerHTML = rows.length > first ? `<button type="button">${open ? "Show fewer" : `Show all ${num(rows.length)}`}</button>` : "";
+    if (more.firstChild) more.firstChild.onclick = () => { held.set(id, open ? null : S?.date); draw(); };
+  }
+
+  // ---- what needs attention -------------------------------------------------------------------------------------
+  const had = () => new Set(S ? S.had : []);
+  const figure = v => typeof v === "number" ? v.toLocaleString("en-GB", { maximumFractionDigits: v >= 1000 ? 0 : 2 }) : esc(v), order = Object.keys(X.kinds);
+  X.attention.sort((a, b) => (X.kinds[a.k].level === "act" ? 0 : 1) - (X.kinds[b.k].level === "act" ? 0 : 1) || order.indexOf(a.k) - order.indexOf(b.k) || (b.v || b.of || 0) - (a.v || a.of || 0));
+  function about(a) {
+    const two = a.e && a.e.length === 2 ? `${party(a.e[0])} to ${party(a.e[1])}` : a.e ? a.e.map(party).join(", ") : "";
+    switch (a.k) {
+      case "test_breach": case "test_near": return [`<a href="waivers.html">${esc(a.t)}</a>`, `${many(a.n, "item")}: ${a.items.map(i => `${party(i[0])}${i[1] == null ? "" : ` (${figure(i[1])} against ${figure(i[2])})`}`).join("; ")}${a.n > a.items.length ? "; …" : ""}`];
+      case "over_appetite": case "near_appetite": return [party(a.bank), `${gbp(a.v)} lent to its own group, against ${gbp(a.of)} (${a.status.replace(/_/g, " ")})`];
+      case "over_limit": return [limit(a.ref), `${two}, ${product(a.product)}: ${gbp(a.v)} used of ${gbp(a.of)}`];
+      case "review_due": case "review_overdue": return [limit(a.ref), `${two}, ${product(a.product)}, ${gbp(a.of)}: review due ${day(a.by)}`];
+      case "permission_ending": return [`<a href="waivers.html">${esc(a.ref)}</a>`, `${esc(a.t)}: ends ${day(a.by)}`];
+      case "person_left": return [limit(a.limit), `${two}: the ${esc(a.t)} (${esc(a.person)}) has left`];
+      default: return [esc(a.ref), esc(a.t)];
+    }
+  }
+  function attention() {
+    const old = had(), isNew = a => S && !old.has(`${a.k}|${a.ref}`), all = X.attention, fresh = all.filter(isNew);
+    if (!S && kind === "new") kind = "all";
+    const kinds = Object.entries(X.kinds).map(([k, v]) => [k, v.name, all.filter(a => a.k === k).length]).filter(k => k[2]);
+    $("kinds").innerHTML = [...(S ? [["new", `New since ${day(S.date)}`, fresh.length]] : []), ["all", "All", all.length], ...kinds]
+      .map(([k, n, c]) => `<button type="button" data-k="${k}" aria-pressed="${k === kind}">${esc(n)} (${num(c)})</button>`).join("");
+    $("kinds").onclick = e => { const k = e.target.dataset.k; if (k) { kind = k; attention(); } };
+    const rows = all.filter(a => kind === "all" || (kind === "new" ? isNew(a) : a.k === kind)).map(a => {
+      const [what, text] = about(a), lv = X.kinds[a.k].level;
+      return `<tr><td><span class="lv ${lv}">${lv === "act" ? "Act" : "Watch"}</span></td><td>${esc(X.kinds[a.k].name)}</td><td>${what}</td><td>${text}</td><td class="w">${!S ? "" : isNew(a) ? "<b>New</b>" : "Already there"}</td><td class="stamp">${day(a.on)}</td></tr>`;
+    });
+    table("att", "<th></th><th>Kind</th><th>What</th><th>Detail</th><th>Since then</th><th>Figures of</th>", rows, kind === "new" ? "Nothing new since that date." : "Nothing needs attention.");
+    return fresh.length;
+  }
+
+  // ---- the comparison --------------------------------------------------------------------------------------------
+  function bridge() {
+    const T = S.totals, K = ["from", "ended", "new", "moved", "fx", "to"];
+    $("p-total").hidden = !T.length;
+    const row = (t, cls) => `<tr class="${cls || ""}"><td>${t.scope ? `${t.scope === "INTRAGROUP" ? "Intragroup" : "External"}: ${RHYTHM[t.rhythm].toLowerCase()}` : "Total"}</td>${cell(gbp(t.from))}${K.slice(1, 5).map(k => cell(signed(t[k]))).join("")}${cell(gbp(t.to))}` +
+      `<td class="stamp">${t.scope ? `${span(...t.d0)} → ${span(...t.d1)}` : ""}</td>${cell(t.scope ? `${num(t.same)} of ${num(t.n1)}` : "")}</tr>`;
+    const sum = Object.fromEntries(K.map(k => [k, T.reduce((s, t) => s + t[k], 0)]));
+    table("bridge", `<th>Exposure</th><th class="n">${day(S.date)}</th><th class="n">Ended</th><th class="n">New deals</th><th class="n">Balances moved</th><th class="n">Exchange rates</th><th class="n">${day(X.asOf)}</th><th>Dates of the balances</th><th class="n">No newer balance</th>`,
+      T.length ? [...T.map(t => row(t)), row(sum, "sum")] : [], "");
+    return sum;
+  }
+  const WHAT = { entity: "Legal entity", branch: "Branch", credit_limit: "Limit", notice: "Written notice", permission: "Permission", coded_test: "Coded test", risk_appetite: "Risk appetite" };
+  function records() {
+    const val = (r, v) => v == null || v === "" ? "–" : r.f === "committed" ? (v ? "yes" : "no") : r.f === "limit" ? num(v) : esc(String(v).replace(/_/g, " "));
+    table("reg", "<th>Record</th><th>Which</th><th>Change</th><th>Was</th><th>Now</th>", S.register.map(r => {
+      const two = r.what === "credit_limit" ? ` ${party(r.e[0])} to ${party(r.e[1])}, ${product(r.t)}` : " " + esc(r.t || "");
+      return `<tr><td>${WHAT[r.what]}</td><td>${r.what === "credit_limit" && r.f !== "gone" ? limit(r.ref) : r.what === "entity" && byId.has(r.ref) ? party(r.ref) : `<span class="mono">${esc(r.ref)}</span>`}${two}</td><td>${r.f === "gone" ? "Withdrawn" : r.f === "added" ? "New" : esc(r.f[0].toUpperCase() + r.f.slice(1))}</td><td>${val(r, r.was)}</td><td>${val(r, r.now)}</td></tr>`;
+    }), "No entity, branch, limit, permission, test result or risk appetite position changed.");
+  }
+  function moves() {
+    $("p-pairs").hidden = !VB_SITE.access.exposures && !S.pairs.length;
+    table("pairs", "<th>Lender</th><th>Borrower</th><th>Kind</th><th class='n'>Then</th><th class='n'>Now</th><th class='n'>Change</th><th>Oldest balance, then → now</th>", S.pairs.map(p =>
+      `<tr><td>${party(p[0])}</td><td>${party(p[1])}</td><td>${RHYTHM[p[2]]}</td>${cell(gbp(p[3]))}${cell(gbp(p[4]))}${cell(signed(p[4] - p[3]))}<td class="stamp">${p[9] ? day(p[9]) : "–"} → ${p[10] ? day(p[10]) : "–"}</td></tr>`), `No pair moved by ${gbp(X.from)} or more.`, 15);
+    const lost = [X.now, X.dates.find(d => d.date === S.date)].filter(d => d && d.warned.some(w => w[0] === "feeds_lost"));
+    $("lost").innerHTML = lost.map(d => `<b>Take care.</b> On ${day(d.date)} some feeds were late, incomplete or missing (${esc(d.warned.find(w => w[0] === "feeds_lost")[4])}). A fall to zero may be missing data, not repayment.`).join("<br>");
+    table("use", "<th>Limit</th><th>Lender</th><th>Borrower</th><th>Product</th><th class='n'>Used then</th><th class='n'>Used now</th><th class='n'>Change</th><th class='n'>Limit now</th><th>Oldest balance, then → now</th>", S.use.map(u =>
+      `<tr><td>${limit(u[0])}</td><td>${party(u[1])}</td><td>${party(u[2])}</td><td>${product(u[3])}</td>${cell(gbp(u[4]))}${cell(gbp(u[5]), u[5] > u[7] + .5 ? "over" : "")}${cell(signed(u[5] - u[4]))}${cell(gbp(u[7]))}<td class="stamp">${day(u[8])} → ${day(u[9])}</td></tr>`), `No limit's use moved by ${gbp(X.from)} or more.`, 15);
+  }
+  function made() {
+    const two = [X.now, S && X.dates.find(d => d.date === S.date)].filter(Boolean);
+    table("made", "<th>Date</th><th>Published, UTC</th><th>Publishing run</th><th>Rules</th><th>Code</th><th>Warnings from the publishing checks</th><th>Fingerprint (SHA-256)</th>", two.map(d =>
+      `<tr><td class="w">${day(d.date)}</td><td class="w">${esc(d.published.replace("T", " ").slice(0, 16))}</td><td class="mono">${esc(d.id)}</td><td>${esc(d.rules)}</td><td class="mono">${esc(d.code || "")}</td><td>${d.warned.length ? `<ul>${d.warned.map(w => `<li>${esc(w[1])}: ${figure(w[2])} ${esc(w[3] || "")}${w[4] ? ` (${esc(w[4])})` : ""}</li>`).join("")}</ul>` : num(d.warnings)}</td><td class="mono fp">${esc(d.fingerprint)}</td></tr>`), "These figures are a preview. They have not been published, so there is no record of them.");
+  }
+
+  function draw() {
+    const fresh = attention(), tiles = [];
+    for (const id of ["reg", "pairs", "use", "p-total"]) $(id).closest(".panel").hidden = !S;
+    made();
+    if (S) {
+      const t = bridge(), lent = S.totals.length ? [["Exposure", signed(t.to - t.from), `${gbp(t.from)} to ${gbp(t.to)}`]] : [];
+      records(); moves();
+      const cleared = S.cleared.length;
+      tiles.push(["New items to look at", num(fresh), `${num(X.attention.length)} in all`], ["No longer on the list", num(cleared), "since then"], ...lent, ["Changes to records", num(S.register.length), "limits, entities, permissions, tests"]);
+      const d = r => { const z = S.totals.filter(x => x.rhythm === r && x.d1[0]); return z.length ? `<b>${RHYTHM[r]}</b>: balances of ${span(...z[0].d0)}, now ${span(...z[0].d1)}.` : ""; };
+      $("stamps").innerHTML = `Comparing <b>${day(S.date)}</b> with <b>${day(X.asOf)}</b>. ${d("traded")} ${d("other")}`;
+    }
+    $("tiles").innerHTML = tiles.map(([k, v, s]) => `<div class="tile"><div class="k">${esc(k)}</div><div class="v">${v}</div><div class="s">${esc(s)}</div></div>`).join("");
+  }
+
+  // ---- choosing the date: slider, list and shortcuts stay in step -----------------------------------------------
+  const loaded = new Map();
+  function choose(d) {
+    const i = DATES.indexOf(d);
+    want = d;
+    $("slide").value = i; $("since").value = d;
+    $("slide").setAttribute("aria-valuetext", day(d));
+    document.querySelectorAll("#quick button").forEach(b => b.setAttribute("aria-pressed", b.dataset.d === d));
+    try { history.replaceState(null, "", `?since=${d}`); } catch (e) { /* not allowed for a file */ }
+    if (loaded.has(d)) { S = loaded.get(d); draw(); return; }
+    const s = document.createElement("script");
+    s.src = `changes_${d}.js`;
+    s.onload = () => { loaded.set(d, window.VB_SINCE); if (want === d) { S = loaded.get(d); draw(); } };
+    s.onerror = () => { if (want === d) { S = null; draw(); $("stamps").textContent = `The figures for ${day(d)} could not be loaded.`; } };
+    document.head.appendChild(s);
+  }
+  const before = (n, working) => {
+    const t = new Date(X.asOf + "T00:00:00Z");
+    while (n > 0) { t.setUTCDate(t.getUTCDate() - 1); if (!working || (t.getUTCDay() % 6)) n--; }
+    return t.toISOString().slice(0, 10);
+  };
+  const near = d => DATES.filter(x => x <= d).pop(), month = X.asOf.slice(0, 7);
+  const QUICK = [["T-1", near(before(1, true)), "One working day before"], ["T-5", near(before(5, true)), "Five working days before"], ["T-30", near(before(30)), "30 calendar days before"],
+    ["Last month end", DATES.filter(d => d.slice(0, 7) < month).pop(), "The last date of the month before"], ["A year ago", DATES.filter(d => d.slice(0, 7) <= `${X.asOf.slice(0, 4) - 1}${X.asOf.slice(4, 7)}`).pop(), "The last date held for the same month a year ago, or before"]];
+  if (DATES.length) {
+    const monthEnd = (d, i) => d.slice(0, 7) !== (DATES[i + 1] || X.asOf).slice(0, 7);
+    DATES.map((d, i) => new Option(day(d) + (monthEnd(d, i) ? ", month end" : ""), d)).reverse().forEach(o => $("since").add(o));
+    $("slide").max = DATES.length - 1; $("slide").disabled = DATES.length < 2;
+    $("first").textContent = day(DATES[0]); $("last").textContent = day(DATES[DATES.length - 1]);
+    $("quick").innerHTML = QUICK.map(([n, d, t]) => `<button type="button" ${d ? `data-d="${d}" title="${t}: ${day(d)}"` : `disabled title="No date is held that far back"`}>${n}</button>`).join("");
+    $("quick").onclick = e => { const d = e.target.dataset.d; if (d) choose(d); };
+    $("slide").oninput = () => choose(DATES[+$("slide").value]);
+    $("since").onchange = () => choose($("since").value);
+    const asked = params().get("since");
+    choose(DATES.includes(asked) ? asked : DATES[DATES.length - 1]);
+  } else {
+    document.querySelector(".pickrow").innerHTML = "<p>No earlier date has been published yet, so there is nothing to compare with. Each date published from now on is kept.</p>";
+    draw();
+  }
+  $("example").innerHTML = X.synthetic ? VBT.note("changes-example") : "";
+})();
+</script>
+</body>
+</html>
