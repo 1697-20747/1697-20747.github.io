@@ -267,7 +267,7 @@
   const $ = id => document.getElementById(id);
   const root = D.entities.find(e => !e.parent);
   $("bank").textContent = root ? root.name : D.bank;
-  $("sub").textContent = `${D.bank} · as of ${D.asOf} · ruleset ${D.ruleset}${D.preview ? " · Preview: these figures have not passed the publishing checks" : ""}`;
+  $("sub").textContent = `${D.bank} · as of ${D.asOf} ${D.corrected ? ` · corrected ${D.corrected}` : ""} · ruleset ${D.ruleset}${D.preview ? " · Preview: these figures have not passed the publishing checks" : ""}`;
   const levels = new Set(D.entities.map(e => e.level)), countries = new Set(D.entities.map(e => e.country));
   const ig = D.intragroup.reduce((s, r) => s + r[5], 0), ex = D.external.reduce((s, r) => s + r[4], 0);
   const pairs = new Set(D.intragroup.map(r => r[0] + "|" + r[1])).size;

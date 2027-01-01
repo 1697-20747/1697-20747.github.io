@@ -155,6 +155,9 @@
     return !b || b[0] === D.asOf ? "" : b[0] === b[1] ? ` · balances of ${esc(b[0])}` : ` · balances of ${esc(b[0])} to ${esc(b[1])}`;
   }
 
+  /** Said on every page if the figures replaced others that had been published (ADR 0056). */
+  const correctedText = () => D.corrected ? ` · <a href="changes.html#p-fixed">corrected ${esc(D.corrected)}</a>` : "";
+
   /** Standard top bar with the return-to-menu button. */
   function topbar(title) {
     const bar = document.createElement("header");
@@ -163,7 +166,7 @@
       <a class="home" href="index.html" title="Return to the reporting menu">← Main menu</a>
       ${navMenu()}
       <div><h1>${esc(title)}</h1>
-      <div class="sub">${esc(D.bank)} · as of ${esc(D.asOf)}${stampText()} · ruleset ${esc(D.ruleset)}${D.preview ? " · <b>Preview: these figures have not passed the publishing checks</b>" : ""}</div></div>
+      <div class="sub">${esc(D.bank)} · as of ${esc(D.asOf)}${stampText()}${correctedText()} · ruleset ${esc(D.ruleset)}${D.preview ? " · <b>Preview: these figures have not passed the publishing checks</b>" : ""}</div></div>
       <div class="spacer"></div>${helpLink()}`;
     document.body.prepend(bar);
     notice(bar);

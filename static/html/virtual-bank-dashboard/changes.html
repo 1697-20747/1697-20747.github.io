@@ -28,6 +28,7 @@
   .stamp { color: var(--muted); font-size: 12px; white-space: nowrap; }
   .more { margin-top: 8px; }
   tr.sum td { font-weight: 600; }
+  #fixed .why { min-width: 220px; }
   #made ul { margin: 0; padding-left: 16px; }
   .mono.fp { min-width: 200px; overflow-wrap: anywhere; font-size: 12px; }
 </style>
@@ -49,6 +50,8 @@
   <section class="panel"><h2>Changes to records</h2><div class="scroll"><table id="reg" data-title="Changes to records"></table></div><div class="more" id="regmore"></div></section>
   <section class="panel" id="p-pairs"><h2>Largest moves between group entities</h2><div class="scroll"><table id="pairs" data-title="Largest moves between group entities, GBP"></table></div><div class="more" id="pairsmore"></div></section>
   <section class="panel" id="p-use"><h2>Largest moves in limit use</h2><p id="lost"></p><div class="scroll"><table id="use" data-title="Largest moves in limit use, GBP"></table></div><div class="more" id="usemore"></div></section>
+  <section class="panel" id="p-fixed"><h2>Dates corrected after they were published</h2><div class="d" data-note="changes-corrected"></div>
+    <div class="scroll"><table id="fixed" data-title="Dates corrected after they were published"></table></div></section>
   <section class="panel"><h2>Where these figures come from</h2><div class="d" data-note="changes-source"></div>
     <div class="scroll"><table id="made" data-title="How each date was published"></table></div><p class="d" id="example"></p></section>
 </main>
@@ -149,17 +152,28 @@
       `<tr><td class="w">${day(d.date)}</td><td class="w">${esc(d.published.replace("T", " ").slice(0, 16))}</td><td class="mono">${esc(d.id)}</td><td>${esc(d.rules)}</td><td class="mono">${esc(d.code || "")}</td><td>${d.warned.length ? `<ul>${d.warned.map(w => `<li>${esc(w[1])}: ${figure(w[2])} ${esc(w[3] || "")}${w[4] ? ` (${esc(w[4])})` : ""}</li>`).join("")}</ul>` : num(d.warnings)}</td><td class="mono fp">${esc(d.fingerprint)}</td></tr>`), "These figures are a preview. They have not been published, so there is no record of them.");
   }
 
+  /** Same list whatever date is chosen: a correction is part of the record. */
+  function corrected() {
+    const pair = v => v[0] === v[1] ? `${gbp(v[1])}, same` : `${gbp(v[0])} → ${gbp(v[1])}`, full = X.corrected.some(c => c.id);
+    table("fixed", "<th>Date</th><th>Corrected, UTC</th>" + (full ? "<th>Why</th><th>Approved by</th><th>Exposure</th><th>Limits</th><th>Limit use</th><th class='n'>Limits that differ</th><th class='n'>Deals that differ</th><th>Publishing run, replaced → now</th>" : ""), X.corrected.map(c =>
+      `<tr><td class="w">${day(c.date)}</td><td class="w">${esc(c.at.replace("T", " ").slice(0, 16))}</td>` + (!full ? "" : `<td class="why">${esc(c.why || "No reason was given")}</td><td class="mono">${esc(c.by || "–")}</td>` +
+        (c.d ? `<td class="w">${pair(c.d.exposure)}</td><td class="w">${pair(c.d.granted)}</td><td class="w">${pair(c.d.used)}</td>${cell(num(c.d.limits))}${cell(num(c.d.deals))}` : `<td>–</td><td>–</td><td>–</td>${cell("–")}${cell("–")}`) +
+        `<td class="mono">${esc(c.was)} → ${esc(c.id)}</td>`) + "</tr>"), "None of the dates on this page has been corrected since it was published.");
+  }
+
   function draw() {
     const fresh = attention(), tiles = [];
     for (const id of ["reg", "pairs", "use", "p-total"]) $(id).closest(".panel").hidden = !S;
-    made();
+    made(); corrected();
     if (S) {
       const t = bridge(), lent = S.totals.length ? [["Exposure", signed(t.to - t.from), `${gbp(t.from)} to ${gbp(t.to)}`]] : [];
       records(); moves();
       const cleared = S.cleared.length;
       tiles.push(["New items to look at", num(fresh), `${num(X.attention.length)} in all`], ["No longer on the list", num(cleared), "since then"], ...lent, ["Changes to records", num(S.register.length), "limits, entities, permissions, tests"]);
       const d = r => { const z = S.totals.filter(x => x.rhythm === r && x.d1[0]); return z.length ? `<b>${RHYTHM[r]}</b>: balances of ${span(...z[0].d0)}, now ${span(...z[0].d1)}.` : ""; };
-      $("stamps").innerHTML = `Comparing <b>${day(S.date)}</b> with <b>${day(X.asOf)}</b>. ${d("traded")} ${d("other")}`;
+      const fixed = [S.date, X.asOf].filter(z => X.corrected.some(c => c.date === z));
+      $("stamps").innerHTML = `Comparing <b>${day(S.date)}</b> with <b>${day(X.asOf)}</b>. ${d("traded")} ${d("other")}` +
+(fixed.length ? ` <b>${fixed.map(day).join(" and ")} ${fixed.length > 1 ? "were" : "was"} corrected</b> after first being published: <a href="#p-fixed">see what changed</a>.` : "");
     }
     $("tiles").innerHTML = tiles.map(([k, v, s]) => `<div class="tile"><div class="k">${esc(k)}</div><div class="v">${v}</div><div class="s">${esc(s)}</div></div>`).join("");
   }
