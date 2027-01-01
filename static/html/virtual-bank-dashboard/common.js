@@ -157,7 +157,7 @@
       <a class="home" href="index.html" title="Return to the reporting menu">← Main menu</a>
       ${navMenu()}
       <div><h1>${esc(title)}</h1>
-      <div class="sub">${esc(D.bank)} · as of ${esc(D.asOf)} · ruleset ${esc(D.ruleset)}</div></div>
+      <div class="sub">${esc(D.bank)} · as of ${esc(D.asOf)} · ruleset ${esc(D.ruleset)}${D.preview ? " · <b>Preview: these figures have not passed the publishing checks</b>" : ""}</div></div>
       <div class="spacer"></div>${helpLink()}`;
     document.body.prepend(bar);
     notice(bar);
