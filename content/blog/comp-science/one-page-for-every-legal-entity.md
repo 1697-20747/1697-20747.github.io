@@ -37,6 +37,7 @@ What is new:
 - **A short guide to each view**, linked from the top of every page.
 - **Regulatory guidance** on applying the rules to a limit, with arm's length
   dealing across the ring fence covered in most detail.
+- **Capital over time**: capital by type since 2000, and the total in today's prices
 - **Risk appetite**: how much each bank lends to its own group, beside the limit
   its board chooses and the higher cap the regulations set. The appetite figures
   are examples.
