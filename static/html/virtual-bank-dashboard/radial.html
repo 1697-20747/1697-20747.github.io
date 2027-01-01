@@ -54,7 +54,9 @@
 </main>
 <script src="data.js"></script>
 <script src="site.js"></script>
+<script src="text.js"></script>
 <script src="common.js"></script>
+<script src="regtext.js"></script>
 <script>
 (function () {
   const { D, byId, kids, roots, flag, gbp, esc, params, ancestors, entityTip, tip, topbar, panZoom, el } = VBU;
@@ -181,10 +183,7 @@
       <h2>Largest balance sheets</h2>
       <table class="data"><tbody>${big.map(e => `<tr><td>${flag(e.country)} <span class="mono">${esc(e.id)}</span> ${esc(e.name)}</td><td class="num">${gbp(e.assets)}</td></tr>`).join("")}</tbody></table>
       <h2>Reading this view</h2>
-      <p>The ultimate parent is at the centre; each ring outwards is one level down the ownership hierarchy. Each entity's angle
-      is inside its parent's share of the circle, so a branch stays together. Bubble area: ${esc(D.sizeBasis)}. Entity
-      balance sheets are solo, so they overlap (a parent's assets include its investments in subsidiaries).</p>
-      <p>Click a bubble to show its path to the group and its branch.</p>`;
+      ${VBT.note("rings")}`;
   }
 
   function table() {

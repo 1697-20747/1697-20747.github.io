@@ -37,6 +37,11 @@ What is new:
 - **A short guide to each view**, linked from the top of every page.
 - **Regulatory guidance** on applying the rules to a limit, with arm's length
   dealing across the ring fence covered in most detail.
+- **Risk appetite**: how much each bank lends to its own group, beside the limit
+  its board chooses and the higher cap the regulations set. The appetite figures
+  are examples.
+- **Branches**, shown or hidden with one switch. A branch is the legal entity
+  itself in another place, so it is never drawn as a company of its own.
 - **A regulation audit**: pick a date and see which rules applied, with the
   source and evidence for each.
 

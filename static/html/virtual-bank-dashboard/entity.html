@@ -15,15 +15,17 @@
 <script src="profiles.js"></script>
 <script src="regulation.js"></script>
 <script src="site.js"></script>
+<script src="text.js"></script>
 <script src="common.js"></script>
+<script src="regtext.js"></script>
 <script>
 (function () {
   const { D, byId, kids, esc, gbp, flag, topbar, params, ancestors } = VBU, P = window.VB_PROFILES, R = window.VB_REGULATION;
   const id = params().get("id") || (VBU.roots[0] || {}).id, e = byId.get(id), p = P.entities[id], main = document.getElementById("main");
   topbar(e ? e.name : "Legal entity");
   if (!e || !p) {
-    main.innerHTML = `<section class="panel"><h2>No page for this entity</h2><p>${e ? `${esc(e.name)} is at level ${e.level}. Pages cover levels ${P.levels[0]} to ${P.levels[1]}.`
-      : `There is no live entity with the ID ${esc(id)} at ${esc(D.asOf)}.`}</p><p><a href="entities.html">All legal entities</a></p></section>`;
+    main.innerHTML = `<section class="panel"><h2>No page for this entity</h2><p>${e?.nameOnly ? `You are not cleared for ${esc(e.name)}, so only its name is shown.` : e ? `${esc(e.name)} is at level ${e.level}. Pages cover levels ${P.levels[0]} to ${P.levels[1]}.`
+      : `There is no live entity with the ID ${esc(id)} at ${esc(D.asOf)}${window.VB_SITE?.access.entities === "own" ? " that you may see" : ""}.`}</p><p><a href="entities.html">All legal entities</a></p></section>`;
     return;
   }
   const words = t => (t || "").replace(/_/g, " "), cap = s => s ? s[0].toUpperCase() + s.slice(1) : s;
@@ -33,6 +35,7 @@
   const SHORT = { "arms-length": "Arm's length", "core-uk-group": "Core UK group", "non-core-group": "Non-core group", "large-exposures": "Large exposures", "which-rules": "Check local rules" };
   const FENCE = { WITHIN: ["Inside", "rfb"], CROSSING: ["Crossing", "cross"], OUTSIDE: ["Outside", "nrfb"] };
   const up = ancestors(id).slice(1).reverse(), below = kids.get(id) || [], missing = '<span class="d">Not supplied</span>';
+  const places = VBU.branchesOf.get(id) || [];
   const roles = (e.roles || []).map(words);
 
   main.innerHTML = `
@@ -54,33 +57,36 @@
       <dt>Regulator</dt><dd>${e.regulator ? esc(e.regulator) : '<span class="d">None recorded</span>'}</dd>
       <dt>Owner</dt><dd>${e.parent ? `${link(e.parent)}${e.pct == null ? "" : `, ${+e.pct.toFixed(2)}%${e.controlling ? "" : " (does not control)"}`}` : "Outside shareholders"}</dd>
       <dt>Owns</dt><dd>${below.length ? `${below.length} direct ${below.length === 1 ? "subsidiary" : "subsidiaries"}` : "No group companies"}</dd>
+      <dt>Branches</dt><dd>${places.length ? `<a href="#branches">${places.length}</a>` : "None"}</dd>
       <dt>Balance sheet</dt><dd>${gbp(e.assets)}</dd></dl></section>
   </div>
   <section class="panel" id="people"><h2>Accountable people</h2><div class="scroll"><table data-title="Accountable people"><thead><tr><th>Role</th><th>Answers for</th><th>Held by</th></tr></thead><tbody>
     ${(p.roles || []).map(([k, st, who]) => { const r = P.roles[k]; return `<tr><td>${esc(r.name)}${r.required ? "" : '<div class="d">if the entity has one</div>'}</td><td>${esc(r.does)}</td>
       <td>${who.length ? who.map(x => `<div>${x.name ? esc(x.name) + " · " : ""}<span class="mono">${esc(x.ref)}</span>${x.title ? " · " + esc(x.title) : ""}${x.authority_gbp == null ? "" : ` · up to ${gbp(x.authority_gbp)}`}</div>`).join("")
         + ({ LEFT: '<div class="over">▲ someone here has left</div>', MORE_THAN_ONE: '<div class="over">▲ more than one person named</div>' }[st] || "") : missing}</td></tr>`; }).join("")}</tbody></table></div>
-    ${P.synthetic ? '<p class="d">None are recorded for this fictitious bank. A real bank fills these from its own systems.</p>' : ""}</section>
+    ${P.synthetic ? `<div class="d">${VBT.note("people-missing")}</div>` : ""}</section>
   <div class="bar-row"><span class="d">Show limits where this entity is</span><span class="seg" id="side" role="group" aria-label="Side of the limit">
     <button data-s="both" aria-pressed="true">Lender or borrower</button><button data-s="lender" aria-pressed="false">Lender</button><button data-s="borrower" aria-pressed="false">Borrower</button></span></div>
   <section class="panel" id="Hard"></section>
   <section class="panel" id="Soft"></section>
   ${below.length ? `<section class="panel"><h2>Direct subsidiaries</h2><div class="scroll"><table><thead><tr><th>Entity</th><th>Type</th><th>Country</th><th class="n">Owned</th><th class="n">Balance sheet</th></tr></thead><tbody>
     ${below.map(k => `<tr><td>${link(k.id)}</td><td>${esc(cap(words(k.type)))}</td><td>${flag(k.country)} ${esc(k.countryName || k.country)}</td><td class="n">${k.pct == null ? "–" : +k.pct.toFixed(2) + "%"}</td><td class="n">${gbp(k.assets)}</td></tr>`).join("")}</tbody></table></div></section>` : ""}
+  ${places.length ? `<section class="panel" id="branches"><h2>Branches</h2><p>${esc(e.name)} itself, acting in other places. They are not legal entities and not in the legal structure. Their limits are already in the figures above. Flags: the legal entity's country, then the branch's.</p>
+    <div class="scroll"><table data-title="Branches"><thead><tr><th>Branch</th><th>Country</th><th>ID</th><th class="n">Limits to it</th><th class="n">Total</th><th class="n">Limits from it</th><th class="n">Total</th></tr></thead><tbody>
+    ${places.map(b => { const x = P.branches[b.id] || { to: [0, 0], from: [0, 0] }; return `<tr><td>${VBU.branchTag(b.id)}</td><td>${esc(b.countryName || b.country)}</td><td class="mono">${esc(b.id)}</td><td class="n">${x.to[0]}</td><td class="n">${gbp(x.to[1])}</td><td class="n">${x.from[0]}</td><td class="n">${gbp(x.from[1])}</td></tr>`; }).join("")}</tbody></table></div></section>` : ""}
   <section class="panel"><h2>Recorded changes</h2>${p.history.length ? `<div class="scroll"><table><tbody>${p.history.map(h => `<tr><td class="w">${day(h[0])}</td><td>${esc(h[1])}</td></tr>`).join("")}</tbody></table></div>`
     : "<p>No change of name, country or owner in the entity master.</p>"}</section>
   <p class="d">${P.synthetic ? "Fictitious bank: the description, dates and limits are made up." : `Profile from ${esc(p.source || "no source given")}, ${p.reviewed ? `confirmed ${day(p.reviewed)}` : "not reviewed"}.`}
     Limits at ${day(P.asOf)}. ${P.unplaced.limits ? `${P.unplaced.limits} group limits name a borrower the credit system cannot match to a live entity, so they are on no page.` : ""}</p>`;
 
-  const ABOUT = { Hard: "Credit risk: loans, deposits, derivatives, guarantees and capital instruments. Money can be lost if the borrower fails.",
-                  Soft: "Settlement risk and letters of comfort. Settlement exposures normally clear within a day or two." };
+  const ABOUT = { Hard: VBT.note("hard-limits"), Soft: VBT.note("soft-limits") };
   function table(kind, side) {
     const z = p.largest[kind][side], rows = z.top.map(i => P.limits[i]);
     document.getElementById(kind).innerHTML = `<div class="phead"><h2>${kind} limits: ${z.n > P.top ? `${P.top} largest of ${z.n}` : z.n}</h2>
-      ${z.n ? `<span class="d">All ${z.n}: ${gbp(z.limit)} limit, ${gbp(z.used)} used</span>` : ""}</div><p class="d">${ABOUT[kind]}</p>` + (rows.length ? `<div class="scroll"><table data-title="${kind} limits">
+      ${z.n ? `<span class="d">All ${z.n}: ${gbp(z.limit)} limit, ${gbp(z.used)} used</span>` : ""}</div><div class="d">${ABOUT[kind]}</div>` + (rows.length ? `<div class="scroll"><table data-title="${kind} limits">
       <thead><tr><th>Lender</th><th>Borrower</th><th>Product</th><th class="n">Limit</th><th class="n">Used</th><th>Next review</th><th>Ring fence</th><th>Guidance</th></tr></thead><tbody>` + rows.map(x => {
       const [f, c] = FENCE[x.fence], late = x.review && x.review < P.asOf;
-      return `<tr><td>${x.lender === id ? "This entity" : link(x.lender)}</td><td>${x.borrower === id ? "This entity" : link(x.borrower)}</td>
+      return `<tr><td>${x.lender === id ? "This entity" : link(x.lender)}${x.lenderBranch ? `<div>${VBU.branchTag(x.lenderBranch)}</div>` : ""}</td><td>${x.borrower === id ? "This entity" : link(x.borrower)}${x.borrowerBranch ? `<div>${VBU.branchTag(x.borrowerBranch)}</div>` : ""}</td>
         <td>${esc(x.product)}<div class="d">${esc(x.sub)} · <a class="mono" href="limit.html?id=${esc(x.id)}">${esc(x.id)}</a></div></td><td class="n">${gbp(x.limit)}</td>
         <td class="n">${gbp(x.used)}<div class="${x.over ? "over" : "d"}">${x.over ? "▲ over limit" : x.limit ? Math.round(100 * x.used / x.limit) + "%" : ""}</div></td>
         <td class="w">${esc(x.review || "–")}${late ? '<div class="over">▲ overdue</div>' : ""}</td><td><span class="tag ${c}">${f}</span></td>
@@ -94,6 +100,7 @@
     draw(s);
   };
   draw("both");
+  if (location.hash === "#branches") document.getElementById("branches")?.scrollIntoView();
 })();
 </script>
 </body>

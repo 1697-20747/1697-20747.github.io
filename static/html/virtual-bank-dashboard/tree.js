@@ -1,13 +1,18 @@
 /* The legal entity tree, left to right by level: used by entity_tree.html and limits.html.
    VBU.tree(host, { colw, cardw, pick, below(entity), onChange(visibleIds, pickedIds, subsIds) }). With `pick`, each card
-   has a tick box, and one with children a second: "+ subs", to take in everything below it. `below` returns { html, h } to show more under a card's name, h pixels high, or null. */
+   has a tick box, and one with children a second: "+ subs", to take in everything below it. `below` returns { html, h } to show more under a card's name, h pixels high, or null.
+   Branches hang below the card of their legal entity as one call-out, not as cards: they are not on a level (ADR 0049). With `pick` each has a tick box, given to onChange as a fourth list.
+   opt.branches: shown at the start or not; opt.branchNote(branch), opt.branchMore(branch): words at the end of its row, and a row for its tip; opt.onBranch(branch): what a click does, else the entity's page. */
 (function () {
 VBU.tree = function (host, opt) {
   opt = opt || {};
   const { D, byId, kids, roots, flag, esc, entityTip, tip, el } = VBU;
   const COLW = opt.colw || 300, CARDW = opt.cardw || 264, CARDH = 48, ROWH = 58, PADX = 16, TOP = 44;
+  const BRROW = 20, BRTOP = 30, BRGAP = 9;               // a call-out: each row, its heading with padding, the space above it
+  let showBr = !!opt.branches, brSel = null;
+  const placesOf = e => showBr ? VBU.branchesOf.get(e.id) || [] : [];
   const maxLevel = Math.max(...D.entities.map(e => e.level));
-  const open = new Set(), picked = new Set(), subs = new Set(), cards = new Map(), pos = new Map();
+  const open = new Set(), picked = new Set(), subs = new Set(), places = new Set(), cards = new Map(), pos = new Map();
   host.dataset.tree = "";
   host.classList.toggle("pick", !!opt.pick);
   host.innerHTML = '<div class="canvas"><div class="cols"></div><div class="guides"></div><svg class="links"></svg></div>';
@@ -26,15 +31,18 @@ VBU.tree = function (host, opt) {
     canvas.querySelector(".guides").appendChild(g);
   }
   const inOrder = ids => VBU.dfs().map(e => e.id).filter(id => ids.has(id));
-  function changed() { if (opt.onChange) opt.onChange(inOrder(pos), inOrder(picked), inOrder(subs)); }
+  function changed() { if (opt.onChange) opt.onChange(inOrder(pos), inOrder(picked), inOrder(subs), inOrder(pos).flatMap(id => (VBU.branchesOf.get(id) || []).map(b => b.id)).filter(b => places.has(b))); }
   const covered = id => { for (let p = byId.get(id)?.parent; p; p = byId.get(p)?.parent) if (subs.has(p)) return true; return false; };
   function marks() {
-    host.classList.toggle("picking", picked.size > 0);
+    host.classList.toggle("picking", picked.size + places.size > 0);
     for (const [id, d] of cards) {
       d.classList.toggle("picked", picked.has(id));
       const pk = d.querySelector(".pk");
       if (pk) pk.checked = picked.has(id);
       d.classList.toggle("covered", covered(id));
+      const ps = d.querySelectorAll(".brs .bk");
+      ps.forEach(x => { x.checked = places.has(x.value); });
+      d.classList.toggle("held", [...ps].some(x => x.checked));
       const sb = d.querySelector(".sb input");
       if (sb) sb.checked = subs.has(id);
     }
@@ -52,7 +60,7 @@ VBU.tree = function (host, opt) {
     const shift = (e, dy) => { pos.get(e.id).y += dy; if (open.has(e.id)) (kids.get(e.id) || []).forEach(k => shift(k, dy)); };
     const place = e => {
       const ch = open.has(e.id) ? (kids.get(e.id) || []) : [];
-      const more = opt.below ? opt.below(e) : null, h = CARDH + (more ? more.h : 0), full = h + ROWH - CARDH;
+      const more = opt.below ? opt.below(e) : null, h = CARDH + (more ? more.h : 0), br = placesOf(e).length, full = h + (br ? BRGAP + BRTOP + br * BRROW : 0) + ROWH - CARDH;
       const start = next;
       let y = start;
       if (ch.length) {
@@ -81,6 +89,24 @@ VBU.tree = function (host, opt) {
     d.style.width = CARDW + "px";
     const more = pos.get(e.id).more;
     if (more) d.insertAdjacentHTML("beforeend", more.html);
+    const list = placesOf(e);
+    if (list.length) {
+      const c = document.createElement("div");
+      c.className = "brs";
+      c.setAttribute("role", "note");
+      c.setAttribute("aria-label", `Branches of ${e.name}`);
+      c.innerHTML = `<div class="h"><b>${list.length === 1 ? "Branch" : "Branches"}</b> ${esc(e.id)} in other places</div>` + list.map(b =>
+        `<div class="b">${opt.pick ? `<input type="checkbox" class="bk" value="${esc(b.id)}" aria-label="Pick the ${esc(VBU.branchName(b))} of ${esc(e.id)}">` : ""}<a href="entity.html?id=${esc(e.id)}#branches" data-b="${esc(b.id)}">${VBU.branchFlags(b)}<span class="pl">${esc(b.city || b.countryName || b.country)}</span><span class="t">${esc(opt.branchNote ? opt.branchNote(b) : b.id)}</span></a></div>`).join("");
+      c.addEventListener("change", ev => { const x = ev.target; if (x.checked) places.add(x.value); else places.delete(x.value); marks(); changed(); });
+      c.addEventListener("click", ev => {
+        ev.stopPropagation();                            // not a click on the card
+        const id = ev.target.closest("a")?.dataset.b;
+        if (id && opt.onBranch) { ev.preventDefault(); opt.onBranch(VBU.branches.get(id)); }
+      });
+      c.addEventListener("keydown", ev => ev.stopPropagation());
+      c.addEventListener("mousemove", ev => { ev.stopPropagation(); const id = ev.target.closest("a")?.dataset.b; const b = VBU.branches.get(id); tip(b ? VBU.branchTip(b, opt.branchMore && opt.branchMore(b)) : null, ev); });
+      d.appendChild(c);
+    }
     const pk = d.querySelector(".pk");
     if (pk) {
       pk.checked = picked.has(e.id);
@@ -95,7 +121,7 @@ VBU.tree = function (host, opt) {
     d.addEventListener("click", ev => toggle(e, ev.shiftKey));
     d.addEventListener("keydown", ev => { if (ev.target !== d) return; if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); toggle(e, ev.shiftKey); } });
     d.addEventListener("mousemove", ev => tip(entityTip(e,
-      n ? `<tr><td class="k">Children</td><td>${n} direct</td></tr>` : ""), ev));
+      (n ? `<tr><td class="k">Children</td><td>${n} direct</td></tr>` : "") + (VBU.branchesOf.has(e.id) ? `<tr><td class="k">Branches</td><td>${VBU.branchesOf.get(e.id).length}</td></tr>` : "")), ev));
     d.addEventListener("mouseleave", () => tip(null));
     return d;
   }
@@ -116,7 +142,7 @@ VBU.tree = function (host, opt) {
     const height = layout();
     const vis = new Set(pos.keys());
     // remove hidden
-    for (const [id, d] of cards) if (!vis.has(id)) { d.remove(); cards.delete(id); picked.delete(id); subs.delete(id); }
+    for (const [id, d] of cards) if (!vis.has(id)) { d.remove(); cards.delete(id); picked.delete(id); subs.delete(id); (VBU.branchesOf.get(id) || []).forEach(b => places.delete(b.id)); }
     // add / move visible
     const fresh = [];
     for (const id of vis) {
@@ -183,16 +209,20 @@ VBU.tree = function (host, opt) {
     d.classList.add("hit");
     setTimeout(() => d.classList.remove("hit"), 2500);
   }
+  function redraw() { for (const d of cards.values()) d.remove(); cards.clear(); render(); }
   let findBox = null;
   return {
     openIds: () => inOrder(open),
     pickedIds: () => inOrder(picked),
     /** Draw the cards again, after what `below` returns has changed. */
-    refresh() { for (const d of cards.values()) d.remove(); cards.clear(); render(); },
-    clearPicks() { picked.clear(); subs.clear(); marks(); changed(); },
-    /** Wire the page's own controls: depth select, expand all, collapse, find box and its datalist. */
+    refresh: redraw,
+    branchesShown: () => showBr,
+    clearPicks() { picked.clear(); subs.clear(); places.clear(); marks(); changed(); },
+    /** Wire the page's own controls: show or hide branches, depth select, expand all, collapse, find box and its datalist. */
     controls(c) {
-      depthSel = c.depth; findBox = c.find;
+      depthSel = c.depth; findBox = c.find; brSel = c.branches;
+      if (brSel && !VBU.branches.size) brSel.closest("label").style.display = "none";
+      else if (brSel) brSel.onchange = () => { showBr = brSel.checked; if (!showBr) places.clear(); redraw(); };
       for (let l = 0; l <= maxLevel; l++) depthSel.add(new Option(l === 0 ? "0 (group only)" : String(l), l));
       for (const e of D.entities) c.list.appendChild(new Option(`${e.id} ${e.name}`));
       depthSel.onchange = () => openTo(+depthSel.value);
@@ -200,12 +230,16 @@ VBU.tree = function (host, opt) {
       c.none.onclick = () => openTo(0);
       findBox.addEventListener("change", () => find(findBox.value));
     },
-    /** First drawing, from the URL: open=ids, pick=ids, subs=ids, depth=n, find=text. */
+    /** First drawing, from the URL: open=ids, pick=ids, subs=ids, depth=n, branches=1 or 0, find=text. */
     start(q, depth) {
+      if (q.has("branches")) showBr = q.get("branches") === "1";
+      if (brSel) brSel.checked = showBr;
       const ids = k => (q.get(k) || "").split(",").filter(id => byId.has(id));
       if (opt.pick) for (const id of ids("pick")) { picked.add(id); reveal(id); }
+      if (opt.pick) for (const b of (q.get("pick") || "").split(",").filter(x => VBU.branches.has(x))) { places.add(b); reveal(VBU.branches.get(b).e); showBr = true; }
+      if (brSel) brSel.checked = showBr;
       for (const id of ids("subs")) if (picked.has(id) && kids.has(id)) subs.add(id);
-      if (q.has("open") || picked.size) {
+      if (q.has("open") || picked.size + places.size) {
         ids("open").forEach(id => { if (kids.has(id)) { open.add(id); reveal(id); } });
         if (depthSel) depthSel.selectedIndex = -1;      // a hand-picked shape, not a level
         render();

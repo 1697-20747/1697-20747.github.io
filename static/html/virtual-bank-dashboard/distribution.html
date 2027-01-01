@@ -49,9 +49,9 @@
 <main>
   <div class="tiles" id="tiles"></div>
   <div class="charts">
-    <div class="panel"><h2>Number of exposures per size band</h2><p>Log scale, so a single exposure far out in the tail still shows.</p>
+    <div class="panel"><h2>Number of exposures per size band</h2><div data-note="sizes-number"></div>
       <svg class="h" id="c-n" role="img" aria-label="Histogram: number of exposures per size band"></svg></div>
-    <div class="panel"><h2>£ per size band</h2><p>Where the money sits: a fat tail puts it in the right-hand bands.</p>
+    <div class="panel"><h2>£ per size band</h2><div data-note="sizes-amount"></div>
       <svg class="h" id="c-g" role="img" aria-label="Histogram: pounds per size band"></svg></div>
   </div>
   <div class="leg" id="leg"></div>
@@ -62,7 +62,9 @@
 <div id="tip"></div>
 <script src="data.js"></script>
 <script src="site.js"></script>
+<script src="text.js"></script>
 <script src="common.js"></script>
+<script src="regtext.js"></script>
 <script src="dist.js"></script>
 <script>
 (function () {

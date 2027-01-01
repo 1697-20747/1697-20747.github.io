@@ -11,6 +11,7 @@ VBU.entityView = function (start) {
   <div class="controls">
     <label class="switch"><input type="checkbox" role="switch" id="on"> Show limits</label>
     <label class="switch"><input type="checkbox" role="switch" id="ids"> Show IDs</label>
+    <label class="switch" title="A branch is the legal entity itself in another place. The legal structure has none, so they are off to start with"><input type="checkbox" role="switch" id="branches"> Show branches</label>
     <label class="switch lim" title="Switch the list off to give the diagram the whole panel"><input type="checkbox" role="switch" id="lst"> Show list</label>
     <label class="switch" id="sysw"><input type="checkbox" role="switch" id="sys"> System records</label>
     <label class="ctl">Expand to level <select id="depth"></select></label>
@@ -27,6 +28,8 @@ VBU.entityView = function (start) {
     <label class="ctl lim">Product <select id="product"><option value="">All products</option></select></label>
     <label class="ctl lim">Purpose <select id="purpose"><option value="">All purposes</option></select></label>
     <label class="ctl lim">Run by <select id="desk"><option value="">Any desk</option></select></label>
+    <label class="ctl lim" id="brw">With a branch <select id="branch"><option value="">All limits</option><option value="to">Borrower's branch</option><option value="from">Lender's branch</option>
+      <option value="any">Either side</option><option value="none">No branch</option></select></label>
     <label class="ctl lim">Use <select id="use"><option value="">Any</option><option value="over">Over limit</option>
       <option value="near">90% used or more</option><option value="none">Nothing drawn</option></select></label>
     <label class="ctl lim">Diagram <select id="view"><option value="">Whole group</option><option value="ig">Split by intragroup</option></select></label>
@@ -66,7 +69,8 @@ VBU.entityView = function (start) {
     const kind = !x ? "IG" : x[1] === "EXTERNAL" ? "EXT" : "LOST";
     const i = kind === "IG" ? inst.get(iid) : null, cap = kind === "EXT" ? "EXT" : i ? i.cap : null;
     const to = kind === "EXT" ? EXT : kind === "IG" ? (i ? i.id : lend(c)) : null;
-    return { id, h, c, p, pname, type, sub, lim, used, n, com, appr, rev, kind, cap, notice, ...VBU.limitInfo(id), iid: i ? i.id : "",
+    const [lb, bb] = L.branchOf[id] || [];
+    return { id, lb, bb, brFault: L.branchFaults[id], h, c, p, pname, type, sub, lim, used, n, com, appr, rev, kind, cap, notice, ...VBU.limitInfo(id), iid: i ? i.id : "",
              cname: x ? x[0] : byId.get(c)?.name || c, why: x ? x[3] : "", wrong: L.wrong[id],
              free: Math.max(0, lim - used), pct: lim ? used / lim : 0, over: used > lim + 0.01, to,
              key: to && h + ">" + to };
@@ -80,7 +84,11 @@ VBU.entityView = function (start) {
   const holdId = c => `${HOLD.id}-G-${c}`;                               // its consolidation ID for an intragroup: made here, not held in CRS
   const byInst = new Map();
   for (const r of all) if (r.iid) { const b = byInst.get(r.iid) || [0, 0]; b[0]++; b[1] += r.lim; byInst.set(r.iid, b); }
-  const short = id => byId.get(id)?.mnemonic || id;
+  const atBranch = new Map();                                // branch -> limits to it and from it
+  for (const r of all) for (const b of new Set([r.lb, r.bb])) if (b) { const x = atBranch.get(b) || [0, 0]; x[0]++; x[1] += r.lim; atBranch.set(b, x); }
+  /** A branch can stand on the circle like an entity, next to the legal entity it is part of, when it is ticked. */
+  const onTree = id => byId.get(id) || VBU.branches.get(id), entOf = id => VBU.branches.get(id)?.e || id;
+  const short = id => { const b = VBU.branches.get(id); return b ? `${byId.get(b.e).mnemonic} ${b.city || b.country}` : byId.get(id)?.mnemonic || id; };
   const capName = c => c === "EXT" ? "External clients" : c && c !== "NONE" ? L.capacities[c].name : "No counterparty ID";
   for (const code of [...new Set(all.map(r => r.p))].sort())
     $("product").add(new Option(`${code} – ${L.products[code][0]}`, code));
@@ -88,27 +96,40 @@ VBU.entityView = function (start) {
   for (const [k, x] of Object.entries(INFO.purposes)) $("purpose").add(new Option(x.name, k));
   for (const [k, n] of Object.entries(INFO.functions)) if (Object.values(INFO.desks).some(d => d[1] === k)) $("desk").add(new Option("All " + n.toLowerCase() + " desks", "@" + k));
   for (const [k, d] of Object.entries(INFO.desks)) $("desk").add(new Option(`${k} – ${d[0]}`, k));
-  for (const k of ["scope", "type", "product", "purpose", "desk", "use", "view"]) if (q.has(k)) { $(k).value = q.get(k); if ($(k).selectedIndex < 0) $(k).selectedIndex = 0; }
+  for (const k of ["scope", "type", "product", "purpose", "desk", "branch", "use", "view"]) if (q.has(k)) { $(k).value = q.get(k); if ($(k).selectedIndex < 0) $(k).selectedIndex = 0; }
 
-  let sel = new Set(), picks = [], subs = new Set(), owner = new Map(), focus = null, shown = [], sort = { k: "lim", d: -1 }, ready = false;
+  let sel = new Set(), picks = [], places = new Set(), subs = new Set(), owner = new Map(), focus = null, shown = [], sort = { k: "lim", d: -1 }, ready = false;
 
   // ---- which limits -------------------------------------------------------------
+  const chosenH = r => sel.has(r.h) || places.has(r.lb), chosenC = r => sel.has(r.c) || places.has(r.bb);
   function inScope(r) {
     const s = $("scope").value;
-    if (s === "between") return r.kind === "IG" && sel.has(r.h) && sel.has(r.c) &&
-      (picks.length < 2 || owner.get(r.h) !== owner.get(r.c));          // x to y, not what runs inside x with its subsidiaries
-    if (r.kind === "EXT") return s === "all" && sel.has(r.h);
-    return sel.has(r.h) || sel.has(r.c);
+    if (s === "between") return r.kind === "IG" && chosenH(r) && chosenC(r) &&
+      (picks.length < 2 || r.ho !== r.co);          // x to y, not what runs inside x with its subsidiaries
+    if (r.kind === "EXT") return s === "all" && chosenH(r);
+    return chosenH(r) || chosenC(r);
+  }
+  /** Where each end of a limit stands: on the ticked branch it is with, else on the legal entity. Worked out again when ticks change. */
+  function setEnds() {
+    for (const r of all) {
+      r.hn = places.has(r.lb) ? r.lb : r.h;
+      r.cn = places.has(r.bb) ? r.bb : r.c;
+      r.ho = r.hn === r.h ? owner.get(r.h) : r.hn;
+      r.co = r.kind !== "IG" ? undefined : r.cn === r.c ? owner.get(r.c) : r.cn;
+      r.to = r.kind === "EXT" ? EXT : r.kind !== "IG" ? null : !r.iid ? lend(r.cn) : r.cn === r.c ? r.iid : r.iid + "~" + r.cn;
+      r.key = r.to && r.hn + ">" + r.to;
+    }
   }
   function filtered(r) {
     const t = $("type").value, p = $("product").value, u = $("use").value;
-    const w = $("purpose").value, d = $("desk").value;
+    const w = $("purpose").value, d = $("desk").value, b = $("branch").value;
     return (!t || r.type === t) && (!p || r.p === p) && (!w || r.purpose === w) && (!d || (d[0] === "@" ? r.func === d.slice(1) : r.desk === d)) &&
+      (!b || (b === "to" ? r.bb : b === "from" ? r.lb : b === "any" ? r.lb || r.bb : !r.lb && !r.bb)) &&
       (!u || (u === "over" ? r.over : u === "near" ? r.pct >= .9 : r.used === 0));
   }
   /** A focus is one chord (lender>ID), one inner arc (an ID, or an entity as lender), one entity or one intragroup. */
   function pairOf(r) {
-    const x = owner.get(r.h), y = r.kind === "IG" && owner.get(r.c);          // the ticked entity each end counts under
+    const x = r.ho, y = r.co;          // the ticked entity or branch each end counts under
     return r.to && x && y && x !== y ? "pair:" + [x, y].sort().join("|") : null;
   }
   const fenced = r => (byId.get(r.h)?.rfb ? 1 : 0) + (byId.get(r.c)?.rfb ? 1 : 0);      // ends inside the ring-fenced sub-group
@@ -117,15 +138,16 @@ VBU.entityView = function (start) {
   function setOwners() {
     const ticked = new Set(picks);
     owner = new Map();
-    for (const e of picks.length ? D.entities : []) {
+    for (const e of ticked.size ? D.entities : []) {
       let o = ticked.has(e.id) ? e.id : null;
       for (let p = e.parent; !o && p; p = byId.get(p)?.parent) if (subs.has(p)) o = p;
       if (o) owner.set(e.id, o);
     }
   }
   function hit(r, f) {
-    return !f || r.key === f || r.iid === f || lend(r.h) + "@" + layOf(r) === f || (f === EXT && r.kind === "EXT") ||
-      (f.startsWith("pair:") && pairOf(r) + "@" + layOf(r) === f) || "ent:" + r.h === f || (r.kind === "IG" && "ent:" + r.c === f) || "cap:" + secOf(r) === f;
+    if (f?.startsWith("br:")) return r.lb === f.slice(3) || r.bb === f.slice(3);
+    return !f || r.key === f || r.iid === f || r.to === f || lend(r.hn) + "@" + layOf(r) === f || (f === EXT && r.kind === "EXT") ||
+      (f.startsWith("pair:") && pairOf(r) + "@" + layOf(r) === f) || "ent:" + r.h === f || "ent:" + r.hn === f || (r.kind === "IG" && ("ent:" + r.c === f || "ent:" + r.cn === f)) || "cap:" + secOf(r) === f;
   }
   // ---- which intragroups: only those the selected limits belong to are offered; none ticked means all of them
   const igs = new Set((q.get("ig") || "").split(",").filter(Boolean));
@@ -156,9 +178,10 @@ VBU.entityView = function (start) {
   document.addEventListener("pointerdown", ev => { if (!$("ig").contains(ev.target)) igOpen(false); });
   $("ig").addEventListener("keydown", ev => { if (ev.key === "Escape") { igOpen(false); $("igb").focus(); } });
   const inPart = s => s === ALL ? "" : ", " + capName(s);
-  const party = id => id === EXT ? "external clients" : id.includes(":L") ? short(id.split(":")[0]) + (id.includes("@") ? " as lender" + inPart(id.split("@")[1]) : "") : id;
+  const party = id => id === EXT ? "external clients" : id.includes(":L") ? short(id.split(":")[0]) + (id.includes("@") ? " as lender" + inPart(id.split("@")[1]) : "") : id.includes("~") ? `${short(id.split("~")[1])} (${id.split("~")[0]})` : id;
   function describe(f) {
     if (f.startsWith("cap:")) return capName(f.slice(4));
+    if (f.startsWith("br:")) { const b = VBU.branches.get(f.slice(3)); return `${VBU.branchName(b)} of ${short(b.e)}`; }
     if (f.startsWith("pair:")) { const [p, c] = f.slice(5).split("@"); return p.split("|").map(named).join(" and ") + inPart(c); }
     if (f.startsWith("ent:")) return short(f.slice(4));
     if (f.includes(">")) { const [h, t] = f.split(">"); return `${short(h)} → ${party(t)}`; }
@@ -199,21 +222,21 @@ VBU.entityView = function (start) {
   let paths = new Map(), minis = new Map(), arcs = new Map(), rings = [], tooMany = 0;
   function drawRing(list, rows) {
     const withExt = $("scope").value === "all", near = new Set();
-    for (const r of list) if (r.to) { near.add(r.h); near.add(r.kind === "EXT" ? EXT : r.c); }
+    for (const r of list) if (r.to) { near.add(r.hn); near.add(r.kind === "EXT" ? EXT : r.cn); }
     // the whole portfolio is always on the circle, in hierarchy order: each entity once, or, when split, intragroup by
     // intragroup with the entities that have a limit in it, so an entity is in as many as it has limits in
-    const big = picks.length ? new Set(picks) : sel, tree0 = dfs().map(e => e.id), inSec = new Map();
+    const big = picks.length ? new Set(picks) : sel, tree0 = dfs().flatMap(e => [e.id, ...(VBU.branchesOf.get(e.id) || []).map(b => b.id).filter(b => places.has(b))]), inSec = new Map();
     const put = (s, id) => { if (!inSec.has(s)) inSec.set(s, new Set()); inSec.get(s).add(id); };
     if (!byIg()) for (const id of withExt ? [...tree0, EXT] : tree0) put(ALL, id);
     else for (const r of all) {
-      if (!r.to || r.h === r.c || (r.kind === "EXT" && !withExt)) continue;
+      if (!r.to || r.hn === r.cn || (r.kind === "EXT" && !withExt)) continue;
       const s = secOf(r);
-      put(s, r.h); put(s, r.kind === "EXT" ? EXT : r.c);
-      if (r.kind === "IG" && owner.get(r.h) && owner.get(r.c)) { put(s, owner.get(r.h)); put(s, owner.get(r.c)); }     // where an outside line ends
+      put(s, r.hn); put(s, r.kind === "EXT" ? EXT : r.cn);
+      if (r.ho && r.co) { put(s, r.ho); put(s, r.co); }     // where an outside line ends
     }
     const secs = [ALL, ...CAPS, "NONE", "EXT"].filter(s => inSec.has(s)), slots = [];
     for (const s of secs) for (const id of [...tree0, EXT]) if (inSec.get(s).has(id)) slots.push({ s, id });
-    const plain = id => id === EXT ? 6 : byId.get(id).level <= 1 ? (byIg() ? 2 : 3) : 1;
+    const plain = id => id === EXT ? 6 : byId.get(id)?.level <= 1 ? (byIg() ? 2 : 3) : 1;
     const many0 = slots.filter(x => big.has(x.id)).length, rest = slots.reduce((n, x) => n + (big.has(x.id) ? 0 : plain(x.id)), 0);
     const grown = Math.max(3, Math.min(40, .6 * rest / Math.max(1, many0))), weight = id => big.has(id) ? grown : plain(id);
     const BREAK = byIg() ? .045 : 0, sum = slots.reduce((n, x) => n + weight(x.id), 0) || 1, unit = (2 * Math.PI - BREAK * secs.length) / sum;
@@ -229,7 +252,7 @@ VBU.entityView = function (start) {
         const id = x.id, span = weight(id) * unit, g = gap(weight(id)), a0 = a + g / 2, a1 = a + span - g / 2;
         a += span;
         arcs.set(s + "/" + id, { a0, a1, id, s });
-        const parts = id === EXT ? [{ id: EXT, cap: "EXT" }] : [{ id: L_(id, s), cap: "LEND" }, ...idsOf.get(id).filter(i => s === ALL || i.cap === s)];
+        const parts = id === EXT ? [{ id: EXT, cap: "EXT" }] : [{ id: L_(id, s), cap: "LEND" }, ...idsOf.get(entOf(id)).filter(i => s === ALL || i.cap === s).map(i => id === i.e ? i : { ...i, id: i.id + "~" + id })];
         const step = (a1 - a0) / parts.length, sp = Math.min(.006, step * .12);
         parts.forEach((p, i) => seg.set(p.id, { ...p, e: id, a0: a0 + i * step + (i ? sp / 2 : 0), a1: a0 + (i + 1) * step - (i < parts.length - 1 ? sp / 2 : 0) }));
       }
@@ -240,8 +263,8 @@ VBU.entityView = function (start) {
     // one chord per lender and counterparty ID, coloured if any of its limits are in the list
     const chords = new Map();
     for (const r of all) {
-      if (!r.to || r.h === r.c) continue;
-      const s = layOf(r), from = seg.get(L_(r.h, s)), to = seg.get(r.to.includes(":L") ? r.to + "@" + s : r.to);
+      if (!r.to || r.hn === r.cn) continue;
+      const s = layOf(r), from = seg.get(L_(r.hn, s)), to = seg.get(r.to.includes(":L") ? r.to + "@" + s : r.to);
       if (!from || !to) continue;
       if (!chords.has(r.key)) chords.set(r.key, { k: r.key, s: from, t: to, cap: r.cap, v: 0, on: false });
     }
@@ -301,7 +324,7 @@ VBU.entityView = function (start) {
     // the arcs
     for (const [k, { a0, a1, id }] of arcs) {
       const s = big.has(id), f = !s && (sel.has(id) || near.has(id));
-      const p = el("path", { class: "arc" + (s ? " on" : f ? " on far" : ""), d: arcD(a0, a1, s ? RN : RO), "stroke-width": s ? 30 : 10 }, ga);
+      const p = el("path", { class: "arc" + (s ? " on" : f ? " on far" : "") + (VBU.branches.has(id) ? " at" : ""), d: arcD(a0, a1, s ? RN : RO), "stroke-width": s ? 30 : 10 }, ga);
       p.dataset.f = id === EXT ? EXT : "ent:" + id;
       p.dataset.e = id;
       arcs.get(k).p = p;
@@ -310,7 +333,7 @@ VBU.entityView = function (start) {
         along(name, a0, a1, RN, "nm", 23, "nm-" + k, gt);
         continue;
       }
-      const top1 = id === EXT || byId.get(id).level <= 1, size = Math.min(s ? 14 : top1 ? 19 : 12, Math.max(8, (a1 - a0) * R * 1.05));
+      const top1 = id === EXT || byId.get(id)?.level <= 1, size = Math.min(s ? 14 : top1 ? 19 : 12, Math.max(8, (a1 - a0) * R * 1.05));
       const t = el("text", { transform: `rotate(${m * 180 / Math.PI - 90}) translate(${R + (s ? 26 : 7)},0)${flip ? " rotate(180)" : ""}`,
         "text-anchor": flip ? "end" : "start", dy: ".35em", "font-size": size.toFixed(1), class: s || f || top1 ? "near" : "far" }, gt);
       t.textContent = name;
@@ -366,6 +389,7 @@ VBU.entityView = function (start) {
     minis.forEach((p, k) => p.classList.toggle("sel", focus === k));
     arcs.forEach(x => x.p.classList.toggle("sel", focus === "ent:" + x.id));
     rings.forEach(p => p.classList.toggle("sel", focus === p.dataset.f));
+    document.querySelectorAll(".brs [data-b]").forEach(d => d.classList.toggle("sel", "br:" + d.dataset.b === focus));
     document.querySelectorAll(".ids [data-id]").forEach(d => d.classList.toggle("sel", d.dataset.id === focus));
   }
   function limTip(f) {
@@ -384,14 +408,14 @@ VBU.entityView = function (start) {
   /** What a legal entity to legal entity line is made of: each way, by intragroup. */
   function byWay(f) {
     const m = new Map();
-    for (const r of shown) if (hit(r, f)) { const k = `${named(owner.get(r.h))} → ${named(owner.get(r.c))} · ${r.cap || "no ID"}`; m.set(k, (m.get(k) || 0) + r.lim); }
+    for (const r of shown) if (hit(r, f)) { const k = `${named(r.ho)} → ${named(r.co)} · ${r.cap || "no ID"}`; m.set(k, (m.get(k) || 0) + r.lim); }
     return `<table>${[...m].sort().map(([k, v]) => `<tr><td class="k">${esc(k)}</td><td class="num">${gbp(v)}</td></tr>`).join("")}</table>`;
   }
   function idTip(id) {
     if (id === EXT) return `<b>External clients</b>${limTip(id)}`;
-    if (id.includes(":L")) { const e = id.split(":")[0]; return `<b><span class="mono">${esc(e)}</span> ${esc(byId.get(e).name)}</b><br>The legal entity's own ID, as lender${limTip(id)}`; }
-    const i = inst.get(id), c = L.capacities[i.cap];
-    return `<b><span class="mono">${esc(id)}</span> ${esc(c.name)}</b><br>${esc(byId.get(i.e).name)}
+    if (id.includes(":L")) { const e = id.split(":")[0], at = VBU.branches.has(e); return `<b><span class="mono">${esc(e)}</span> ${esc(onTree(e).name)}</b><br>${at ? "This branch" : "The legal entity's own ID"}, as lender${limTip(id)}`; }
+    const [iid, at] = id.split("~"), i = inst.get(iid), c = L.capacities[i.cap];
+    return `<b><span class="mono">${esc(iid)}</span> ${esc(c.name)}</b><br>${esc(at ? VBU.branches.get(at).name + ", which borrows under its legal entity's ID" : byId.get(i.e).name)}
       <table><tr><td class="k">Faced by</td><td>${esc(c.facedBy)}</td></tr><tr><td class="k">Limit basis</td><td>${esc(c.basis)}</td></tr></table>`;
   }
   /** A ring segment: the holding company under one of its consolidation IDs, or the intragroup itself. */
@@ -403,12 +427,12 @@ VBU.entityView = function (start) {
   }
   svg.addEventListener("mousemove", ev => {
     const t = ev.target, f = t.dataset?.f;
-    if (t.dataset?.e && t.dataset.e !== EXT) return tip(entityTip(byId.get(t.dataset.e)), ev);
+    if (t.dataset?.e && t.dataset.e !== EXT) return tip(VBU.branches.has(t.dataset.e) ? VBU.branchTip(VBU.branches.get(t.dataset.e)) : entityTip(byId.get(t.dataset.e)), ev);
     if (!f) return tip(null);
     if (t.dataset.ring) return tip(ringTip(f, t.dataset.ring === "hold"), ev);
     if (f.startsWith("pair:")) return tip(`<b>${esc(describe(f))}</b><br>${fenceName(f)}${byWay(f)}${limTip(f)}`, ev);
     if (f.includes(">")) { const r = shown.find(r => r.key === f); return tip(`<b>${esc(describe(f))}</b><br>${esc(capName(r?.cap))}${limTip(f)}`, ev); }
-    tip(idTip(f) + (inst.has(f) ? limTip(f) : ""), ev);
+    tip(idTip(f) + (inst.has(f.split("~")[0]) ? limTip(f) : ""), ev);
   });
   svg.addEventListener("mouseleave", () => tip(null));
   svg.addEventListener("click", ev => { const f = ev.target.dataset?.f; if (f && !svg.dataset.dragged) setFocus(f); });
@@ -434,11 +458,14 @@ VBU.entityView = function (start) {
   $("key").addEventListener("click", ev => { const f = ev.target.closest("button")?.dataset.f; if (f) setFocus(f); });
 
   // ---- the table --------------------------------------------------------------------
-  const COLS = [["id", "Limit"], ["h", "Lender"], ["cname", "Borrower"], ["iid", "Intragroup ID"], ["p", "Product"], ["type", "Type"],
+  const BR = VBU.branches.size ? [["lb", "Lender's branch"], ["bb", "Borrower's branch"]] : [];
+  const COLS = [["id", "Limit"], ["h", "Lender"], ...BR.slice(0, 1), ["cname", "Borrower"], ...BR.slice(1), ["iid", "Intragroup ID"], ["p", "Product"], ["type", "Type"],
     ["lim", "Limit £", 1], ["used", "Used £", 1], ["free", "Available £", 1], ["pct", "% used", 1], ["rev", "Next review"],
     ["pname2", "Purpose"], ["desk", "Run by"], ["rm", "Relationship manager"], ["co", "Credit officer"], ["owner", "Risk owner"], ["exec", "Accountable executive"]];
+  const place = id => VBU.branches.get(id)?.city || "";
+  const branchCell = id => BR.length ? `<td>${VBU.branchTag(id) || "–"}</td>` : "";
   const sorted = list => {
-    const v = { h: r => short(r.h), cname: r => r.kind === "IG" ? short(r.c) : r.cname }[sort.k] || (r => r[sort.k]);
+    const v = { h: r => short(r.h), cname: r => r.kind === "IG" ? short(r.c) : r.cname, lb: r => place(r.lb), bb: r => place(r.bb) }[sort.k] || (r => r[sort.k]);
     return list.slice().sort((a, b) => { const x = v(a), y = v(b); return (x < y ? -1 : x > y ? 1 : a.id < b.id ? -1 : 1) * sort.d; });
   };
   function borrower(r) {
@@ -448,7 +475,7 @@ VBU.entityView = function (start) {
   const NONE = '<span class="none">Not supplied</span>';
   function table(list) {
     const row = r => `<tr data-k="${esc(r.key || "")}"><td class="mono"><a href="limit.html?id=${esc(r.id)}">${esc(r.id)}</a></td>
-      <td class="mono" title="${esc(r.h)} ${esc(byId.get(r.h)?.name)}">${esc(short(r.h))}</td>${borrower(r)}
+      <td class="mono" title="${esc(r.h)} ${esc(byId.get(r.h)?.name)}">${esc(short(r.h))}</td>${branchCell(r.lb)}${borrower(r)}${branchCell(r.bb)}
       <td title="${esc(r.wrong || capName(r.cap) + (r.notice ? " · " + r.notice : ""))}">${r.iid ? `<i class="dot g-${r.cap}"></i><span class="mono">${esc(r.iid)}</span>${r.wrong ? ' <span class="over">▲ wrong ID</span>' : ""}` : "–"}</td>
       <td title="${esc(r.pname)}">${esc(r.p)}</td><td title="${esc(r.sub)} · ${r.com ? "committed" : "uncommitted"}">${esc(r.type)}</td>
       <td class="num">${gbp(r.lim)}</td><td class="num">${gbp(r.used)}</td><td class="num">${gbp(r.free)}</td>
@@ -487,6 +514,15 @@ VBU.entityView = function (start) {
     setFocus(id);
   }, true);
 
+  /** A branch in its call-out: list the limits with it. */
+  function onBranch(b) {
+    if (!$("on").checked) { $("on").checked = true; document.body.classList.remove("nolim"); }
+    if ($("scope").value === "between") $("scope").value = "group";
+    setFocus("br:" + b.id);
+  }
+  const branchNote = b => { const x = atBranch.get(b.id); return x ? `${x[0]} limit${x[0] > 1 ? "s" : ""}` : "no limits"; };
+  const branchMore = b => `<tr><td class="k">Limits with it</td><td class="num">${branchNote(b)}${atBranch.has(b.id) ? ", " + gbp(atBranch.get(b.id)[1]) : ""}</td></tr>`;
+
   // ---- everything ------------------------------------------------------------------------
   function draw() {
     if (!ready) return;
@@ -504,7 +540,7 @@ VBU.entityView = function (start) {
     drawRing(list, focus ? rows : list); paintKey(list); paintFocus(rows);
     const sum = k => rows.reduce((s, r) => s + r[k], 0), over = rows.filter(r => r.over);
     const ids = picks.length ? picks : [...sel], few = ids.length <= 3;
-    const first = ids.slice(0, few ? 3 : 4).map(id => `${flag(byId.get(id).country)} <b title="${esc(byId.get(id).name)}">${esc(short(id))}</b>${few ? " " + esc(byId.get(id).name) : ""}${subs.has(id) ? ` <span class="subs">+ ${[...owner.values()].filter(o => o === id).length - 1} subs</span>` : ""}`).join(", ");
+    const first = ids.slice(0, few ? 3 : 4).map(id => `${places.has(id) ? VBU.branchFlags(onTree(id)) : flag(byId.get(id).country)} <b title="${esc(onTree(id).name)}">${esc(short(id))}</b>${few ? " " + esc(onTree(id).name) : ""}${subs.has(id) ? ` <span class="subs">+ ${[...owner.values()].filter(o => o === id).length - 1} subs</span>` : ""}`).join(", ");
     $("who").innerHTML = `<span>${first}${!few && ids.length > 4 ? ` and ${ids.length - 4} more` : ""}
       · ${picks.length ? `${picks.length} ticked` : `${ids.length} shown on the tree`}</span>` +
       (picks.length ? '<button id="untick">Clear ticks</button>' : "") +
@@ -518,13 +554,15 @@ VBU.entityView = function (start) {
     table(rows);
     const notes = [];
     if (!all.length) notes.push("This bank has no limits in its credit system.");
-    else if (!rows.length) notes.push($("scope").value === "between" && sel.size < 2
-      ? "Only one entity is selected: tick a second one, or “+ subs” to see the limits among its subsidiaries."
+    else if (!rows.length) notes.push($("scope").value === "between" && (picks.length ? picks.length < 2 : sel.size < 2)
+      ? "Only one is selected. Tick a second entity or branch, tick “+ subs” to include subsidiaries, or set “Limits” to “Selected to any group entity”."
       : "No limits match this selection.");
     if (tooMany) notes.push(`${tooMany.toLocaleString()} lines between ticked entities are too many to draw outside them: click an arc or an intragroup, or tick fewer entities.`);
     if (rows.length > ROWS) notes.push(`First ${ROWS} of ${rows.length.toLocaleString()} listed in this order. The CSV button exports them all.`);
     if (igs.size && !igNow.size && list.length) notes.push(`${[...igs].join(" + ")} has no limits in this selection, so every intragroup is shown.`);
     const lost = all.filter(r => r.kind === "LOST" && sel.has(r.h) && filtered(r)).length;
+    const odd = rows.filter(r => r.brFault).length;
+    if (odd) notes.push(`${odd.toLocaleString()} limit${odd > 1 ? "s name" : " names"} a branch that does not fit, so no branch is shown for ${odd > 1 ? "them" : "it"}.`);
     if (lost) notes.push(`${lost.toLocaleString()} more intragroup limit${lost > 1 ? "s" : ""} from ${ids.length > 1 ? "these lenders" : "this lender"} ` +
       ($("scope").value === "between" ? "cannot be placed" : `${lost > 1 ? "are" : "is"} listed with “?” and not drawn`) + ": CRS does not tie the borrower to a live legal entity.");
     $("note").textContent = notes.join(" ");
@@ -537,16 +575,18 @@ VBU.entityView = function (start) {
     for (const [k, id] of [["limits", "on"], ["ids", "ids"]]) if ($(id).checked !== start[k]) o.set(k, $(id).checked ? "1" : "0");
     if (!$("sys").checked) o.set("sys", "0");
     if (!$("lst").checked) o.set("list", "0");
-    for (const k of ["scope", "type", "product", "purpose", "desk", "use", "view"]) if ($(k).selectedIndex > 0) o.set(k, $(k).value);
+    if (tree.branchesShown()) o.set("branches", "1");
+    for (const k of ["scope", "type", "product", "purpose", "desk", "branch", "use", "view"]) if ($(k).selectedIndex > 0) o.set(k, $(k).value);
     try { history.replaceState(null, "", "?" + o.toString().replace(/%2C/g, ",")); } catch (e) { /* some browsers refuse on file:// */ }
   }
   window.VB_EXPORT_CSV = () => {
     const cell = v => { v = v == null ? "" : String(v); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
     const lines = rows => rows.map(r => r.map(cell).join(",")).join("\n"), out = [];
     if ($("on").checked) out.push(lines([["limit_id", "lender_id", "lender", "borrower_id", "borrower", "counterparty_id", "intragroup", "pra_notice", "wrong_id_finding",
-      "product", "limit_type", "limit_sub_type", "committed", "limit_gbp", "used_gbp", "available_gbp", "over_limit", "deals", "approved", "next_review", "purpose", "purpose_text", "desk", "operates_as", "relationship_manager", "credit_officer", "risk_owner", "accountable_executive"],
+      "product", "limit_type", "limit_sub_type", "committed", "limit_gbp", "used_gbp", "available_gbp", "over_limit", "deals", "approved", "next_review", "purpose", "purpose_text", "desk", "operates_as", "relationship_manager", "credit_officer", "risk_owner", "accountable_executive", "lender_branch_id", "lender_branch", "borrower_branch_id", "borrower_branch"],
       ...sorted(listed()).map(r => [r.id, r.h, byId.get(r.h)?.name, r.c, r.cname, r.iid, r.cap ? capName(r.cap) : "", r.notice, r.wrong,
-        r.p, r.type, r.sub, r.com, r.lim, r.used, r.free.toFixed(2), r.over ? 1 : 0, r.n, r.appr, r.rev, r.purpose, r.text, r.desk, r.as, r.rm, r.co, r.owner, r.exec])]));
+        r.p, r.type, r.sub, r.com, r.lim, r.used, r.free.toFixed(2), r.over ? 1 : 0, r.n, r.appr, r.rev, r.purpose, r.text, r.desk, r.as, r.rm, r.co, r.owner, r.exec,
+        r.lb, VBU.branches.get(r.lb)?.name, r.bb, VBU.branches.get(r.bb)?.name])]));
     if ($("ids").checked) out.push("Every ID held, all legal entities\n" + lines([["legal_entity", "name", "system", "kind", "id", "status"],
       ...[...inst.values()].map(i => [i.e, byId.get(i.e)?.name, "LEDS", capName(i.cap), i.id, "OK"]),
       ...L.records.map(([s, k, c, e, w]) => [e, byId.get(e)?.name, s, k, c, w])]));
@@ -563,19 +603,20 @@ VBU.entityView = function (start) {
   $("view").addEventListener("change", () => { if (focus?.includes("@")) focus = null; draw(); });
   $("on").addEventListener("change", draw);
   for (const k of ["ids", "sys"]) $(k).addEventListener("change", () => tree.refresh());
-  for (const k of ["scope", "type", "product", "purpose", "desk", "use"]) $(k).addEventListener("change", draw);
+  for (const k of ["scope", "type", "product", "purpose", "desk", "branch", "use"]) $(k).addEventListener("change", draw);
   const side = $("side"), split = $("split");
   const size = px => { side.style.width = Math.max(320, Math.min($("main").clientWidth - 230, px)) + "px"; };
   split.addEventListener("pointerdown", ev => { split.setPointerCapture(ev.pointerId); ev.preventDefault(); });
   split.addEventListener("pointermove", ev => { if (split.hasPointerCapture(ev.pointerId)) size($("main").getBoundingClientRect().right - ev.clientX); });
   split.addEventListener("keydown", ev => { const d = { ArrowLeft: 40, ArrowRight: -40 }[ev.key]; if (d) { ev.preventDefault(); size(side.clientWidth + d); } });
-  const tree = VBU.tree($("tree"), { colw: 274, cardw: 246, pick: true, below, onChange: (vis, pk, sb) => {
-    picks = pk; subs = new Set(sb); setOwners();
-    sel = new Set(pk.length ? owner.keys() : vis);
+  const tree = VBU.tree($("tree"), { colw: 274, cardw: 246, pick: true, below, branchNote, branchMore, onBranch, onChange: (vis, pk, sb, br) => {
+    picks = [...pk, ...br]; places = new Set(br); subs = new Set(sb); setOwners(); setEnds();
+    sel = new Set(picks.length ? owner.keys() : vis);
     if (focus && !all.some(r => inScope(r) && hit(r, focus))) focus = null;
     draw();
   } });
-  tree.controls({ depth: $("depth"), all: $("all"), none: $("none"), find: $("find"), list: $("ents") });
+  if (!BR.length) $("brw").style.display = "none";
+  tree.controls({ branches: $("branches"), depth: $("depth"), all: $("all"), none: $("none"), find: $("find"), list: $("ents") });
   tree.start(q, 1);
   ready = true;
   draw();

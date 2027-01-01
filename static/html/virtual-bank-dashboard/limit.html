@@ -16,25 +16,33 @@
 <script src="limit_info.js"></script>
 <script src="regulation.js"></script>
 <script src="site.js"></script>
+<script src="text.js"></script>
 <script src="common.js"></script>
+<script src="regtext.js"></script>
 <script>
 (function () {
   const { D, byId, esc, gbp, flag, topbar, params, limitInfo } = VBU, L = window.VB_LIMITS, I = window.VB_LIMIT_INFO, R = window.VB_REGULATION;
   const id = params().get("id"), x = L.limits.find(r => r[0] === id), main = document.getElementById("main");
   topbar(x ? `Limit ${id}` : "Limit");
-  if (!x) { main.innerHTML = `<section class="panel"><h2>No such limit</h2><p>${id ? `There is no approved limit ${esc(id)} at ${esc(L.asOf)}.` : "Choose a limit from the list."}</p><p><a href="limits.html">Entity limits</a></p></section>`; return; }
+  if (!x) { main.innerHTML = `<section class="panel"><h2>No such limit</h2><p>${id ? `There is no approved limit ${esc(id)} at ${esc(L.asOf)}${window.VB_SITE?.access.entities === "own" ? " that you may see" : ""}.` : "Choose a limit from the list."}</p><p><a href="limits.html">Entity limits</a></p></section>`; return; }
   const [, h, c, p, lim, used, n, com, appr, rev, iid, notice] = x, [pname, type, sub] = L.products[p], party = L.parties[c], i = limitInfo(id), raw = I.limits[id];
   const none = '<span class="d">Not supplied</span>', day = v => v ? new Date(v + "T00:00:00Z").toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }) : null;
   const ent = e => byId.has(e) ? `${flag(byId.get(e).country)} <a href="entity.html?id=${esc(e)}">${esc(byId.get(e).name)}</a>` : esc(e);
   const borrower = party ? esc(party[0]) : ent(c), over = used > lim + 0.01, late = rev && rev < L.asOf, inside = [h, c].filter(e => byId.get(e)?.rfb).length;
   const fence = party ? (party[1] === "EXTERNAL" ? "Outside client" : "Borrower not matched to a live entity") : ["Both outside the ring fence", "Crosses the ring fence", "Both inside the ring fence"][inside];
   const desk = raw && I.desks[raw[2]], topic = R.guidance.find(t => t.id === I.topics[id]), acts = raw && raw[4];
+  const [lb, bb] = L.branchOf[id] || [], at = [[lb, "lender"], [bb, "borrower"]].filter(z => VBU.branches.has(z[0])), own = h === c;
   const cap = Object.fromEntries(L.instances.map(r => [r[0], r[2]]))[iid];
   main.innerHTML = `
   <section class="head"><div class="crumbs"><a href="limits.html">Entity limits</a></div>
     <h2>${esc(pname)}</h2>
-    <p class="lead">${ent(h)} lends to ${borrower}</p>
-    <p class="d"><span class="mono">${esc(id)}</span> · ${esc(type)} · ${esc(sub)} · ${com ? "committed" : "uncommitted"} · <span class="tag ${party ? "" : ["nrfb", "cross", "rfb"][inside]}">${fence}</span></p></section>
+    <p class="lead">${ent(h)} ${VBU.branchTag(lb)} lends to ${borrower} ${VBU.branchTag(bb)}</p>
+    <p class="d"><span class="mono">${esc(id)}</span> · ${esc(type)} · ${esc(sub)} · ${com ? "committed" : "uncommitted"} · <span class="tag ${party ? "" : own ? "" : ["nrfb", "cross", "rfb"][inside]}">${own ? "Within one legal entity" : fence}</span></p></section>
+  ${at.length || own || L.branchFaults[id] ? `<section class="panel" id="branch"><h2>Branch</h2>
+    ${at.map(([b, side]) => { const x = VBU.branches.get(b), e = byId.get(x.e); return `<p>${VBU.branchFlags(x)} The ${side} acts through its ${esc(VBU.branchName(x))} in ${esc(x.countryName || x.country)}. A branch is ${esc(e.name)} itself in another place, so the ${side} is still that legal entity and the limit counts in its totals.</p>`; }).join("")}
+    ${own ? VBT.note("limit-internal") : ""}
+    ${L.branchFaults[id] ? `<p class="over" style="white-space:normal">▲ Not shown: ${esc(L.branchFaults[id])}.</p>` : ""}
+    <div class="d">${VBT.note("limit-branch-rules")}</div></section>` : ""}
   <section class="panel"><h2>What it is for${i.pname2 ? `: ${esc(i.pname2.toLowerCase())}` : ""}</h2><p>${esc(i.text) || none}</p>
     <p class="d">${raw && raw[5] ? `Confirmed ${day(raw[5])}` : "Not reviewed by a relationship manager"}${I.purposes[i.purpose] ? `. ${esc(i.pname2)}: ${esc(I.purposes[i.purpose].does.toLowerCase())}.` : "."}</p></section>
   <div class="cols">
@@ -43,7 +51,7 @@
       <dt>Kind of desk</dt><dd>${desk && desk[1] ? esc(I.functions[desk[1]]) : none}</dd>
       <dt>Belongs to</dt><dd>${desk && desk[2] ? ent(desk[2]) : none}</dd>
       <dt>Acts</dt><dd>${i.as ? esc(i.as === "AGENT" ? "As agent" : "For itself") : none}${acts ? `, for ${ent(acts)}` : ""}</dd></dl>
-      <p class="d">${i.as === "AGENT" ? "The desk decides day-to-day use, but the risk stays with the entity it acts for." : "The desk may not be the one that answers for the limit."}</p></section>
+      <div class="d">${VBT.note(i.as === "AGENT" ? "limit-desk-agent" : "limit-desk-own")}</div></section>
     <section class="panel"><h2>Size and use</h2><dl>
       <dt>Limit</dt><dd>${gbp(lim)}</dd><dt>Used</dt><dd>${gbp(used)}${lim ? `, ${Math.round(100 * used / lim)}%` : ""}${over ? ' <span class="over">▲ over limit</span>' : ""}</dd>
       <dt>Available</dt><dd>${gbp(Math.max(0, lim - used))}</dd><dt>Deals using it</dt><dd>${n}</dd>

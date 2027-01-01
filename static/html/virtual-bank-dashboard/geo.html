@@ -71,7 +71,9 @@
 <script src="data.js"></script>
 <script src="world.js"></script>
 <script src="site.js"></script>
+<script src="text.js"></script>
 <script src="common.js"></script>
+<script src="regtext.js"></script>
 <script>
 (function () {
   const { D, byId, flag, gbp, esc, params, entityTip, tip, topbar, panZoom, el } = VBU;
@@ -414,12 +416,7 @@
       <h2>By tenor (residual maturity)</h2>${byTenor(list)}
       <h2>Largest corridors</h2>${corridors(list, 10)}
       <h2>Reading this map</h2>
-      <p>Each bubble is a location where the group has legal entities (or, with "Each legal entity", one entity, fanned out
-      round its city); its area is the balance sheet. Each arc runs from the holder (creditor) to the counterparty and bends
-      to the left of travel, so the two directions between a pair of cities are separate arcs. Width is the amount; colour is the
-      larger ring-fence type on that link. External counterparties sit at their country's main financial centre (◆).</p>
-      <p>This is the exposure network laid on geography. Exposures inside one city cannot be drawn and are counted above;
-      the bundled network and matrix show them.</p>`;
+      ${VBT.note("map")}`;
   }
   function nodeCountry(id) {
     if (id.startsWith("EXT:")) return id.slice(4);

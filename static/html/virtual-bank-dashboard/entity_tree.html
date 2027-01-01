@@ -11,11 +11,13 @@
 <style>
 body { display: flex; flex-direction: column; height: 100vh; }
 #scroll { flex: 1; overflow: auto; position: relative; background: var(--page); }
+.brsw { border: 1.5px dashed var(--ink-2); border-radius: 6px; background: none; }
 #count { font-size: 12px; color: var(--muted); align-self: center; }
 </style>
 </head>
 <body>
 <div class="controls">
+  <label class="switch" title="A branch is the legal entity itself in another place. The legal structure has none, so they are off to start with"><input type="checkbox" role="switch" id="branches"> Show branches</label>
   <label class="ctl">Expand to level <select id="depth"></select></label>
   <button id="all">Expand all</button>
   <button id="none">Collapse to group</button>
@@ -27,7 +29,8 @@ body { display: flex; flex-direction: column; height: 100vh; }
   <div class="legend" style="margin-left:auto">
     <span><span class="sw" style="background:var(--rfb)"></span>Ring-fenced sub-group</span>
     <span><span class="sw" style="background:var(--nrfb)"></span>Outside the ring fence</span>
-    <span class="muted">Dashed card: non-controlling holding · Click a card to expand, shift-click for its whole branch</span>
+    <span id="brk" style="display:none"><span class="sw brsw"></span>Branch, added for reference: not part of the legal structure. Flags: legal entity, then branch</span>
+    <span class="muted">Dashed card: non-controlling holding · Click a card to expand, shift-click for everything below it</span>
   </div>
 </div>
 <div id="scroll"></div>
@@ -41,11 +44,16 @@ body { display: flex; flex-direction: column; height: 100vh; }
   topbar("Legal entity tree");
   const $ = id => document.getElementById(id);
   const tree = VBU.tree($("scroll"), {
-    onChange: vis => { $("count").textContent = `${vis.length} of ${D.entities.length} entities shown`; },
+    branches: false,                                   // the legal structure has no branches in it: they are an overlay
+    onChange: vis => {
+      const n = tree?.branchesShown() ? vis.reduce((s, id) => s + (VBU.branchesOf.get(id) || []).length, 0) : 0;
+      $("brk").style.display = tree?.branchesShown() ? "" : "none";
+      $("count").textContent = `${vis.length} of ${D.entities.length} entities shown${n ? `, with ${n} of ${VBU.branches.size} branches` : ""}`;
+    },
   });
-  tree.controls({ depth: $("depth"), all: $("all"), none: $("none"), find: $("find"), list: $("ents") });
-  $("limits").onclick = () => { location.href = "limits.html?open=" + tree.openIds().join(","); };
-  $("data").onclick = () => { location.href = "data_entities.html?open=" + tree.openIds().join(","); };
+  tree.controls({ branches: $("branches"), depth: $("depth"), all: $("all"), none: $("none"), find: $("find"), list: $("ents") });
+  $("limits").onclick = () => { location.href = "limits.html?open=" + tree.openIds().join(",") + "&branches=" + +tree.branchesShown(); };
+  $("data").onclick = () => { location.href = "data_entities.html?open=" + tree.openIds().join(",") + "&branches=" + +tree.branchesShown(); };
   tree.start(params());
 })();
 </script>

@@ -27,6 +27,27 @@
   function esc(s) {
     return String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   }
+  /** Branches are part of a legal entity and never in D.entities (ADR 0049). */
+  const branches = new Map((D.branches || []).map(b => [b.id, b])), branchesOf = new Map();
+  for (const b of branches.values()) { if (!branchesOf.has(b.e)) branchesOf.set(b.e, []); branchesOf.get(b.e).push(b); }
+  /** Two flags: the country of the legal entity it is a branch of, then the country the branch is in. */
+  function branchFlags(b) {
+    const e = byId.get(b.e);
+    return `<span class="flags" role="img" aria-label="${esc(e.countryName || e.country)} legal entity, branch in ${esc(b.countryName || b.country)}">${flag(e.country)}<i>›</i>${flag(b.country)}</span>`;
+  }
+  const branchName = b => `${b.city || b.countryName || b.country} branch`;
+  function branchTip(b, extra) {
+    const e = byId.get(b.e);
+    return `<b>${branchFlags(b)} ${esc(b.name)}</b><br>A branch, not a legal entity
+      <table><tr><td class="k">Branch ID</td><td class="mono">${esc(b.id)}</td></tr>
+      <tr><td class="k">Legal entity</td><td><span class="mono">${esc(e.id)}</span> ${esc(e.name)}, ${esc(e.countryName || e.country)}</td></tr>
+      <tr><td class="k">Branch is in</td><td>${esc(b.countryName || b.country)}${b.city ? ", " + esc(b.city) : ""}</td></tr>${extra || ""}</table>`;
+  }
+  /** The flag shown on a limit that is with a branch. Nothing if it is not. */
+  function branchTag(id) {
+    const b = branches.get(id);
+    return b ? `<span class="br" title="${esc(b.name)} (${esc(b.id)}): a branch of ${esc(byId.get(b.e).name)}, not a legal entity">${branchFlags(b)} ${esc(branchName(b))}</span>` : "";
+  }
   function params() { return new URLSearchParams(location.search); }
 
   /** Entities in depth-first order (parents before children), the order every view shares. */
@@ -86,7 +107,8 @@
     const here = location.pathname.split("/").pop() || "index.html";
     return `<details class="vb-nav"><summary>Sections</summary><nav aria-label="Sections">` + S.menu.map(m =>
       `<a href="${esc(m.file)}"${m.file === here ? ' aria-current="page"' : ""}><b>${esc(m.title)}</b><span>${esc(m.about)}</span></a>`).join("") +
-      `<p>Signed in as ${esc(S.access.roleName)}. Access control is ${S.access.enforced ? "on" : "not switched on"}.</p></nav></details>`;
+      `<p>Signed in as ${S.access.person ? esc(S.access.person) + ", " : ""}${esc(S.access.roleName)}. Access control is ${S.access.enforced ? "on" : "not switched on"}.</p>` +
+      (S.access.signOut ? `<form method="post" action="signout"><button>Sign out</button></form>` : "") + "</nav></details>";
   }
   document.addEventListener("click", e => {
     document.querySelectorAll(".vb-nav[open]").forEach(d => { if (!d.contains(e.target)) d.removeAttribute("open"); });
@@ -113,6 +135,20 @@
     return `<a class="home help" href="help.html#${part}" title="What this view is and how to use it">How to use this</a>`;
   }
 
+  /** What the reader does not get to see, so that a short list or a small total is not taken for the whole (ADR 0048). */
+  function notice(after) {
+    const text = window.VB_SITE?.access.notice;
+    if (!text) return;
+    const p = document.createElement("p");
+    p.className = "vb-notice"; p.textContent = text;
+    after.after(p);
+  }
+  const mayExport = () => !window.VB_SITE?.access.actions || window.VB_SITE.access.actions.includes("export");
+  /** A server cannot see a file made in the browser, so the page tells it, for the access log. */
+  function tellServer(made) {
+    if (window.VB_SITE?.access.enforced) fetch("exported", { method: "POST", body: new URLSearchParams({ made }) }).catch(() => {});
+  }
+
   /** Standard top bar with the return-to-menu button. */
   function topbar(title) {
     const bar = document.createElement("header");
@@ -124,6 +160,7 @@
       <div class="sub">${esc(D.bank)} · as of ${esc(D.asOf)} · ruleset ${esc(D.ruleset)}</div></div>
       <div class="spacer"></div>${helpLink()}`;
     document.body.prepend(bar);
+    notice(bar);
     document.title = title + " · virtual_bank";
     return bar;
   }
@@ -183,6 +220,8 @@
   const page = () => (location.pathname.split("/").pop() || "index.html").replace(/\.html$/, "");
   const fname = ext => `${page()}_${(D && D.asOf) || "report"}.${ext}`;
   function download(name, text, type) {
+    if (!mayExport()) return;
+    tellServer(name);
     const a = document.createElement("a");
     a.href = URL.createObjectURL(new Blob([text], { type }));
     a.download = name;
@@ -244,6 +283,8 @@
       const keys = ["id", "mnemonic", "name", "level", "parent", "type", "country", "city", "rfb", "pct", "controlling", "assets"];
       out.push("Legal entities\n" + lines([keys, ...D.entities.map(e => keys.map(k => e[k]))]));
     }
+    if (D && D.branches?.length) out.push("Branches (part of a legal entity, not legal entities)\n" + lines([["branch_id", "legal_entity", "legal_entity_country", "name", "branch_country", "city"],
+      ...D.branches.map(b => [b.id, b.e, byId.get(b.e).country, b.name, b.country, b.city])]));
     if (D && D.intragroup) out.push("Intragroup exposures (aggregated)\n" + lines([["holder", "counterparty", "product", "ring_fence", "count", "gbp", "tenor"], ...D.intragroup]));
     if (D && D.external) out.push("External exposures (aggregated)\n" + lines([["holder", "segment", "product", "count", "gbp", "tenor", "country"], ...D.external]));
     return out.join("\n\n");
@@ -252,8 +293,9 @@
     const text = typeof window.VB_EXPORT_CSV === "function" ? window.VB_EXPORT_CSV() : (tableCSV() || dataCSV());
     download(fname("csv"), "\ufeff" + text + "\n", "text/csv");
   }
-  function exportPDF() { window.print(); }    // the browser's print dialog: Save as PDF
+  function exportPDF() { tellServer(fname("pdf")); window.print(); }    // the browser's print dialog: Save as PDF
   function exportBar() {
+    if (!mayExport()) return;
     const host = document.querySelector(".topbar") || document.querySelector(".controls");
     if (!host || host.querySelector(".vb-export")) return;
     const bar = document.createElement("div");
@@ -267,6 +309,6 @@
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", () => setTimeout(exportBar, 0));
   else setTimeout(exportBar, 0);
 
-  window.VBU = { D, byId, kids, roots, flag, gbp, esc, params, dfs, ancestors, rfClass, entityTip, tip,
-                 topbar, navMenu, helpLink, limitInfo, panZoom, el, css, ramp, exportHTML, exportCSV, exportPDF };
+  window.VBU = { D, byId, kids, branches, branchesOf, branchFlags, branchName, branchTip, branchTag, roots, flag, gbp, esc, params, dfs, ancestors, rfClass, entityTip, tip,
+                 topbar, notice, mayExport, navMenu, helpLink, limitInfo, panZoom, el, css, ramp, exportHTML, exportCSV, exportPDF };
 })();

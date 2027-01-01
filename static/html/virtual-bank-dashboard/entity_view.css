@@ -6,13 +6,6 @@ main { flex: 1; display: flex; min-height: 0; }
 #split:hover, #split:focus-visible { background: var(--accent); outline: none; }
 #side { flex: 0 0 auto; width: 56%; min-width: 320px; display: flex; flex-direction: column; min-height: 0; background: var(--surface); }
 body.nolim #side, body.nolim #split, body.nolim #ig, body.nolim .lim { display: none; }
-.switch { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; cursor: pointer; padding: 5px 0; }
-.switch input { appearance: none; width: 36px; height: 20px; margin: 0; padding: 0; border-radius: 10px; background: var(--surface-2);
-  border: 1px solid var(--muted); position: relative; cursor: pointer; }
-.switch input::after { content: ""; position: absolute; left: 2px; top: 2px; width: 14px; height: 14px; border-radius: 50%;
-  background: var(--ink-2); transition: left .15s ease; }
-.switch input:checked { background: var(--accent); border-color: var(--accent); }
-.switch input:checked::after { left: 18px; background: var(--on-accent); }
 #product { max-width: 96px; } #scope { max-width: 150px; } #type { max-width: 112px; } #use { max-width: 80px; } #depth { max-width: 100px; }
 #ig { position: relative; display: inline-flex; flex-direction: column; gap: 2px; font-size: 11px; color: var(--muted); }
 #ig > span { text-transform: uppercase; letter-spacing: .04em; }
@@ -98,3 +91,4 @@ body.nolist #list { display: none; } body.nolist #ring { flex: 1; }
 @media (max-width: 900px) { #key { flex-basis: 150px; } }
 
 #list .none { color: var(--muted); font-family: inherit; }
+.arc.at { stroke-dasharray: 9 3; }        /* a branch: broken, because it is not an entity of its own */

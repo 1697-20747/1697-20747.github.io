@@ -93,3 +93,20 @@ svg g:focus-visible circle { stroke: var(--accent); stroke-width: 3; }
 .vb-nav nav p { margin: 6px 10px 4px; padding-top: 6px; border-top: 1px solid var(--axis); color: var(--muted); font-size: 11.5px; }
 @media (max-width: 620px) { .vb-nav { position: static; } .vb-nav nav { left: 8px; right: 8px; width: auto; top: 52px; } }
 @media print { .vb-nav { display: none; } }
+
+/* what the reader does not get to see (server only, ADR 0048) */
+.vb-notice { margin: 0; padding: 8px 16px; font-size: 13px; color: var(--ink); background: var(--surface-2); border-bottom: 1px solid var(--axis); }
+.vb-nav form { padding: 4px 10px 8px; }
+.vb-nav form button, .vb-out button { font: inherit; font-size: 13px; color: var(--ink); background: var(--surface-2); border: 1px solid var(--axis); border-radius: 6px; padding: 5px 10px; cursor: pointer; }
+/* a branch, wherever one is named: dashed and round, so it never looks like a legal entity (ADR 0049) */
+.br { display: inline-block; border: 1px dashed var(--muted); border-radius: 10px; padding: 0 8px; font: 11.5px/18px var(--sans, system-ui, sans-serif); color: var(--ink-2); white-space: nowrap; }
+.flags { white-space: nowrap; letter-spacing: 1px; }
+.flags i { font-style: normal; color: var(--muted); margin: 0 2px 0 1px; }
+/* an on/off switch */
+.switch { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; cursor: pointer; padding: 5px 0; }
+.switch input { appearance: none; width: 36px; height: 20px; margin: 0; padding: 0; border-radius: 10px; background: var(--surface-2);
+  border: 1px solid var(--muted); position: relative; cursor: pointer; }
+.switch input::after { content: ""; position: absolute; left: 2px; top: 2px; width: 14px; height: 14px; border-radius: 50%;
+  background: var(--ink-2); transition: left .15s ease; }
+.switch input:checked { background: var(--accent); border-color: var(--accent); }
+.switch input:checked::after { left: 18px; background: var(--on-accent); }

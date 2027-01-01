@@ -64,21 +64,22 @@
       <span><i style="background:var(--cross)"></i>Holding company</span>
       <span><i style="background:var(--muted);opacity:.35"></i>Expired or replaced</span></div></div>
   <div class="panel"><h2>Legal entities by permission</h2>
-    <p>The counterparties each written notice in force lists in its Annex (●), and the firms it is addressed to (A).
-      An entity in a core UK group and in an NCLEG annex is treated by the holder's permission (PRA.LE6, LE7).</p>
+    <div data-note="permissions-members"></div>
     <table id="matrix"></table></div>
   <div class="panel"><h2>Written notices on file</h2><p id="notices-p">One pseudo letter per notice: the letter the relevant regulatory body would be expected to issue, citing the actual regulations. None is a PRA document. A permission has an Annex of counterparties; a direction changes a limit and names the share of Tier 1 it sets.</p>
     <table id="notices"></table></div>
   <div class="panel"><h2>Coded tests</h2><div id="tests"></div></div>
   <div class="panel"><h2>Register (consolidated-list shape)</h2>
-    <p>One row per firm and permission. A row granted by a written notice on file links to it.</p><table id="reg"></table></div>
+    <div data-note="permissions-register"></div><table id="reg"></table></div>
   <p class="note" id="note"></p>
 </main>
 <div id="tip"></div>
 <script src="data.js"></script>
 <script src="waivers.js"></script>
 <script src="site.js"></script>
+<script src="text.js"></script>
 <script src="common.js"></script>
+<script src="regtext.js"></script>
 <script>
 (function () {
   const { D, esc, gbp, tip, topbar } = VBU;
@@ -110,9 +111,9 @@
     [W.register.filter(r => r.status === "expiring").length + W.notices.filter(n => n.status === "expiring").length,
      `expiring within ${W.near} days`],
     [W.notices.filter(live).reduce((s, n) => s + n.annex.length, 0), "annex memberships in force"],
-    [gbp((t.EXEMPT_CORE_GROUP || {}).gbp || 0), `exempt, core UK group · ${((t.EXEMPT_CORE_GROUP || {}).n || 0).toLocaleString()} exposures`],
-    [gbp((t.NON_CORE_GROUP || {}).gbp || 0), `on the NCLEG aggregate · ${((t.NON_CORE_GROUP || {}).n || 0).toLocaleString()} exposures`],
-    [tc.items.length, "annex findings against LEDS"],
+    ...(!t ? [] : [[gbp((t.EXEMPT_CORE_GROUP || {}).gbp || 0), `exempt, core UK group · ${((t.EXEMPT_CORE_GROUP || {}).n || 0).toLocaleString()} exposures`],
+    [gbp((t.NON_CORE_GROUP || {}).gbp || 0), `on the NCLEG aggregate · ${((t.NON_CORE_GROUP || {}).n || 0).toLocaleString()} exposures`]]),
+    ...(W.tests.length ? [[tc.items.length, "annex findings against LEDS"]] : []),
   ];
   $("tiles").innerHTML = tiles.map(([v, l]) => `<div class="tile"><div class="v">${esc(v)}</div><div class="k">${esc(l)}</div></div>`).join("");
 
@@ -186,13 +187,13 @@
         `<td>${esc(n.title)}${n.limit_share ? ` · <b>${pctT1(n)}</b>` : ""}<br><span class="d">${esc(n.series)} · ${esc({initial: "first issue", variation: "variation: new entities", renewal: "renewal"}[n.reason] || n.reason)}</span></td><td>${n.addressees.map(a => esc(a.firm_name) + ` <span class="d">${esc(a.firm_ref)}</span>`).join("<br>")}</td>` +
         `<td>${esc(n.articles.join("; "))}</td><td>${esc(n.start_date)} to ${esc(n.end_date || "no expiry")}</td><td>${st(n.status)}` +
         (n.days_to_expiry != null && n.status !== "expired" && n.status !== "superseded" ? `<br><span class="d">${n.days_to_expiry} days left</span>` : "") + `</td>` +
-        `<td class="n">${n.limit_share ? "–" : `<details><summary>${n.annex.length}</summary>${n.annex.map(m => esc(m.member_name)).join("<br>")}</details>`}</td>` +
+        `<td class="n">${n.limit_share ? "–" : `<details><summary>${n.annex.length}${n.annexCut ? " shown, more not in your access" : ""}</summary>${n.annex.map(m => esc(m.member_name)).join("<br>")}</details>`}</td>` +
         `<td>${n.letter ? `<a href="${esc(n.letter)}" target="_blank">PDF · ${n.pages} pp</a>` : ""}</td></tr>`).join("");
   }
 
   function tests() {
     const S = { breach: "✕ Breach", near: "⚠ Near", pass: "✓ Pass", not_tested: "– Not tested" };
-    $("tests").innerHTML = W.tests.map(x => `<p><b>${esc(x.title)}</b>: ${S[x.status]}. ${esc(x.note || "")}</p>` +
+    $("tests").innerHTML = !W.tests.length && !W.faults ? "<p>These tests are about the whole group, so they are not in your access.</p>" : W.tests.map(x => `<p><b>${esc(x.title)}</b>: ${S[x.status]}. ${esc(x.note || "")}</p>` +
       (x.items.length ? `<ul class="find">${x.items.map(i => `<li>${S[i.status]}: ${esc(i.name)}` +
         (i.value != null ? ` · ${i.value} days` : "") + "</li>").join("")}</ul>` : "")).join("") + (W.faults ? `<p><b>Permissions on file that do not hold together</b>: ${W.faults.length ? "⚠ " + W.faults.length : "✓ None"}.</p>` +
       (W.faults.length ? `<ul class="find">${W.faults.map(p => `<li>⚠ <b>${esc(p.ref)}</b>: ${esc(p.detail)}</li>`).join("")}</ul>` : "") : "");

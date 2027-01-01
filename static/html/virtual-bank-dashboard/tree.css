@@ -33,4 +33,19 @@
 [data-tree] .card .sb { display: inline-flex; align-items: center; gap: 3px; margin-left: 4px; font-size: 11px; color: var(--ink-2); cursor: pointer; }
 [data-tree] .card .sb input { width: 13px; height: 13px; margin: 0; accent-color: var(--accent); cursor: pointer; }
 [data-tree] .card.covered:not(.picked) { box-shadow: 0 0 0 1px var(--axis); }
-[data-tree].picking .card:not(.picked):not(.covered) { opacity: .55 !important; }
+[data-tree].picking .card:not(.picked):not(.covered):not(.held) { opacity: .55 !important; }
+/* branches: one call-out under the card of their legal entity, with a pointer to it. Dashed, round, hatched, no level and no tick box,
+   so that it cannot be read as another company */
+[data-tree] .brs { position: absolute; left: 22px; right: 10px; top: calc(100% + 9px); padding: 5px 10px 4px; cursor: default; z-index: 2;
+  border: 1.5px dashed var(--ink-2); border-radius: 14px; background: repeating-linear-gradient(135deg, var(--page) 0 6px, var(--surface-2) 6px 8px); }
+[data-tree] .brs::before { content: ""; position: absolute; left: 20px; top: -7px; width: 11px; height: 11px; transform: rotate(45deg);
+  background: var(--page); border: 1.5px dashed var(--ink-2); border-right: 0; border-bottom: 0; }
+[data-tree] .brs .h { height: 19px; font-size: 10.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+[data-tree] .brs .h b { color: var(--ink); font-style: normal; text-transform: uppercase; letter-spacing: .06em; margin-right: 3px; }
+[data-tree] .brs .b { display: flex; align-items: center; gap: 6px; height: 20px; }
+[data-tree] .brs .bk { flex: none; width: 13px; height: 13px; margin: 0; accent-color: var(--accent); cursor: pointer; }
+[data-tree] .brs a { flex: 1; min-width: 0; display: flex; align-items: center; gap: 7px; height: 20px; font-size: 12px; color: var(--ink-2); text-decoration: none; background: var(--page); border-radius: 6px; padding: 0 4px; margin: 0 -4px; }
+[data-tree] .brs a:hover, [data-tree] .brs a:focus-visible, [data-tree] .brs a.sel { background: var(--surface-2); color: var(--ink); }
+[data-tree] .brs a.sel { box-shadow: 0 0 0 1px var(--accent); }
+[data-tree] .brs .pl { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+[data-tree] .brs .t { margin-left: auto; font-size: 11px; color: var(--muted); white-space: nowrap; }

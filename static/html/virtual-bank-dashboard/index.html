@@ -15,6 +15,12 @@
   .tile { background: var(--surface); border: 1px solid var(--ring); border-radius: 10px; padding: 12px 14px; }
   .tile .v { font-size: 22px; font-weight: 600; }
   .tile .l { font-size: 12px; color: var(--muted); }
+  .about { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px; margin-bottom: 28px; }
+  .about section { background: var(--surface); border: 1px solid var(--ring); border-radius: 10px; padding: 14px 16px; font-size: 13px; color: var(--ink-2); min-width: 0; }
+  .about h4 { margin: 0 0 6px; font-size: 15px; color: var(--ink); }
+  .about p { margin: 0 0 8px; } .about ul, .about ol { margin: 0; padding-left: 18px; } .about li { margin: 4px 0; } .about a { color: var(--accent); }
+  .tile.br { border-style: dashed; border-color: var(--muted); }
+  .br-note { font-size: 12px; color: var(--muted); margin-left: 10px; }
   .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; }
   .card { background: var(--surface); border: 1px solid var(--ring); border-radius: 12px; overflow: hidden;
     display: flex; flex-direction: column; }
@@ -22,7 +28,7 @@
     align-items: center; justify-content: center; }
   .card .body { padding: 14px 16px 16px; display: flex; flex-direction: column; gap: 10px; flex: 1; }
   .card h2 { font-size: 17px; margin: 0; }
-  .card p { margin: 0; color: var(--ink-2); font-size: 13px; }
+  .card .what p { margin: 0 0 6px; color: var(--ink-2); font-size: 13px; }
   .card .opts { display: flex; flex-wrap: wrap; gap: 10px; }
   .card .opts select { max-width: 280px; }
   .card .go { margin-top: auto; display: flex; justify-content: flex-end; }
@@ -47,12 +53,16 @@
 <header class="topbar">
   <a class="vb-brand" href="index.html"><img src="icon.svg" alt="virtual_bank"></a>
   <div><h1>virtual_bank · Intragroup</h1><div class="sub" id="sub"></div></div>
+  <div class="spacer"></div><form class="vb-out" id="out" method="post" action="signout" hidden><button>Sign out</button></form>
 </header>
 <div class="wrap">
   <h1 class="big" id="bank"></h1>
-  <p class="lede">Intragroup limits, exposures, permissions and the rules that govern them. Every page has a <b>← Main menu</b> button to come back here.</p>
+  <p class="lede"><span id="lead"></span> Every page has a <b>← Main menu</b> button to come back here.</p>
+  <p class="lede" id="br-top"><label class="switch" title="A branch is the legal entity itself in another place, so the legal structure has none. They are off to start with"><input type="checkbox" role="switch" class="br-sw" id="branches"> Show branches</label>
+    <span class="br-note">Opens the legal entity tree and the limits with branches shown</span></p>
   <h3 class="sec">Sections</h3>
   <div class="sections" id="sections"></div>
+  <div id="about-box" hidden><h3 class="sec">About this site</h3><div class="about" id="about"></div></div>
   <h3 class="sec">At a glance</h3>
   <div class="tiles" id="tiles"></div>
   <h3 class="sec">All reports</h3>
@@ -73,12 +83,12 @@
         <g fill="#199e70"><rect x="88" y="50" width="3" height="20"/><rect x="88" y="86" width="3" height="20"/><rect x="176" y="88" width="3" height="16"/></g>
       </svg></div>
       <div class="body">
-        <h2>Legal entity tree</h2>
-        <p>The ownership hierarchy left to right, one column per level. Each card shows the flag, ID, level and full name.
-          Click a card to reveal its subsidiaries in the next column.</p>
+        <h2 data-view="tree"></h2>
+        <div class="what" data-view-text="tree"></div>
         <div class="opts">
           <label class="ctl">Open expanded to <select id="t-depth"></select></label>
           <label class="ctl">Find entity <input id="t-find" list="ents" placeholder="optional" size="18"></label>
+          <label class="switch" title="A branch is the legal entity itself in another place, so the legal structure has none. They are off to start with"><input type="checkbox" role="switch" class="br-sw" id="t-branches"> Show branches</label>
         </div>
         <div class="go"><button class="primary" id="go-tree">Open legal entity tree →</button></div>
       </div>
@@ -96,14 +106,13 @@
         <g fill="#5c5c57"><rect x="146" y="86" width="100" height="4" rx="1"/><rect x="146" y="96" width="100" height="4" rx="1"/><rect x="146" y="106" width="70" height="4" rx="1"/></g>
       </svg></div>
       <div class="body">
-        <h2>Entity limits</h2>
-        <p>Split screen: the legal entity tree beside the facilities and limits between the entities shown, as a chord diagram
-          (outer arcs legal entities, inner arcs their IDs by intragroup) and a list. Data entities is the same tree with
-          every ID each entity is held under. Switches turn the limits and the IDs on and off.</p>
+        <h2 data-view="limits"></h2>
+        <div class="what" data-view-text="limits"></div>
         <div class="opts">
           <label class="ctl">Open expanded to <select id="l-depth"></select></label>
           <label class="ctl">Limits <select id="l-scope"><option value="">Between the entities shown</option>
             <option value="group">Shown to any group entity</option><option value="all">Shown to group and external clients</option></select></label>
+          <label class="switch" title="A branch is the legal entity itself in another place, so the legal structure has none. They are off to start with"><input type="checkbox" role="switch" class="br-sw" id="l-branches"> Show branches</label>
         </div>
         <div class="go"><button id="go-data">Data entities (all IDs)</button>&nbsp;<button class="primary" id="go-lim">Open entity limits →</button></div>
       </div>
@@ -121,9 +130,8 @@
           <circle cx="56" cy="-14" r="2.5"/><circle cx="0" cy="-58" r="2.5"/><circle cx="20" cy="54" r="2.5"/><circle cx="-58" cy="0" r="2.5"/><circle cx="-29" cy="-50" r="2.5"/></g>
       </svg></div>
       <div class="body">
-        <h2>Exposure network</h2>
-        <p>Every exposure between legal entities, by product. With about 2,000 entity pairs a free force graph turns into a hairball,
-          so the default view bundles the edges through the ownership hierarchy. A matrix view shows every pair at once.</p>
+        <h2 data-view="network"></h2>
+        <div class="what" data-view-text="network"></div>
         <div class="opts">
           <label class="ctl">View <select id="n-view"><option value="net">Bundled network</option><option value="mx">Matrix</option></select></label>
           <label class="ctl">Counterparties <select id="n-scope"><option value="ig">Intragroup</option><option value="ext">External (by segment)</option><option value="all">Intragroup and external</option></select></label>
@@ -147,9 +155,8 @@
         <circle cx="-30" cy="-54" r="2.5" fill="#3987e5"/><circle cx="56" cy="26" r="2.5" fill="#199e70"/><circle cx="-50" cy="38" r="2.5" fill="#199e70"/>
       </svg></div>
       <div class="body">
-        <h2>Group by level</h2>
-        <p>Every legal entity on concentric rings: the group at the centre, level 1 on the first ring, and so on.
-          Bubble area is the entity's balance sheet.</p>
+        <h2 data-view="rings"></h2>
+        <div class="what" data-view-text="rings"></div>
         <div class="opts">
           <label class="ctl">Colour by <select id="r-colour"><option value="rf">Ring fence</option><option value="region">Region</option><option value="type">Entity type</option></select></label>
           <label class="ctl">Bubble size <select id="r-size"><option value="assets">Balance sheet</option><option value="equal">Equal</option></select></label>
@@ -171,9 +178,8 @@
         <circle cx="188" cy="96" r="3" fill="#199e70"/><circle cx="114" cy="70" r="3" fill="#199e70"/>
       </svg></div>
       <div class="body">
-        <h2>Geographic</h2>
-        <p>The exposure network on a world map: legal entities at their locations, bubble area by balance sheet, arcs from holder
-          to counterparty. External counterparties by country.</p>
+        <h2 data-view="map"></h2>
+        <div class="what" data-view-text="map"></div>
         <div class="opts">
           <label class="ctl">Show <select id="g-nodes"><option value="city">Locations</option><option value="entity">Each legal entity</option></select></label>
           <label class="ctl">Counterparties <select id="g-scope"><option value="ig">Intragroup</option><option value="ext">External (by country)</option><option value="all">Intragroup and external</option></select></label>
@@ -196,10 +202,8 @@
           <rect x="92" y="88" width="72" height="3" rx="1"/><rect x="92" y="96" width="50" height="3" rx="1"/></g>
       </svg></div>
       <div class="body">
-        <h2>Reporting pack</h2>
-        <p>A PDF of up to 20 pages, aggregated by regulatory treatment: PRA ring-fence groups, large exposure treatment,
-          CRR rule; hard and soft, exposure and RWA; the book over -1M to -5Y; the ring-fenced bank's Tier 1 and large
-          exposures register; a size histogram on every table and the portfolio histogram nominal and real. Regenerated from the source systems and every exposure re-tested, with a CSV audit trail.</p>
+        <h2 data-view="pack"></h2>
+        <div class="what" data-view-text="pack"></div>
         <div class="opts">
           <label class="ctl">Pack <select id="p-scope"><option value="intragroup">Intragroup</option><option value="external">Group to external clients</option></select></label>
         </div>
@@ -218,10 +222,8 @@
         <path d="M24 100 H40 V70 H56 V42 H72 V36 H88 V54 H104 V78 H120 V94 H136 V104 H152 V112" fill="none" stroke="#c3c2b7" stroke-width="1.6" stroke-dasharray="4 3"/>
       </svg></div>
       <div class="body">
-        <h2>Size distribution</h2>
-        <p>How far out the tail reaches: the size histogram of the whole portfolio, a sector, a product family or a single
-          product, with the largest exposures (top 5%, or 20 if fewer). Over time in nominal or real terms; a single
-          product nominal.</p>
+        <h2 data-view="sizes"></h2>
+        <div class="what" data-view-text="sizes"></div>
         <div class="opts">
           <label class="ctl">Book <select id="d-scope"><option value="intragroup">Intragroup</option><option value="external">Group to external clients</option></select></label>
           <label class="ctl">Level <select id="d-level"><option value="all">Whole portfolio</option><option value="sector">Sector</option>
@@ -243,10 +245,8 @@
         <line x1="205" y1="6" x2="205" y2="116" stroke="#f0efec" stroke-width="1.5" stroke-dasharray="4 3"/>
       </svg></div>
       <div class="body">
-        <h2>Regulator Permissions</h2>
-        <p>The written notices on file (core UK group, non-core large exposures group by book, liquidity sub-group),
-          the legal entities each one's Annex lists, the register in consolidated-list shape, expiries against the
-          reporting date, and the coded tests on them. Letters on file open as PDFs.</p>
+        <h2 data-view="permissions"></h2>
+        <div class="what" data-view-text="permissions"></div>
         <div class="go"><button class="primary" id="go-waivers">Open Regulator Permissions →</button></div>
       </div>
     </section>
@@ -256,7 +256,9 @@
 </div>
 <script src="data.js"></script>
 <script src="site.js"></script>
+<script src="text.js"></script>
 <script src="common.js"></script>
+<script src="regtext.js"></script>
 <script src="packs.js"></script>
 <script src="reports.js"></script>
 <script>
@@ -273,14 +275,44 @@
   const tiles = [
     [D.entities.length, "legal entities"], [`L0–L${Math.max(...levels)}`, "hierarchy levels"],
     [countries.size, "countries"], [rfb, "in the ring-fenced sub-group"],
-    [gbp(ig), `intragroup · ${pairs.toLocaleString()} entity pairs`], [gbp(ex), "external exposures"],
+    ...(window.VB_SITE?.access.exposures === false ? [] : [[gbp(ig), `intragroup · ${pairs.toLocaleString()} entity pairs`], [gbp(ex), "external exposures"]]),
   ];
   const S = window.VB_SITE;
+  const X = window.VB_TEXT, text = s => s.blocks.map(VBT.block).join("");        // docs/site/*.md
+  $("lead").innerHTML = VBT.inline(X.overview.lead);
+  $("about-box").hidden = !X.overview.sections.length;
+  $("about").innerHTML = X.overview.sections.map(s => `<section><h4>${esc(s.title)}</h4>${text(s)}</section>`).join("");
+  for (const s of X.views) {
+    document.querySelector(`[data-view="${s.id}"]`).textContent = s.title;
+    document.querySelector(`[data-view-text="${s.id}"]`).innerHTML = text(s);
+  }
+  VBU.notice(document.querySelector(".topbar"));
+  $("out").hidden = !S?.access.signOut;
   $("sections").innerHTML = S ? S.menu.filter(m => m.file !== "index.html").map(m =>
     `<a href="${esc(m.file)}"><b>${esc(m.title)}</b><span>${esc(m.about)}</span></a>`).join("") : "";
   $("tiles").innerHTML = tiles.map(([v, l]) => `<div class="tile"><div class="v">${esc(v)}</div><div class="l">${esc(l)}</div></div>`).join("");
   $("note").textContent = `Data: ${D.bank}, as of ${D.asOf}. Bubble sizes: ${D.sizeBasis}. Generated by vbank visuals.` +
-    (S ? ` Signed in as ${S.access.roleName}: access control is ${S.access.enforced ? "on" : "not switched on"}.` : "");
+    (S ? ` Signed in as ${S.access.person ? S.access.person + ", " : ""}${S.access.roleName}: access control is ${S.access.enforced ? "on" : "not switched on"}.` : "");
+  const pages = S?.access.pages;                     // a server says which pages this reader may open
+  if (pages) for (const [b, f] of [["go-tree", "entity_tree"], ["go-lim", "limits"], ["go-net", "network"], ["go-rad", "radial"], ["go-geo", "geo"],
+    ["go-pack", ""], ["go-dist", "distribution"], ["go-waivers", "waivers"]])
+    if (f ? !pages.includes(f + ".html") : !Object.keys(window.VB_PACKS || {}).length) $(b).closest(".card").style.display = "none";
+
+  // one choice, shown in three places: it adds the branch count here and is passed on to the two views that can draw branches
+  const sw = [...document.querySelectorAll(".br-sw")], BR = [...VBU.branches.values()], canDraw = f => !pages || pages.includes(f);
+  function branches(on) {
+    sw.forEach(x => { x.checked = on; });
+    document.querySelectorAll("#tiles .br").forEach(x => x.remove());
+    if (on) $("tiles").insertAdjacentHTML("beforeend", `<div class="tile br"><div class="v">${BR.length}</div><div class="l">branches in ${new Set(BR.map(b => b.country)).size} countries, of ${new Set(BR.map(b => b.e)).size} legal entities. Not in the entity count</div></div>`);
+    for (const a of document.querySelectorAll("#sections a, #reports a")) {
+      const f = a.getAttribute("href").split("?")[0];
+      if (f === "limits.html" || f === "entity_tree.html") a.setAttribute("href", f + (on ? "?branches=1" : ""));
+    }
+    const u = new URL(location.href); on ? u.searchParams.set("branches", "1") : u.searchParams.delete("branches");
+    try { history.replaceState(null, "", u); } catch (_) { /* a saved copy */ }
+  }
+  sw.forEach(x => x.addEventListener("change", () => branches(x.checked)));
+  if (!BR.length || !(canDraw("entity_tree.html") || canDraw("limits.html"))) { $("br-top").hidden = true; sw.forEach(x => { x.closest("label").style.display = "none"; }); }
 
   const maxL = Math.max(...levels);
   for (let l = 0; l <= maxL; l++) $("t-depth").add(new Option(l === 0 ? "Level 0 (group only)" : `Level ${l}`, l));
@@ -302,8 +334,8 @@
     for (const [k, v] of Object.entries(o)) if (v !== "" && v != null) q.set(k, v);
     location.href = page + (q.toString() ? "?" + q : "");
   };
-  $("go-tree").onclick = () => go("entity_tree.html", { depth: $("t-depth").value, find: $("t-find").value });
-  $("go-lim").onclick = () => go("limits.html", { depth: $("l-depth").value, scope: $("l-scope").value });
+  $("go-tree").onclick = () => go("entity_tree.html", { depth: $("t-depth").value, find: $("t-find").value, branches: $("t-branches").checked ? "1" : "" });
+  $("go-lim").onclick = () => go("limits.html", { depth: $("l-depth").value, scope: $("l-scope").value, branches: $("l-branches").checked ? "1" : "" });
   $("go-data").onclick = () => go("data_entities.html", { depth: $("l-depth").value });
   $("go-net").onclick = () => go("network.html", { view: $("n-view").value, scope: $("n-scope").value, product: $("n-product").value, tenor: $("n-tenor").value, rf: $("n-rf").value });
   $("go-geo").onclick = () => go("geo.html", { nodes: $("g-nodes").value, scope: $("g-scope").value, tenor: $("g-tenor").value });
@@ -314,6 +346,7 @@
     `<li><span class="kind">${esc(r.kind)}</span><span><a href="${esc(r.href)}"${r.kind === "PDF" ? ' target="_blank"' : ""}>${esc(r.title)}</a>` +
     (r.note ? ` <span class="d">${esc(r.note)}</span>` : "") + "</span></li>").join("") + "</ul></section>").join("") ||
     '<p class="note">No report list: run vbank visuals.</p>';
+  if (BR.length && VBU.params().get("branches") === "1") branches(true);
   window.VB_EXPORT_CSV = () => {      // the menu as CSV: headline figures, then every report
     const q = v => /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v;
     const tiles = [...document.querySelectorAll("#tiles .tile")].map(t => [t.querySelector(".l")?.innerText || "", t.querySelector(".v")?.innerText || ""]);

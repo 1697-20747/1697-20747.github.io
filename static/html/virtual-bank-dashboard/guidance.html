@@ -14,6 +14,7 @@
 <script src="data.js"></script>
 <script src="regulation.js"></script>
 <script src="site.js"></script>
+<script src="text.js"></script>
 <script src="common.js"></script>
 <script src="regtext.js"></script>
 <script>
@@ -25,13 +26,52 @@
   document.title = `${t.title} · virtual_bank`;
   const S = { "in force": "yes", "not yet in force": "no", "no longer in force": "no" };
   document.getElementById("art").innerHTML = `<h2>${esc(t.title)}</h2><p class="lead">${inline(t.summary.replace(/\s*\n\s*/g, " "))}</p>
-    <section class="panel warn"><p><b>Rule</b> is law or a PRA rule. <b>PRA expects</b> is a supervisory statement. <b>Practice</b> is a suggestion, not regulation.
-      Not legal advice: no lawyer or compliance officer has reviewed this yet.</p></section>` +
+    <section class="panel warn">${VBT.note("guidance-labels")}</section>` +
+    (t.id === "risk-appetite" ? '<section class="panel" id="stand"><h2>Where the two banks stand</h2><p class="d">Loading.</p></section>' : "") +
     t.sections.map(s => `<h3>${esc(s.title)}</h3>${s.blocks.map(block).join("")}`).join("") +
     `<h3>Rules cited on this page</h3><div class="scroll"><table><thead><tr><th>Ref</th><th>Rule</th><th>Source</th><th>At ${esc(R.asOf)}</th></tr></thead><tbody>` + t.cites.map(c => {
       const e = byId[c], [st] = at(e, R.asOf);
       return `<tr><td>${inline(`[${c}]`)}</td><td>${esc(e.title)}</td><td class="d">${esc(e.source)}</td><td><span class="when ${S[st] || "gap"}">${esc(st)}</span></td></tr>`;
     }).join("") + "</tbody></table></div>";
+  // group figures: a file of their own, so that someone without access to exposures still gets the guidance
+  const box = document.getElementById("stand"), say = s => { box.innerHTML = `<h2>Where the two banks stand</h2>${s}`; };
+  if (!box) return;
+  if (window.VB_SITE?.access.exposures === false) return say('<p>These figures cover the whole group, and exposures are not in your access.</p>');
+  if (window.VB_APPETITE) return stand(window.VB_APPETITE);
+  const js = document.createElement("script");
+  js.src = "appetite.js"; js.onload = () => stand(window.VB_APPETITE); js.onerror = () => say("<p>These figures are not available to you.</p>");
+  document.body.append(js);
+
+  function stand(A) {
+    if (!A.banks.length) return say("<p>These figures cover the whole group, so they are not shown to you.</p>");
+    const { gbp } = VBU, pc = (v, b) => `${(100 * v / b.tier1).toFixed(1)}%`, B = A.banks, held = b => b.status !== "not_held";
+    const word = { within: "✓ Within appetite", early_warning: "▲ Early warning reached", above_appetite: "▲ Above appetite, within the CRR cap", above_cap: "▲ Above the CRR cap", not_held: "Tier 1 not supplied" };
+    const amt = k => b => `${gbp(b[k])}<div class="d">${pc(b[k], b)}</div>`, less = v => v < 0 ? `<span class="over">over by ${gbp(-v)}</span>` : gbp(v);
+    const row = (name, note, f) => `<tr><td>${name}${note ? `<div class="d">${note}</div>` : ""}</td>${B.map(b => `<td class="n">${held(b) ? f(b) : "–"}</td>`).join("")}</tr>`;
+    const bank = b => b.name ? `<a href="entity.html?id=${esc(b.entity)}">${esc(b.name)}</a>` : b.role === "ring_fenced_bank" ? "Ring-fenced bank" : "Non-ring-fenced bank";
+    const none = "Not supplied", P = Math.round(100 * A.share);
+    say(`<p>Each bank's exposure to the rest of its group, counted as one client, at ${esc(A.asOf)}. Percentages are of that bank's Tier 1.${A.example ? " <b>The appetite figures are examples</b>, not a real bank's." : ""}</p>
+      <div class="scroll"><table data-title="Group exposure against risk appetite"><thead><tr><th></th>${B.map(b => `<th class="n">${bank(b)}<div>${b.role === "ring_fenced_bank" ? "Ring-fenced" : "Outside the ring fence"}</div></th>`).join("")}</tr></thead><tbody>
+      <tr><td><b>Result</b></td>${B.map(b => `<td class="n"><b${["within", "not_held"].includes(b.status) ? "" : ' class="over"'} style="white-space:normal">${word[b.status]}</b></td>`).join("")}</tr>
+      ${row("Tier 1 capital", "", b => gbp(b.tier1))}
+      ${row("<b>Group exposure counted</b>", "Before credit risk mitigation", amt("group"))}
+      ${row("Early warning", "The bank's choice", amt("warning"))}
+      ${row("Risk appetite", "The bank's choice", amt("appetite"))}
+      ${row("CRR cap", `The higher of ${P}% of Tier 1 and £130 million, as the group includes a bank ${inline("[LE-4]")}`, amt("cap"))}
+      ${row("Room left to appetite", "", b => less(b.room))}
+      ${row("Room left to the CRR cap", "", b => less(b.roomToCap))}
+      ${row("Part to companies that are not banks or investment firms", `Held to ${P}% of Tier 1 on its own ${inline("[LE-4]")}`, b => `<span${b.others > b.base ? ' class="over"' : ""}>${gbp(b.others)}</span><div class="d">${pc(b.others, b)} against ${gbp(b.base)}</div>`)}
+      ${row("Must the bank set its own limit?", "Yes where £130 million is more than 25% of Tier 1", b => b.ownLimitRequired ? "Yes" : "Not by this rule")}
+      ${row("Exempt under a group permission", "Not in the figure above", amt("exempt"))}
+      ${row("Single limits above appetite", `Example: more than ${Math.round(100 * A.single)}% of Tier 1`, b => `${b.overSingleCount} of ${b.limits}<div class="d">above ${gbp(b.single)}</div>`)}
+      ${row("Limits needing attention", `Example: ${Math.round(100 * A.highUse)}% used or more`, b => `${b.highUse} of ${b.limits}`)}
+      ${row("Appetite approved by", "", b => `${esc(b.approved_by || none)}${b.approved_on ? `<div class="d">${esc(b.approved_on)}</div>` : ""}`)}
+      ${row("Next review", "", b => esc(b.next_review || none))}
+      </tbody></table></div>
+      ${B.filter(b => held(b) && b.lost > 0).map(b => `<p><b>${esc(b.name)}:</b> ${gbp(b.lost)} of its figure is non-core group exposure that lost its exemption because the permission's own cap is passed ${inline("[NC-2]")}.</p>`).join("")}
+      ${B.filter(b => held(b) && b.overSingleCount).map(b => `<details><summary>Largest single limits above appetite: ${esc(b.name)}</summary><ul>${b.overSingle.map(x => `<li><a class="mono" href="limit.html?id=${esc(x[0])}">${esc(x[0])}</a> ${esc(x[2])} to ${esc(VBU.byId.get(x[1])?.name || x[1])}, ${gbp(x[3])}</li>`).join("")}</ul></details>`).join("")}
+      <div class="d">${VBT.note("appetite-measured")}${A.synthetic ? VBT.note("appetite-example") : ""}</div>`);
+  }
 })();
 </script>
 </body>
